@@ -1,0 +1,1969 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gerador de Diagramas de Classes — IFMS · Professor Junior</title>
+<style>
+  /* ===================== TOKENS ===================== */
+  :root{
+    --bg:            #f4f6fb;
+    --surface:       #ffffff;
+    --surface-2:     #f8fafc;
+    --text:          #111a2b;
+    --muted:         #5b6b82;
+    --border:        #e2e8f2;
+    --grid:          #eef2f9;
+    --brand:         #4f46e5;
+    --brand-2:       #0ea5e9;
+    --brand-soft:    rgba(79,70,229,.10);
+    --green:         #16a34a;
+    --green-2:       #22c55e;
+    --red:           #ef4444;
+    --relation-line:  #475569;
+    --shadow:        0 1px 2px rgba(16,24,40,.05), 0 8px 24px rgba(16,24,40,.06);
+    --radius:        12px;
+  }
+  html[data-theme="dark"]{
+    --bg:            #0b1020;
+    --surface:       #141c33;
+    --surface-2:     #1a2440;
+    --text:          #e8edf9;
+    --muted:         #9aa9c4;
+    --border:        #26314f;
+    --grid:          #16203a;
+    --brand:         #8b8cf7;
+    --brand-2:       #38bdf8;
+    --brand-soft:    rgba(139,140,247,.16);
+    --shadow:        0 1px 2px rgba(0,0,0,.45), 0 8px 24px rgba(0,0,0,.35);
+    --relation-line:  #c3cee2;
+  }
+
+  /* ===================== BASE ===================== */
+  *,*::before,*::after{ box-sizing:border-box; }
+  html{ color-scheme:light; }
+  html[data-theme="dark"]{ color-scheme:dark; }
+  html, body { height: 100%; }
+  body{
+    margin:0;
+    font-family:"Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    color:var(--text);
+    background:var(--bg);
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+  }
+  button{ font-family:inherit; }
+
+  /* ===================== TOOLBAR ===================== */
+  .toolbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:.75rem;
+    padding:.65rem 1rem;
+    background:var(--surface);
+    border-bottom:1px solid var(--border);
+    box-shadow:var(--shadow);
+    z-index:20;
+    flex-wrap:wrap;
+  }
+  .brand{ display:flex; align-items:center; gap:.6rem; font-weight:700; font-size:.94rem; }
+  .brand-mark{
+    display:grid; place-items:center;
+    width:36px; height:36px; border-radius:10px;
+    background:linear-gradient(135deg, var(--brand), var(--brand-2));
+    color:#fff; font-size:.72rem; font-weight:800; letter-spacing:.03em;
+    box-shadow:0 6px 16px rgba(79,70,229,.35);
+  }
+  .toolbar-actions{ display:flex; align-items:center; gap:.4rem; flex-wrap:wrap; }
+
+  .btn{
+    display:inline-flex; align-items:center; gap:.4rem;
+    padding:.5rem .85rem;
+    border-radius:9px;
+    border:1px solid var(--border);
+    background:var(--surface);
+    color:var(--text);
+    font-size:.82rem;
+    font-weight:600;
+    cursor:pointer;
+    transition:all .18s;
+    white-space:nowrap;
+  }
+  .btn:hover{ border-color:var(--brand); color:var(--brand); }
+  .btn-primary{
+    background:linear-gradient(135deg, var(--brand), var(--brand-2));
+    color:#fff; border-color:transparent;
+    box-shadow:0 4px 12px rgba(79,70,229,.3);
+  }
+  .btn-primary:hover{ color:#fff; transform:translateY(-1px); box-shadow:0 6px 16px rgba(79,70,229,.4); }
+  .btn-green{
+    background:linear-gradient(135deg, #15803d, var(--green-2));
+    color:#fff; border-color:transparent;
+    box-shadow:0 4px 12px rgba(21,128,61,.3);
+  }
+  .btn-green:hover{ color:#fff; transform:translateY(-1px); box-shadow:0 6px 16px rgba(21,128,61,.4); }
+  .btn-danger{ color:var(--red); }
+  .btn-danger:hover{ border-color:var(--red); color:var(--red); }
+  .btn svg{ width:15px; height:15px; }
+
+  .zoom-control{
+    display:flex; align-items:center; gap:.25rem;
+    padding:.25rem;
+    border:1px solid var(--border);
+    border-radius:9px;
+    background:var(--surface);
+  }
+  .zoom-control button{
+    width:28px; height:28px; border-radius:6px;
+    border:0; background:transparent; color:var(--muted);
+    font-size:1rem; font-weight:700; cursor:pointer;
+    transition:background .15s, color .15s;
+  }
+  .zoom-control button:hover{ background:var(--brand-soft); color:var(--brand); }
+  .zoom-control span{
+    min-width:46px; text-align:center; font-size:.78rem; font-weight:600; color:var(--muted);
+  }
+
+  #btn-theme{
+    width:38px; height:38px; padding:0;
+    display:grid; place-items:center;
+  }
+  #btn-theme svg{ width:17px; height:17px; }
+  .icon-moon{ display:none; }
+  html[data-theme="dark"] .icon-moon{ display:block; }
+  html[data-theme="dark"] .icon-sun{ display:none; }
+
+  /* ===================== APP LAYOUT ===================== */
+  .app{
+    display:flex;
+    flex:1;
+    min-height:0;
+    overflow:hidden;
+  }
+
+  /* ===================== SIDEBAR ===================== */
+  .sidebar{
+    width:330px;
+    flex-shrink:0;
+    background:var(--surface);
+    border-right:1px solid var(--border);
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+  }
+  .tabs{
+    display:flex;
+    border-bottom:1px solid var(--border);
+    background:var(--surface-2);
+  }
+  .tab{
+    flex:1;
+    padding:.7rem 1rem;
+    border:0; background:transparent;
+    font-size:.85rem; font-weight:600; color:var(--muted);
+    cursor:pointer;
+    border-bottom:2px solid transparent;
+    transition:color .15s, border-color .15s;
+  }
+  .tab:hover{ color:var(--brand); }
+  .tab.active{
+    color:var(--brand);
+    border-bottom-color:var(--brand);
+    background:var(--surface);
+  }
+  .tab-content{
+    display:none;
+    flex-direction:column;
+    flex:1;
+    overflow-y:auto;
+    padding:1rem;
+  }
+  .tab-content.active{ display:flex; }
+
+  .tab-content .btn-primary{
+    width:100%; justify-content:center;
+    padding:.65rem 1rem;
+    margin-bottom:1rem;
+    font-size:.88rem;
+  }
+
+  .item-list{
+    list-style:none;
+    padding:0; margin:0;
+    display:grid; gap:.4rem;
+  }
+  .item{
+    display:flex; align-items:center; gap:.5rem;
+    padding:.55rem .7rem;
+    background:var(--surface-2);
+    border:1px solid var(--border);
+    border-radius:9px;
+    font-size:.85rem;
+    transition:border-color .15s;
+  }
+  .item:hover{ border-color:var(--brand); }
+  .item-info{ flex:1; min-width:0; }
+  .item-name{
+    font-weight:600;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
+  .item-meta{
+    font-size:.72rem;
+    color:var(--muted);
+  }
+  .item-badge{
+    display:inline-block;
+    padding:.1rem .4rem;
+    border-radius:4px;
+    font-size:.65rem;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:.03em;
+    margin-right:.3rem;
+  }
+  .badge-class{ background:var(--brand-soft); color:var(--brand); }
+  .badge-abstract{ background:rgba(14,165,233,.12); color:#0284c7; }
+  .badge-interface{ background:rgba(139,140,247,.15); color:#7c3aed; }
+
+  .item-actions{ display:flex; gap:.15rem; }
+  .item-actions button{
+    width:26px; height:26px; border-radius:6px;
+    border:0; background:transparent;
+    color:var(--muted); cursor:pointer;
+    display:grid; place-items:center;
+    transition:background .15s, color .15s;
+  }
+  .item-actions button:hover{ background:var(--brand-soft); color:var(--brand); }
+  .item-actions button.danger:hover{ background:rgba(239,68,68,.12); color:var(--red); }
+  .item-actions svg{ width:14px; height:14px; }
+
+  .empty{
+    text-align:center;
+    color:var(--muted);
+    font-size:.85rem;
+    padding:2rem 1rem;
+    font-style:italic;
+  }
+
+  /* Legend */
+  .legend{
+    margin-top:auto;
+    padding:1rem;
+    border-top:1px solid var(--border);
+    font-size:.75rem;
+    color:var(--muted);
+  }
+  .legend h4{
+    margin:0 0 .6rem;
+    font-size:.72rem;
+    text-transform:uppercase;
+    letter-spacing:.08em;
+    color:var(--brand);
+  }
+  .legend .legend-item{
+    display:flex;
+    align-items:center;
+    gap:.5rem;
+    margin-bottom:.35rem;
+  }
+  .legend .ln{
+    display:inline-block;
+    width:26px; height:2px;
+    background:var(--relation-line);
+    flex-shrink:0;
+    position:relative;
+  }
+  .legend .ln.dashed{
+    background:none;
+    border-top:2px dashed var(--relation-line);
+    height:0;
+  }
+  .legend .mk{
+    display:inline-block;
+    width:20px; height:12px;
+    flex-shrink:0;
+    position:relative;
+  }
+  .legend .mk.triangle::before{
+    content:"";
+    position:absolute;
+    left:0; top:0;
+    width:0; height:0;
+    border-top:6px solid transparent;
+    border-bottom:6px solid transparent;
+    border-right:12px solid var(--relation-line);
+  }
+  .legend .mk.diamond-filled::before{
+    content:"";
+    position:absolute;
+    left:4px; top:0;
+    width:8px; height:8px;
+    background:var(--relation-line);
+    transform:rotate(45deg);
+  }
+  .legend .mk.diamond-hollow::before{
+    content:"";
+    position:absolute;
+    left:4px; top:0;
+    width:8px; height:8px;
+    background:var(--surface);
+    border:1.5px solid var(--relation-line);
+    transform:rotate(45deg);
+  }
+
+  /* ===================== CANVAS ===================== */
+  .canvas-wrap{
+    flex:1;
+    overflow:auto;
+    position:relative;
+    background-color:var(--bg);
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size:24px 24px;
+    background-position:-1px -1px;
+  }
+  #canvas{
+    display:block;
+    min-width:100%;
+    min-height:100%;
+    font-family:"Segoe UI", system-ui, sans-serif;
+  }
+  .canvas-empty{
+    position:absolute;
+    inset:0;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    color:var(--muted);
+    pointer-events:none;
+    padding:2rem;
+  }
+  .canvas-empty h2{
+    font-size:1.2rem;
+    color:var(--text);
+    margin:0 0 .5rem;
+  }
+  .canvas-empty p{
+    margin:0;
+    max-width:380px;
+    font-size:.9rem;
+    line-height:1.6;
+  }
+
+  /* ===================== SVG CLASS NODE ===================== */
+  .class-node{ transition:filter .15s; }
+  .class-node:hover{ filter:drop-shadow(0 4px 12px rgba(79,70,229,.18)); }
+  .class-node.dragging{ filter:drop-shadow(0 8px 20px rgba(79,70,229,.32)); }
+
+  /* ===================== MODAL ===================== */
+  .modal-overlay{
+    position:fixed;
+    inset:0;
+    background:rgba(15,23,42,.55);
+    backdrop-filter:blur(4px);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:1rem;
+    z-index:100;
+  }
+  .modal-overlay[hidden]{ display:none; }
+  .modal{
+    background:var(--surface);
+    border-radius:16px;
+    box-shadow:0 20px 60px rgba(0,0,0,.35);
+    width:100%;
+    max-width:640px;
+    max-height:90vh;
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+    border:1px solid var(--border);
+  }
+  .modal-header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:1rem 1.25rem;
+    border-bottom:1px solid var(--border);
+    background:var(--surface-2);
+  }
+  .modal-header h2{
+    margin:0;
+    font-size:1.05rem;
+    font-weight:700;
+  }
+  .modal-close{
+    width:30px; height:30px;
+    border-radius:8px;
+    border:0;
+    background:transparent;
+    color:var(--muted);
+    font-size:1.3rem;
+    line-height:1;
+    cursor:pointer;
+    display:grid;
+    place-items:center;
+    transition:background .15s;
+  }
+  .modal-close:hover{ background:rgba(239,68,68,.12); color:var(--red); }
+
+  .modal-body{
+    padding:1.25rem;
+    overflow-y:auto;
+    flex:1;
+  }
+  .form-row{
+    display:flex;
+    flex-direction:column;
+    gap:.4rem;
+    margin-bottom:1rem;
+  }
+  .field-help{ color:var(--muted); font-size:.74rem; line-height:1.35; }
+  .form-row label.lbl{
+    font-size:.82rem;
+    font-weight:600;
+    color:var(--muted);
+  }
+  .form-row input[type="text"],
+  .form-row select{
+    padding:.55rem .7rem;
+    border:1px solid var(--border);
+    border-radius:8px;
+    background:var(--surface);
+    color:var(--text);
+    font-size:.88rem;
+    font-family:inherit;
+    transition:border-color .15s;
+  }
+  .form-row input[type="text"]:focus,
+  .form-row select:focus{
+    outline:none;
+    border-color:var(--brand);
+    box-shadow:0 0 0 3px var(--brand-soft);
+  }
+
+  .form-row.type-radios{
+    flex-direction:row;
+    gap:.8rem;
+    align-items:center;
+    flex-wrap:wrap;
+  }
+  .form-row.type-radios label{
+    display:inline-flex;
+    align-items:center;
+    gap:.35rem;
+    font-size:.88rem;
+    cursor:pointer;
+    font-weight:500;
+    color:var(--text);
+  }
+
+  .modal h3{
+    margin:1.2rem 0 .6rem;
+    font-size:.9rem;
+    font-weight:700;
+    color:var(--brand);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+  }
+  .modal h3 .btn-add{
+    padding:.3rem .6rem;
+    font-size:.75rem;
+    border-radius:6px;
+    border:1px solid var(--border);
+    background:var(--surface);
+    color:var(--brand);
+    font-weight:600;
+    cursor:pointer;
+    transition:background .15s;
+  }
+  .modal h3 .btn-add:hover{ background:var(--brand-soft); }
+
+  .member-list{
+    display:grid;
+    gap:.4rem;
+    margin-bottom:.6rem;
+  }
+  .member-row{
+    display:grid;
+    grid-template-columns: 50px 44px 1fr 1fr 30px;
+    gap:.35rem;
+    align-items:center;
+  }
+  .member-row.method-row{
+    grid-template-columns: 50px 44px 1fr 90px 90px 30px;
+  }
+  .member-row select,
+  .member-row input[type="text"]{
+    padding:.4rem .5rem;
+    font-size:.8rem;
+    border:1px solid var(--border);
+    border-radius:6px;
+    background:var(--surface);
+    color:var(--text);
+    font-family:inherit;
+    width:100%;
+    min-width:0;
+  }
+  .member-row input[type="text"]:focus,
+  .member-row select:focus{
+    outline:none;
+    border-color:var(--brand);
+  }
+  .member-row .check-wrap{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:.2rem;
+    font-size:.72rem;
+    color:var(--muted);
+    user-select:none;
+  }
+  .member-row input[type="checkbox"]{ accent-color:var(--brand); }
+  .member-row .row-del{
+    width:26px; height:26px;
+    border-radius:6px; border:0;
+    background:transparent; color:var(--muted);
+    cursor:pointer;
+    display:grid; place-items:center;
+    transition:background .15s;
+  }
+  .member-row .row-del:hover{ background:rgba(239,68,68,.12); color:var(--red); }
+  .member-row .row-del svg{ width:13px; height:13px; }
+
+  .modal-footer{
+    display:flex;
+    justify-content:flex-end;
+    gap:.5rem;
+    padding:1rem 1.25rem;
+    border-top:1px solid var(--border);
+    background:var(--surface-2);
+  }
+  .modal-footer .btn{ padding:.6rem 1.1rem; font-size:.86rem; }
+
+  /* ===================== RESPONSIVO ===================== */
+  @media (max-width: 820px){
+    .app{ flex-direction:column-reverse; }
+    .sidebar{
+      width:100%;
+      max-height:45vh;
+      border-right:0;
+      border-top:1px solid var(--border);
+    }
+    .brand-text{ display:none; }
+    .toolbar{ padding:.55rem .75rem; }
+    .btn span{ display:none; }
+    .btn{ padding:.5rem .6rem; }
+    .btn svg{ width:16px; height:16px; }
+    .member-row{ grid-template-columns: 46px 38px 1fr 1fr 26px; }
+    .member-row.method-row{ grid-template-columns: 46px 38px 1fr 1fr 26px; }
+    .member-row.method-row input.ret-input{ grid-column: 3 / 5; }
+  }
+
+  /* ===================== ANIMAÇÃO ===================== */
+  @media (prefers-reduced-motion: reduce){
+    *{ transition:none !important; animation:none !important; }
+  }
+</style>
+</head>
+
+<body>
+
+<!-- ===================== TOOLBAR ===================== -->
+<header class="toolbar">
+  <div class="brand">
+    <span class="brand-mark">UML</span>
+    <span class="brand-text">Gerador de Diagramas de Classes</span>
+  </div>
+
+  <div class="toolbar-actions">
+    <button class="btn" id="btn-new" title="Novo diagrama (limpa tudo)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M12 18v-6M9 15h6"/></svg>
+      <span>Novo</span>
+    </button>
+    <button class="btn" id="btn-load" title="Carregar arquivo JSON">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/></svg>
+      <span>Abrir JSON</span>
+    </button>
+    <button class="btn btn-green" id="btn-save" title="Salvar diagrama em JSON">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
+      <span>Salvar JSON</span>
+    </button>
+    <button class="btn" id="btn-export" title="Exportar diagrama como SVG">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5M12 3v12"/></svg>
+      <span>Exportar SVG</span>
+    </button>
+    <button class="btn" id="btn-auto" title="Reorganizar automaticamente">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      <span>Auto Layout</span>
+    </button>
+    <button class="btn" id="btn-fullscreen" type="button" title="Ampliar para tela cheia" aria-label="Ampliar para tela cheia" aria-pressed="false">
+      <svg id="fullscreen-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+      <span id="fullscreen-label">Tela cheia</span>
+    </button>
+
+    <div class="zoom-control">
+      <button id="zoom-out" title="Diminuir zoom">−</button>
+      <span id="zoom-label">100%</span>
+      <button id="zoom-in" title="Aumentar zoom">+</button>
+    </div>
+
+    <button class="btn" id="btn-theme" title="Alternar tema">
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+    </button>
+  </div>
+</header>
+
+<!-- ===================== APP ===================== -->
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="tabs">
+      <button class="tab active" data-tab="classes">Classes</button>
+      <button class="tab" data-tab="relations">Relações</button>
+    </div>
+
+    <div class="tab-content active" data-tab-content="classes">
+      <button class="btn btn-primary" id="add-class">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+        <span>Nova Classe</span>
+      </button>
+      <ul class="item-list" id="class-list"></ul>
+    </div>
+
+    <div class="tab-content" data-tab-content="relations">
+      <button class="btn btn-primary" id="add-relation">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+        <span>Nova Relação</span>
+      </button>
+      <ul class="item-list" id="relation-list"></ul>
+    </div>
+
+    <div class="legend">
+      <h4>Legenda</h4>
+      <div class="legend-item"><span class="ln"></span> Associação</div>
+      <div class="legend-item"><span class="ln dashed"></span> Polimorfismo / realização de interface</div>
+      <div class="legend-item"><span class="mk triangle"></span> Herança / Extends</div>
+      <div class="legend-item"><span class="mk diamond-filled"></span> Composição</div>
+      <div class="legend-item"><span class="mk diamond-hollow"></span> Agregação</div>
+    </div>
+  </aside>
+
+  <!-- CANVAS -->
+  <main class="canvas-wrap" id="canvas-wrap">
+    <svg id="canvas" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div class="canvas-empty" id="canvas-empty">
+      <h2>Seu diagrama está vazio</h2>
+      <p>Clique em <strong>Nova Classe</strong> para adicionar a primeira classe ao diagrama. Você pode arrastar as classes para reposicioná-las.</p>
+    </div>
+  </main>
+</div>
+
+<!-- ===================== MODAL ===================== -->
+<div class="modal-overlay" id="modal-overlay" hidden>
+  <div class="modal" id="modal-content"></div>
+</div>
+
+<!-- Input escondido para carregar arquivo -->
+<input type="file" id="file-input" accept=".json,application/json" hidden>
+
+<script>
+/* =========================================================
+   UTILITÁRIOS
+   ========================================================= */
+const NS = 'http://www.w3.org/2000/svg';
+
+function uid() {
+  return 'id_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+}
+
+function svgEl(tag, attrs, text) {
+  const el = document.createElementNS(NS, tag);
+  if (attrs) for (const k in attrs) el.setAttribute(k, attrs[k]);
+  if (text !== undefined) el.textContent = text;
+  return el;
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+/* =========================================================
+   ESTADO
+   ========================================================= */
+let state = {
+  classes: [],
+  relations: []
+};
+
+let zoom = 1;
+let drag = null;
+
+/* ---------- Diagrama de exemplo inicial ---------- */
+function loadExample() {
+  state = {
+    classes: [
+      {
+        id: 'c_pessoa', name: 'Pessoa', type: 'abstract', x: 60, y: 60,
+        attributes: [
+          { id: 'a1', visibility: '#', name: 'nome', type: 'String', static: false },
+          { id: 'a2', visibility: '#', name: 'cpf', type: 'String', static: false }
+        ],
+        methods: [
+          { id: 'm1', visibility: '+', name: 'getNome', params: '', returnType: 'String', abstract: false },
+          { id: 'm2', visibility: '+', name: 'exibirDados', params: '', returnType: 'void', abstract: true }
+        ]
+      },
+      {
+        id: 'c_aluno', name: 'Aluno', type: 'class', x: 60, y: 320,
+        attributes: [
+          { id: 'a3', visibility: '-', name: 'matricula', type: 'String', static: false },
+          { id: 'a4', visibility: '-', name: 'curso', type: 'String', static: false },
+          { id: 'a5', visibility: '-', name: 'notas', type: 'List<Double>', static: false }
+        ],
+        methods: [
+          { id: 'm3', visibility: '+', name: 'calcularMedia', params: '', returnType: 'double', abstract: false },
+          { id: 'm4', visibility: '+', name: 'adicionarNota', params: 'n: double', returnType: 'void', abstract: false }
+        ]
+      },
+      {
+        id: 'c_prof', name: 'Professor', type: 'class', x: 400, y: 320,
+        attributes: [
+          { id: 'a6', visibility: '-', name: 'siape', type: 'String', static: false },
+          { id: 'a7', visibility: '-', name: 'salario', type: 'double', static: false }
+        ],
+        methods: [
+          { id: 'm5', visibility: '+', name: 'calcularSalario', params: '', returnType: 'double', abstract: false }
+        ]
+      },
+      {
+        id: 'c_disc', name: 'Disciplina', type: 'class', x: 400, y: 60,
+        attributes: [
+          { id: 'a8', visibility: '-', name: 'codigo', type: 'String', static: false },
+          { id: 'a9', visibility: '-', name: 'nome', type: 'String', static: false }
+        ],
+        methods: [
+          { id: 'm6', visibility: '+', name: 'adicionarAluno', params: 'a: Aluno', returnType: 'void', abstract: false },
+          { id: 'm7', visibility: '+', name: 'listarAlunos', params: '', returnType: 'List<Aluno>', abstract: false }
+        ]
+      },
+      {
+        id: 'c_aval', name: 'Avaliavel', type: 'interface', x: 740, y: 60,
+        attributes: [],
+        methods: [
+          { id: 'm8', visibility: '+', name: 'calcularMedia', params: '', returnType: 'double', abstract: true }
+        ]
+      }
+    ],
+    relations: [
+      { id: 'r1', from: 'c_aluno', to: 'c_pessoa', type: 'extends', fromMult: '', toMult: '', label: '' },
+      { id: 'r2', from: 'c_prof', to: 'c_pessoa', type: 'extends', fromMult: '', toMult: '', label: '' },
+      { id: 'r3', from: 'c_disc', to: 'c_prof', type: 'association', fromMult: '1', toMult: '1', label: 'ministra' },
+      { id: 'r4', from: 'c_disc', to: 'c_aluno', type: 'aggregation', fromMult: '1', toMult: '0..*', label: 'alunos' },
+      { id: 'r5', from: 'c_aluno', to: 'c_aval', type: 'implements', fromMult: '', toMult: '', label: '' }
+    ]
+  };
+}
+
+/* =========================================================
+   FORMATAÇÃO DE MEMBROS
+   ========================================================= */
+function formatAttribute(a) {
+  return `${a.visibility || '-'} ${a.name || 'atributo'}: ${a.type || 'tipo'}`;
+}
+function formatMethod(m) {
+  const params = m.params || '';
+  return `${m.visibility || '+'} ${m.name || 'metodo'}(${params}): ${m.returnType || 'void'}`;
+}
+
+/* =========================================================
+   GEOMETRIA
+   ========================================================= */
+function computeWidth(cls) {
+  let maxChars = cls.name.length * 1.15;
+  if (cls.type === 'interface') maxChars = Math.max(maxChars, 11);
+  if (cls.type === 'abstract')  maxChars = Math.max(maxChars, 10);
+
+  cls.attributes.forEach(a => {
+    const s = formatAttribute(a);
+    maxChars = Math.max(maxChars, s.length);
+  });
+  cls.methods.forEach(m => {
+    const s = formatMethod(m);
+    maxChars = Math.max(maxChars, s.length);
+  });
+
+  // 7.2px/char at 11px monospace + padding; name uses bigger font
+  let w = maxChars * 7.2 + 30;
+  return Math.min(Math.max(w, 190), 400);
+}
+
+function computeLayout(cls) {
+  const headerH = cls.type === 'interface' ? 46 : (cls.type === 'abstract' ? 42 : 34);
+  const attrsSection = cls.attributes.length > 0 ? cls.attributes.length * 18 + 14 : 16;
+  const methsSection = cls.methods.length > 0 ? cls.methods.length * 18 + 14 : 16;
+  return {
+    headerH,
+    attrsSection,
+    methsSection,
+    total: headerH + attrsSection + 1 + methsSection
+  };
+}
+
+function getEdgePoint(box, targetX, targetY) {
+  const cx = box.x + box.width / 2;
+  const cy = box.y + box.height / 2;
+  const dx = targetX - cx;
+  const dy = targetY - cy;
+  if (dx === 0 && dy === 0) return { x: cx, y: cy };
+  const hw = box.width / 2;
+  const hh = box.height / 2;
+  const scale = Math.min(
+    dx === 0 ? Infinity : hw / Math.abs(dx),
+    dy === 0 ? Infinity : hh / Math.abs(dy)
+  );
+  return { x: cx + dx * scale, y: cy + dy * scale };
+}
+
+/* =========================================================
+   RENDERIZAÇÃO
+   ========================================================= */
+const svg = document.getElementById('canvas');
+const emptyMsg = document.getElementById('canvas-empty');
+const canvasWrap = document.getElementById('canvas-wrap');
+
+function render() {
+  // clear
+  while (svg.firstChild) svg.removeChild(svg.firstChild);
+
+  emptyMsg.style.display = state.classes.length === 0 ? 'flex' : 'none';
+
+  // Compute boxes
+  const boxes = {};
+  state.classes.forEach(c => {
+    const layout = computeLayout(c);
+    boxes[c.id] = {
+      x: c.x, y: c.y,
+      width: computeWidth(c),
+      height: layout.total,
+      layout
+    };
+  });
+
+  // Bounds
+  let maxX = 400, maxY = 300;
+  state.classes.forEach(c => {
+    const b = boxes[c.id];
+    maxX = Math.max(maxX, b.x + b.width);
+    maxY = Math.max(maxY, b.y + b.height);
+  });
+  const bounds = { width: maxX + 100, height: maxY + 100 };
+
+  svg.setAttribute('viewBox', `0 0 ${bounds.width} ${bounds.height}`);
+  svg.setAttribute('width', bounds.width * zoom);
+  svg.setAttribute('height', bounds.height * zoom);
+  svg.style.minWidth = (bounds.width * zoom) + 'px';
+  svg.style.minHeight = (bounds.height * zoom) + 'px';
+
+  // As linhas e os rótulos ficam atrás das classes.
+  const relationsGroup = svgEl('g', { 'class': 'relations-layer' });
+  svg.appendChild(relationsGroup);
+
+  // Marcadores UML ficam em uma camada própria, acima das classes.
+  // Isso evita que o preenchimento dos retângulos esconda as pontas.
+  const markersGroup = svgEl('g', {
+    'class': 'relation-markers-layer',
+    'pointer-events': 'none'
+  });
+
+  state.relations.forEach(rel => {
+    const fromBox = boxes[rel.from];
+    const toBox = boxes[rel.to];
+    if (!fromBox || !toBox) return;
+    drawRelation(relationsGroup, fromBox, toBox, rel, markersGroup);
+  });
+
+  // Classes acima das linhas.
+  state.classes.forEach(c => {
+    drawClass(svg, c, boxes[c.id]);
+  });
+
+  // Pontas de seta e losangos acima das classes.
+  svg.appendChild(markersGroup);
+}
+
+/* ---------- Desenhar relação ---------- */
+function drawRelation(g, fromBox, toBox, rel, markersGroup = g) {
+  const fromCx = fromBox.x + fromBox.width / 2;
+  const fromCy = fromBox.y + fromBox.height / 2;
+  const toCx = toBox.x + toBox.width / 2;
+  const toCy = toBox.y + toBox.height / 2;
+
+  const fromEdge = getEdgePoint(fromBox, toCx, toCy);
+  const toEdge = getEdgePoint(toBox, fromCx, fromCy);
+
+  const angle = Math.atan2(toEdge.y - fromEdge.y, toEdge.x - fromEdge.x);
+  const cos = Math.cos(angle);
+  const sin = Math.sin(angle);
+
+  const lineColor = getComputedStyle(document.documentElement).getPropertyValue('--relation-line').trim() || '#475569';
+
+  // Line
+  const line = svgEl('line', {
+    x1: fromEdge.x, y1: fromEdge.y,
+    x2: toEdge.x, y2: toEdge.y,
+    stroke: lineColor,
+    'stroke-width': 1.5
+  });
+  if (rel.type === 'implements' || rel.type === 'polymorphism') {
+    line.setAttribute('stroke-dasharray', '7 5');
+  }
+  g.appendChild(line);
+
+  // Markers
+  const markerSize = 12;
+
+  if (rel.type === 'extends' || rel.type === 'implements' || rel.type === 'polymorphism') {
+    drawTriangle(markersGroup, toEdge.x, toEdge.y, angle, false, markerSize, lineColor);
+  } else if (rel.type === 'composition') {
+    drawDiamond(markersGroup, fromEdge.x, fromEdge.y, angle, true, markerSize, lineColor);
+  } else if (rel.type === 'aggregation') {
+    drawDiamond(markersGroup, fromEdge.x, fromEdge.y, angle, false, markerSize, lineColor);
+  }
+
+  // Multiplicities
+  if (rel.fromMult) {
+    const px = fromEdge.x + cos * 22 + (-sin) * 10;
+    const py = fromEdge.y + sin * 22 + cos * 10;
+    g.appendChild(svgEl('text', {
+      x: px, y: py,
+      'text-anchor': 'middle',
+      'font-size': 10,
+      'font-weight': 700,
+      fill: 'var(--brand)',
+      'font-family': 'Segoe UI, system-ui'
+    }, rel.fromMult));
+  }
+  if (rel.toMult) {
+    const px = toEdge.x - cos * 22 + (-sin) * 10;
+    const py = toEdge.y - sin * 22 + cos * 10;
+    g.appendChild(svgEl('text', {
+      x: px, y: py,
+      'text-anchor': 'middle',
+      'font-size': 10,
+      'font-weight': 700,
+      fill: 'var(--brand)',
+      'font-family': 'Segoe UI, system-ui'
+    }, rel.toMult));
+  }
+
+  // Label (midpoint)
+  if (rel.label) {
+    const mx = (fromEdge.x + toEdge.x) / 2;
+    const my = (fromEdge.y + toEdge.y) / 2;
+    const px = mx + (-sin) * 12;
+    const py = my + cos * 12;
+    g.appendChild(svgEl('text', {
+      x: px, y: py,
+      'text-anchor': 'middle',
+      'font-size': 10.5,
+      'font-style': 'italic',
+      fill: 'var(--muted)',
+      'font-family': 'Segoe UI, system-ui'
+    }, rel.label));
+  }
+}
+
+/* ---------- Marcadores ---------- */
+function drawTriangle(g, x, y, angle, filled, size, color) {
+  const cos = Math.cos(angle);
+  const sin = Math.sin(angle);
+  const baseX = x - cos * size;
+  const baseY = y - sin * size;
+  const perpX = -sin * size * 0.55;
+  const perpY = cos * size * 0.55;
+  const points = `${x},${y} ${baseX + perpX},${baseY + perpY} ${baseX - perpX},${baseY - perpY}`;
+  g.appendChild(svgEl('polygon', {
+    points,
+    fill: filled ? color : 'var(--surface)',
+    stroke: color,
+    'stroke-width': 1.5
+  }));
+}
+
+function drawDiamond(g, x, y, angle, filled, size, color) {
+  const cos = Math.cos(angle);
+  const sin = Math.sin(angle);
+  const half = size / 2;
+  const perpX = -sin * half * 0.6;
+  const perpY = cos * half * 0.6;
+  const tip = [x, y];
+  const side1 = [x + cos * half + perpX, y + sin * half + perpY];
+  const farTip = [x + cos * size, y + sin * size];
+  const side2 = [x + cos * half - perpX, y + sin * half - perpY];
+  const points = `${tip[0]},${tip[1]} ${side1[0]},${side1[1]} ${farTip[0]},${farTip[1]} ${side2[0]},${side2[1]}`;
+  g.appendChild(svgEl('polygon', {
+    points,
+    fill: filled ? color : 'var(--surface)',
+    stroke: color,
+    'stroke-width': 1.5
+  }));
+}
+
+/* ---------- Desenhar classe ---------- */
+function drawClass(parent, cls, box) {
+  const layout = box.layout;
+  const { headerH, attrsSection, methsSection } = layout;
+
+  const g = svgEl('g', {
+    'data-class-id': cls.id,
+    'class': 'class-node',
+    style: 'cursor: move;'
+  });
+
+  // Fundo
+  g.appendChild(svgEl('rect', {
+    x: box.x, y: box.y,
+    width: box.width, height: box.height,
+    rx: 8,
+    fill: 'var(--surface)',
+    stroke: 'var(--border)',
+    'stroke-width': 1.5
+  }));
+
+  // Cabeçalho
+  g.appendChild(svgEl('rect', {
+    x: box.x, y: box.y,
+    width: box.width, height: headerH,
+    rx: 8,
+    fill: 'var(--brand-soft)'
+  }));
+  g.appendChild(svgEl('rect', {
+    x: box.x, y: box.y + headerH - 10,
+    width: box.width, height: 10,
+    fill: 'var(--brand-soft)'
+  }));
+
+  // Estereótipo / Nome
+  let nameY;
+  if (cls.type === 'interface') {
+    g.appendChild(svgEl('text', {
+      x: box.x + box.width / 2, y: box.y + 16,
+      'text-anchor': 'middle',
+      'font-size': 10,
+      'font-style': 'italic',
+      'font-weight': 600,
+      fill: 'var(--muted)'
+    }, '«interface»'));
+    nameY = box.y + 34;
+  } else if (cls.type === 'abstract') {
+    g.appendChild(svgEl('text', {
+      x: box.x + box.width / 2, y: box.y + 15,
+      'text-anchor': 'middle',
+      'font-size': 9,
+      'font-style': 'italic',
+      'font-weight': 600,
+      fill: 'var(--muted)'
+    }, '«abstract»'));
+    nameY = box.y + 32;
+  } else {
+    nameY = box.y + 22;
+  }
+
+  g.appendChild(svgEl('text', {
+    x: box.x + box.width / 2, y: nameY,
+    'text-anchor': 'middle',
+    'font-size': 13,
+    'font-weight': 700,
+    'font-style': cls.type === 'abstract' ? 'italic' : 'normal',
+    fill: 'var(--brand)'
+  }, cls.name));
+
+  // Separador do cabeçalho
+  g.appendChild(svgEl('line', {
+    x1: box.x, y1: box.y + headerH,
+    x2: box.x + box.width, y2: box.y + headerH,
+    stroke: 'var(--border)', 'stroke-width': 1
+  }));
+
+  // Atributos
+  let y = box.y + headerH + 16;
+  cls.attributes.forEach(a => {
+    g.appendChild(svgEl('text', {
+      x: box.x + 12, y,
+      'font-size': 11,
+      fill: 'var(--text)',
+      'font-family': 'Consolas, ui-monospace, monospace',
+      'text-decoration': a.static ? 'underline' : 'none'
+    }, formatAttribute(a)));
+    y += 18;
+  });
+
+  // Separador de métodos
+  const sepY = box.y + headerH + attrsSection;
+  g.appendChild(svgEl('line', {
+    x1: box.x, y1: sepY,
+    x2: box.x + box.width, y2: sepY,
+    stroke: 'var(--border)', 'stroke-width': 1
+  }));
+
+  // Métodos
+  y = sepY + 16;
+  cls.methods.forEach(m => {
+    g.appendChild(svgEl('text', {
+      x: box.x + 12, y,
+      'font-size': 11,
+      fill: 'var(--text)',
+      'font-family': 'Consolas, ui-monospace, monospace',
+      'font-style': m.abstract ? 'italic' : 'normal'
+    }, formatMethod(m)));
+    y += 18;
+  });
+
+  // Drag
+  g.addEventListener('pointerdown', startDrag);
+
+  parent.appendChild(g);
+}
+
+/* =========================================================
+   DRAG
+   ========================================================= */
+function svgPoint(clientX, clientY) {
+  const pt = svg.createSVGPoint();
+  pt.x = clientX;
+  pt.y = clientY;
+  const m = svg.getScreenCTM();
+  if (!m) return { x: clientX, y: clientY };
+  const p = pt.matrixTransform(m.inverse());
+  return { x: p.x, y: p.y };
+}
+
+function startDrag(e) {
+  const id = e.currentTarget.getAttribute('data-class-id');
+  const cls = state.classes.find(c => c.id === id);
+  if (!cls) return;
+
+  const pt = svgPoint(e.clientX, e.clientY);
+  drag = {
+    id,
+    offsetX: pt.x - cls.x,
+    offsetY: pt.y - cls.y
+  };
+  e.currentTarget.classList.add('dragging');
+  try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {}
+  e.preventDefault();
+}
+
+let rafPending = false;
+document.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const cls = state.classes.find(c => c.id === drag.id);
+  if (!cls) return;
+  const pt = svgPoint(e.clientX, e.clientY);
+  cls.x = Math.max(0, pt.x - drag.offsetX);
+  cls.y = Math.max(0, pt.y - drag.offsetY);
+  if (!rafPending) {
+    rafPending = true;
+    requestAnimationFrame(() => {
+      rafPending = false;
+      render();
+    });
+  }
+});
+
+document.addEventListener('pointerup', () => {
+  if (drag) {
+    const el = svg.querySelector(`[data-class-id="${drag.id}"]`);
+    if (el) el.classList.remove('dragging');
+    drag = null;
+  }
+});
+document.addEventListener('pointercancel', () => { drag = null; });
+
+/* =========================================================
+   SIDEBAR — LISTA
+   ========================================================= */
+function updateSidebar() {
+  // Classes
+  const classList = document.getElementById('class-list');
+  classList.innerHTML = '';
+  if (state.classes.length === 0) {
+    classList.innerHTML = '<li class="empty">Nenhuma classe ainda.</li>';
+  } else {
+    state.classes.forEach(c => {
+      const li = document.createElement('li');
+      li.className = 'item';
+      let badgeClass = 'badge-class';
+      let badgeLabel = 'classe';
+      if (c.type === 'abstract') { badgeClass = 'badge-abstract'; badgeLabel = 'abstrata'; }
+      if (c.type === 'interface') { badgeClass = 'badge-interface'; badgeLabel = 'interface'; }
+
+      li.innerHTML = `
+        <div class="item-info">
+          <div class="item-name">${escapeHtml(c.name)}</div>
+          <div class="item-meta">
+            <span class="item-badge ${badgeClass}">${badgeLabel}</span>
+            ${c.attributes.length} atrib. · ${c.methods.length} mét.
+          </div>
+        </div>
+        <div class="item-actions">
+          <button data-action="edit-class" data-id="${c.id}" title="Editar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+          </button>
+          <button class="danger" data-action="delete-class" data-id="${c.id}" title="Excluir">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+          </button>
+        </div>
+      `;
+      classList.appendChild(li);
+    });
+  }
+
+  // Relações
+  const relList = document.getElementById('relation-list');
+  relList.innerHTML = '';
+  if (state.relations.length === 0) {
+    relList.innerHTML = '<li class="empty">Nenhuma relação ainda.</li>';
+  } else {
+    state.relations.forEach(r => {
+      const from = state.classes.find(c => c.id === r.from);
+      const to = state.classes.find(c => c.id === r.to);
+      if (!from || !to) return;
+      const li = document.createElement('li');
+      li.className = 'item';
+      const typeLabel = {
+        extends: 'herança',
+        implements: 'realização / polimorfismo',
+        polymorphism: 'realização / polimorfismo',
+        composition: 'composição',
+        aggregation: 'agregação',
+        association: 'associação'
+      }[r.type] || r.type;
+      li.innerHTML = `
+        <div class="item-info">
+          <div class="item-name">${escapeHtml(from.name)} → ${escapeHtml(to.name)}</div>
+          <div class="item-meta">${typeLabel}${r.label ? ' · "' + escapeHtml(r.label) + '"' : ''}</div>
+        </div>
+        <div class="item-actions">
+          <button data-action="edit-relation" data-id="${r.id}" title="Editar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+          </button>
+          <button class="danger" data-action="delete-relation" data-id="${r.id}" title="Excluir">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+          </button>
+        </div>
+      `;
+      relList.appendChild(li);
+    });
+  }
+}
+
+/* ---------- Handlers da lista ---------- */
+document.getElementById('class-list').addEventListener('click', e => {
+  const btn = e.target.closest('button[data-action]');
+  if (!btn) return;
+  const { action, id } = btn.dataset;
+  if (action === 'edit-class') openClassModal(id);
+  else if (action === 'delete-class') deleteClass(id);
+});
+
+document.getElementById('relation-list').addEventListener('click', e => {
+  const btn = e.target.closest('button[data-action]');
+  if (!btn) return;
+  const { action, id } = btn.dataset;
+  if (action === 'edit-relation') openRelationModal(id);
+  else if (action === 'delete-relation') deleteRelation(id);
+});
+
+function deleteClass(id) {
+  const cls = state.classes.find(c => c.id === id);
+  if (!cls) return;
+  if (!confirm(`Excluir a classe "${cls.name}"?\nTodas as relações associadas também serão removidas.`)) return;
+  state.classes = state.classes.filter(c => c.id !== id);
+  state.relations = state.relations.filter(r => r.from !== id && r.to !== id);
+  render();
+  updateSidebar();
+}
+
+function deleteRelation(id) {
+  if (!confirm('Excluir esta relação?')) return;
+  state.relations = state.relations.filter(r => r.id !== id);
+  render();
+  updateSidebar();
+}
+
+/* =========================================================
+   MODAL — CLASSE
+   ========================================================= */
+const modalOverlay = document.getElementById('modal-overlay');
+const modalContent = document.getElementById('modal-content');
+
+let editingClass = null;
+let editingClassIsNew = false;
+
+function openClassModal(id) {
+  if (id) {
+    const cls = state.classes.find(c => c.id === id);
+    if (!cls) return;
+    editingClass = JSON.parse(JSON.stringify(cls));
+    editingClassIsNew = false;
+  } else {
+    editingClass = {
+      id: uid(),
+      name: 'NovaClasse',
+      type: 'class',
+      x: findFreeSpot().x,
+      y: findFreeSpot().y,
+      attributes: [],
+      methods: []
+    };
+    editingClassIsNew = true;
+  }
+  renderClassModal();
+  modalOverlay.hidden = false;
+}
+
+function findFreeSpot() {
+  let x = 60, y = 60;
+  const occupied = state.classes;
+  let attempts = 0;
+  while (occupied.some(c => Math.abs(c.x - x) < 60 && Math.abs(c.y - y) < 60) && attempts < 100) {
+    x += 80;
+    if (x > 900) { x = 60; y += 80; }
+    attempts++;
+  }
+  return { x, y };
+}
+
+function renderClassModal() {
+  const c = editingClass;
+  modalContent.innerHTML = `
+    <div class="modal-header">
+      <h2>${editingClassIsNew ? 'Nova Classe' : 'Editar Classe'}</h2>
+      <button class="modal-close" data-action="close">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <label class="lbl">Nome da classe</label>
+        <input type="text" id="cls-name" value="${escapeHtml(c.name)}" placeholder="Ex.: Pessoa">
+      </div>
+
+      <div class="form-row">
+        <label class="lbl">Tipo</label>
+        <div class="type-radios" id="cls-type-radios">
+          <label><input type="radio" name="cls-type" value="class" ${c.type === 'class' ? 'checked' : ''}> Classe</label>
+          <label><input type="radio" name="cls-type" value="abstract" ${c.type === 'abstract' ? 'checked' : ''}> Abstrata</label>
+          <label><input type="radio" name="cls-type" value="interface" ${c.type === 'interface' ? 'checked' : ''}> Interface</label>
+        </div>
+      </div>
+
+      <h3>Atributos <button class="btn-add" id="btn-add-attr" type="button">+ Atributo</button></h3>
+      <div class="member-list" id="attr-list"></div>
+
+      <h3>Métodos <button class="btn-add" id="btn-add-method" type="button">+ Método</button></h3>
+      <div class="member-list" id="method-list"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" data-action="close">Cancelar</button>
+      <button class="btn btn-green" data-action="save">Salvar</button>
+    </div>
+  `;
+
+  renderAttributesList();
+  renderMethodsList();
+
+  // Nome
+  modalContent.querySelector('#cls-name').addEventListener('input', e => {
+    editingClass.name = e.target.value;
+  });
+
+  // Tipo
+  modalContent.querySelectorAll('input[name="cls-type"]').forEach(r => {
+    r.addEventListener('change', e => {
+      if (e.target.checked) editingClass.type = e.target.value;
+    });
+  });
+
+  // Add attr / method
+  modalContent.querySelector('#btn-add-attr').addEventListener('click', () => {
+    editingClass.attributes.push({
+      id: uid(), visibility: '-', name: '', type: 'String', static: false
+    });
+    renderAttributesList();
+  });
+  modalContent.querySelector('#btn-add-method').addEventListener('click', () => {
+    editingClass.methods.push({
+      id: uid(), visibility: '+', name: '', params: '', returnType: 'void', abstract: false
+    });
+    renderMethodsList();
+  });
+
+  // Close/Save
+  modalContent.querySelectorAll('[data-action="close"]').forEach(b => {
+    b.addEventListener('click', closeModal);
+  });
+  modalContent.querySelector('[data-action="save"]').addEventListener('click', saveClassModal);
+}
+
+function renderAttributesList() {
+  const list = modalContent.querySelector('#attr-list');
+  list.innerHTML = '';
+  editingClass.attributes.forEach((a, idx) => {
+    const row = document.createElement('div');
+    row.className = 'member-row';
+    row.innerHTML = `
+      <select data-field="visibility">
+        <option value="-" ${a.visibility === '-' ? 'selected' : ''}>-</option>
+        <option value="+" ${a.visibility === '+' ? 'selected' : ''}>+</option>
+        <option value="#" ${a.visibility === '#' ? 'selected' : ''}>#</option>
+        <option value="~" ${a.visibility === '~' ? 'selected' : ''}>~</option>
+      </select>
+      <label class="check-wrap" title="Estático">
+        <input type="checkbox" data-field="static" ${a.static ? 'checked' : ''}>
+      </label>
+      <input type="text" data-field="name" value="${escapeHtml(a.name)}" placeholder="nome">
+      <input type="text" data-field="type" value="${escapeHtml(a.type)}" placeholder="tipo">
+      <button class="row-del" data-idx="${idx}" title="Remover">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    `;
+    row.querySelectorAll('select, input').forEach(el => {
+      const field = el.dataset.field;
+      el.addEventListener('input', () => {
+        if (el.type === 'checkbox') a[field] = el.checked;
+        else a[field] = el.value;
+      });
+    });
+    row.querySelector('.row-del').addEventListener('click', () => {
+      editingClass.attributes.splice(idx, 1);
+      renderAttributesList();
+    });
+    list.appendChild(row);
+  });
+  if (editingClass.attributes.length === 0) {
+    list.innerHTML = '<div class="empty" style="padding:.5rem;font-size:.8rem;">Nenhum atributo.</div>';
+  }
+}
+
+function renderMethodsList() {
+  const list = modalContent.querySelector('#method-list');
+  list.innerHTML = '';
+  editingClass.methods.forEach((m, idx) => {
+    const row = document.createElement('div');
+    row.className = 'member-row method-row';
+    row.innerHTML = `
+      <select data-field="visibility">
+        <option value="-" ${m.visibility === '-' ? 'selected' : ''}>-</option>
+        <option value="+" ${m.visibility === '+' ? 'selected' : ''}>+</option>
+        <option value="#" ${m.visibility === '#' ? 'selected' : ''}>#</option>
+        <option value="~" ${m.visibility === '~' ? 'selected' : ''}>~</option>
+      </select>
+      <label class="check-wrap" title="Abstrato">
+        <input type="checkbox" data-field="abstract" ${m.abstract ? 'checked' : ''}>
+      </label>
+      <input type="text" data-field="name" value="${escapeHtml(m.name)}" placeholder="nome">
+      <input type="text" data-field="params" value="${escapeHtml(m.params)}" placeholder="parâmetros">
+      <input type="text" data-field="returnType" class="ret-input" value="${escapeHtml(m.returnType)}" placeholder="retorno">
+      <button class="row-del" data-idx="${idx}" title="Remover">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    `;
+    row.querySelectorAll('select, input').forEach(el => {
+      const field = el.dataset.field;
+      el.addEventListener('input', () => {
+        if (el.type === 'checkbox') m[field] = el.checked;
+        else m[field] = el.value;
+      });
+    });
+    row.querySelector('.row-del').addEventListener('click', () => {
+      editingClass.methods.splice(idx, 1);
+      renderMethodsList();
+    });
+    list.appendChild(row);
+  });
+  if (editingClass.methods.length === 0) {
+    list.innerHTML = '<div class="empty" style="padding:.5rem;font-size:.8rem;">Nenhum método.</div>';
+  }
+}
+
+function saveClassModal() {
+  const name = modalContent.querySelector('#cls-name').value.trim();
+  if (!name) { alert('Informe o nome da classe.'); return; }
+  editingClass.name = name;
+  // Filter empty attrs/methods
+  editingClass.attributes = editingClass.attributes.filter(a => a.name.trim() || a.type.trim());
+  editingClass.methods = editingClass.methods.filter(m => m.name.trim());
+
+  if (editingClassIsNew) {
+    state.classes.push(editingClass);
+  } else {
+    const idx = state.classes.findIndex(c => c.id === editingClass.id);
+    if (idx >= 0) state.classes[idx] = editingClass;
+  }
+  closeModal();
+  render();
+  updateSidebar();
+}
+
+/* =========================================================
+   MODAL — RELAÇÃO
+   ========================================================= */
+let editingRelation = null;
+let editingRelationIsNew = false;
+
+function openRelationModal(id) {
+  if (state.classes.length < 2) {
+    alert('Adicione pelo menos duas classes antes de criar uma relação.');
+    return;
+  }
+
+  if (id) {
+    const rel = state.relations.find(r => r.id === id);
+    if (!rel) return;
+    editingRelation = JSON.parse(JSON.stringify(rel));
+    editingRelationIsNew = false;
+  } else {
+    editingRelation = {
+      id: uid(),
+      from: state.classes[0].id,
+      to: state.classes[1].id,
+      type: 'association',
+      fromMult: '',
+      toMult: '',
+      label: ''
+    };
+    editingRelationIsNew = true;
+  }
+  renderRelationModal();
+  modalOverlay.hidden = false;
+}
+
+function renderRelationModal() {
+  const r = editingRelation;
+  const classOptions = state.classes.map(c =>
+    `<option value="${c.id}">${escapeHtml(c.name)}</option>`
+  ).join('');
+
+  modalContent.innerHTML = `
+    <div class="modal-header">
+      <h2>${editingRelationIsNew ? 'Nova Relação' : 'Editar Relação'}</h2>
+      <button class="modal-close" data-action="close">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <label class="lbl">Tipo de relação</label>
+        <select id="rel-type">
+          <option value="association" ${r.type === 'association' ? 'selected' : ''}>Associação (—)</option>
+          <option value="extends" ${r.type === 'extends' ? 'selected' : ''}>Herança (subclasse → superclasse, △)</option>
+          <option value="polymorphism" ${r.type === 'polymorphism' || r.type === 'implements' ? 'selected' : ''}>Polimorfismo / realização de interface (⋯▷)</option>
+          <option value="composition" ${r.type === 'composition' ? 'selected' : ''}>Composição (◆ no todo)</option>
+          <option value="aggregation" ${r.type === 'aggregation' ? 'selected' : ''}>Agregação (◇ no todo)</option>
+        </select>
+      </div>
+
+      <div class="form-row">
+        <label class="lbl">Classe de origem (<em>from</em>)</label>
+        <small class="field-help">Herança: selecione a subclasse. Composição/agregação: selecione o todo.</small>
+        <select id="rel-from">${classOptions}</select>
+      </div>
+
+      <div class="form-row">
+        <label class="lbl">Classe de destino (<em>to</em>)</label>
+        <small class="field-help">Herança: selecione a superclasse. Composição/agregação: selecione a parte.</small>
+        <select id="rel-to">${classOptions}</select>
+      </div>
+
+      <div class="form-row" style="display:grid;grid-template-columns:1fr 1fr;gap:.7rem">
+        <div>
+          <label class="lbl">Multiplicidade (origem)</label>
+          <input type="text" id="rel-from-mult" value="${escapeHtml(r.fromMult)}" placeholder="ex.: 1">
+        </div>
+        <div>
+          <label class="lbl">Multiplicidade (destino)</label>
+          <input type="text" id="rel-to-mult" value="${escapeHtml(r.toMult)}" placeholder="ex.: 0..*">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <label class="lbl">Rótulo (opcional)</label>
+        <input type="text" id="rel-label" value="${escapeHtml(r.label)}" placeholder="ex.: ministra, alunos">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" data-action="close">Cancelar</button>
+      <button class="btn btn-green" data-action="save">Salvar</button>
+    </div>
+  `;
+
+  modalContent.querySelector('#rel-from').value = r.from;
+  modalContent.querySelector('#rel-to').value = r.to;
+
+  modalContent.querySelector('#rel-type').addEventListener('change', e => {
+    editingRelation.type = e.target.value;
+  });
+  modalContent.querySelector('#rel-from').addEventListener('change', e => {
+    editingRelation.from = e.target.value;
+  });
+  modalContent.querySelector('#rel-to').addEventListener('change', e => {
+    editingRelation.to = e.target.value;
+  });
+  modalContent.querySelector('#rel-from-mult').addEventListener('input', e => {
+    editingRelation.fromMult = e.target.value;
+  });
+  modalContent.querySelector('#rel-to-mult').addEventListener('input', e => {
+    editingRelation.toMult = e.target.value;
+  });
+  modalContent.querySelector('#rel-label').addEventListener('input', e => {
+    editingRelation.label = e.target.value;
+  });
+
+  modalContent.querySelectorAll('[data-action="close"]').forEach(b => {
+    b.addEventListener('click', closeModal);
+  });
+  modalContent.querySelector('[data-action="save"]').addEventListener('click', saveRelationModal);
+}
+
+function saveRelationModal() {
+  if (editingRelation.from === editingRelation.to) {
+    alert('A origem e o destino devem ser classes diferentes.');
+    return;
+  }
+  if (editingRelationIsNew) {
+    state.relations.push(editingRelation);
+  } else {
+    const idx = state.relations.findIndex(r => r.id === editingRelation.id);
+    if (idx >= 0) state.relations[idx] = editingRelation;
+  }
+  closeModal();
+  render();
+  updateSidebar();
+}
+
+/* ---------- Modal genérico ---------- */
+function closeModal() {
+  modalOverlay.hidden = true;
+  modalContent.innerHTML = '';
+  editingClass = null;
+  editingRelation = null;
+}
+
+modalOverlay.addEventListener('click', e => {
+  if (e.target === modalOverlay) closeModal();
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !modalOverlay.hidden) closeModal();
+});
+
+/* =========================================================
+   BOTÕES DA TOOLBAR
+   ========================================================= */
+document.getElementById('add-class').addEventListener('click', () => openClassModal(null));
+document.getElementById('add-relation').addEventListener('click', () => openRelationModal(null));
+
+/* ---------- Novo ---------- */
+document.getElementById('btn-new').addEventListener('click', () => {
+  if (state.classes.length === 0) return;
+  if (!confirm('Criar um novo diagrama? Todo o conteúdo atual será perdido.')) return;
+  state = { classes: [], relations: [] };
+  render();
+  updateSidebar();
+});
+
+/* ---------- Salvar JSON ---------- */
+document.getElementById('btn-save').addEventListener('click', () => {
+  const data = JSON.stringify(state, null, 2);
+  const blob = new Blob([data], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'diagrama-classes.json';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+});
+
+/* ---------- Carregar JSON ---------- */
+document.getElementById('btn-load').addEventListener('click', () => {
+  document.getElementById('file-input').click();
+});
+
+document.getElementById('file-input').addEventListener('change', e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      validateAndLoad(data);
+    } catch (err) {
+      alert('Não foi possível abrir o arquivo:\n' + err.message);
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+});
+
+function validateAndLoad(data) {
+  if (!data || typeof data !== 'object') throw new Error('JSON inválido.');
+  if (!Array.isArray(data.classes)) throw new Error('"classes" deve ser uma lista.');
+  if (!Array.isArray(data.relations)) throw new Error('"relations" deve ser uma lista.');
+
+  const ids = new Set();
+  data.classes.forEach((c, i) => {
+    if (!c.id || typeof c.id !== 'string') throw new Error(`Classe #${i}: "id" ausente.`);
+    if (ids.has(c.id)) throw new Error(`Classe #${i}: id duplicado "${c.id}".`);
+    ids.add(c.id);
+    if (!c.name) throw new Error(`Classe #${i}: "name" ausente.`);
+    if (!['class', 'abstract', 'interface'].includes(c.type)) throw new Error(`Classe #${i}: "type" inválido.`);
+    if (!Array.isArray(c.attributes)) c.attributes = [];
+    if (!Array.isArray(c.methods)) c.methods = [];
+    c.x = Number.isFinite(c.x) ? c.x : 60 + (i % 4) * 260;
+    c.y = Number.isFinite(c.y) ? c.y : 60 + Math.floor(i / 4) * 260;
+    c.attributes.forEach((a, j) => {
+      if (!a.id) a.id = uid();
+      if (!a.visibility) a.visibility = '-';
+      if (!a.name) a.name = 'atributo';
+      if (!a.type) a.type = 'Object';
+    });
+    c.methods.forEach((m, j) => {
+      if (!m.id) m.id = uid();
+      if (!m.visibility) m.visibility = '+';
+      if (!m.name) m.name = 'metodo';
+      if (m.params == null) m.params = '';
+      if (!m.returnType) m.returnType = 'void';
+    });
+  });
+
+  data.relations.forEach((r, i) => {
+    if (!r.id) r.id = uid();
+    if (!r.from || !r.to) throw new Error(`Relação #${i}: "from"/"to" ausentes.`);
+    if (!ids.has(r.from)) throw new Error(`Relação #${i}: origem inexistente.`);
+    if (!ids.has(r.to)) throw new Error(`Relação #${i}: destino inexistente.`);
+    if (!['extends', 'implements', 'polymorphism', 'composition', 'aggregation', 'association'].includes(r.type)) {
+      throw new Error(`Relação #${i}: tipo inválido "${r.type}".`);
+    }
+    if (r.fromMult == null) r.fromMult = '';
+    if (r.toMult == null) r.toMult = '';
+    if (r.label == null) r.label = '';
+  });
+
+  state = data;
+  render();
+  updateSidebar();
+}
+
+/* ---------- Exportar SVG ---------- */
+document.getElementById('btn-export').addEventListener('click', () => {
+  if (state.classes.length === 0) {
+    alert('Não há nada para exportar.');
+    return;
+  }
+  // Clone the SVG and inline CSS variables as literal values for portability
+  const clone = svg.cloneNode(true);
+  clone.setAttribute('xmlns', NS);
+  // Remove width/height attributes (let the viewer scale)
+  clone.removeAttribute('width');
+  clone.removeAttribute('height');
+  clone.removeAttribute('style');
+
+  // Inline computed colors into clone
+  const inlineVars = {
+    'var(--surface)': '#ffffff',
+    'var(--text)': '#111a2b',
+    'var(--muted)': '#5b6b82',
+    'var(--border)': '#e2e8f2',
+    'var(--brand)': '#4f46e5',
+    'var(--brand-soft)': 'rgba(79,70,229,.10)'
+  };
+  clone.querySelectorAll('[fill], [stroke]').forEach(el => {
+    ['fill', 'stroke'].forEach(attr => {
+      const v = el.getAttribute(attr);
+      if (v && inlineVars[v]) el.setAttribute(attr, inlineVars[v]);
+    });
+  });
+  // Remove class attributes (dragging classes etc.)
+  clone.querySelectorAll('[class]').forEach(el => el.removeAttribute('class'));
+
+  const svgString = new XMLSerializer().serializeToString(clone);
+  const blob = new Blob([svgString], { type: 'image/svg+xml' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'diagrama-classes.svg';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+});
+
+/* ---------- Auto Layout ---------- */
+// O botão existente no HTML usa o identificador btn-auto.
+document.getElementById('btn-auto').addEventListener('click', autoLayout);
+
+function autoLayout() {
+  if (state.classes.length === 0) return;
+
+  // Simple two-layer approach: classes without incoming "extends/implements" go on top
+  const hasIncoming = new Set();
+  state.relations.forEach(r => {
+    if (r.type === 'extends' || r.type === 'implements') hasIncoming.add(r.from);
+  });
+
+  // Group by "inheritance depth" - very simple heuristic
+  const depth = {};
+  state.classes.forEach(c => { depth[c.id] = 0; });
+
+  // Iterate a few times to propagate depth
+  for (let iter = 0; iter < 10; iter++) {
+    state.relations.forEach(r => {
+      if (r.type === 'extends' || r.type === 'implements') {
+        depth[r.from] = Math.max(depth[r.from], depth[r.to] + 1);
+      }
+    });
+  }
+
+  // Group by depth
+  const groups = {};
+  state.classes.forEach(c => {
+    const d = depth[c.id];
+    if (!groups[d]) groups[d] = [];
+    groups[d].push(c);
+  });
+
+  const gapX = 60;
+  const gapY = 70;
+  const paddingTop = 60;
+  const paddingLeft = 60;
+
+  const depthLevels = Object.keys(groups).map(Number).sort((a, b) => a - b);
+  let y = paddingTop;
+
+  depthLevels.forEach(d => {
+    const row = groups[d];
+    // Compute widths
+    let totalW = 0;
+    const widths = row.map(c => computeWidth(c));
+    row.forEach((c, i) => { totalW += widths[i]; });
+    totalW += gapX * (row.length - 1);
+
+    // Center the row
+    let x = Math.max(paddingLeft, (1100 - totalW) / 2);
+    let maxH = 0;
+    row.forEach((c, i) => {
+      c.x = x;
+      c.y = y;
+      const h = computeLayout(c).total;
+      maxH = Math.max(maxH, h);
+      x += widths[i] + gapX;
+    });
+    y += maxH + gapY;
+  });
+
+  render();
+}
+
+/* ---------- Zoom ---------- */
+function setZoom(z) {
+  zoom = Math.max(0.4, Math.min(2, z));
+  document.getElementById('zoom-label').textContent = Math.round(zoom * 100) + '%';
+  render();
+}
+document.getElementById('zoom-in').addEventListener('click', () => setZoom(zoom + 0.1));
+document.getElementById('zoom-out').addEventListener('click', () => setZoom(zoom - 0.1));
+
+/* ---------- Tela cheia ---------- */
+const fullscreenButton = document.getElementById('btn-fullscreen');
+
+function updateFullscreenButton() {
+  const isFullscreen = Boolean(document.fullscreenElement);
+  const label = isFullscreen ? 'Sair da tela cheia' : 'Tela cheia';
+  fullscreenButton.title = label;
+  fullscreenButton.setAttribute('aria-label', label);
+  fullscreenButton.setAttribute('aria-pressed', String(isFullscreen));
+  document.getElementById('fullscreen-label').textContent = isFullscreen ? 'Sair da tela cheia' : 'Tela cheia';
+
+  // Alterna o desenho entre ampliar e restaurar.
+  document.getElementById('fullscreen-icon').innerHTML = isFullscreen
+    ? '<path d="M8 3v5H3M16 3v5h5M3 16h5v5M21 16h-5v5"/>'
+    : '<path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M3 16v3a2 2 0 0 0 2 2h3"/>';
+}
+
+fullscreenButton.addEventListener('click', async () => {
+  try {
+    if (document.fullscreenElement) {
+      await document.exitFullscreen();
+    } else if (document.documentElement.requestFullscreen) {
+      await document.documentElement.requestFullscreen();
+    } else {
+      alert('A tela cheia não é suportada por este navegador.');
+    }
+  } catch (error) {
+    console.error('Não foi possível alternar para tela cheia:', error);
+    alert('Não foi possível ativar a tela cheia. Verifique se o navegador permite essa função.');
+  }
+});
+
+document.addEventListener('fullscreenchange', updateFullscreenButton);
+updateFullscreenButton();
+
+/* ---------- Tema ---------- */
+function applyTheme(theme) {
+  const normalized = theme === 'dark' ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', normalized);
+  const button = document.getElementById('btn-theme');
+  button.title = normalized === 'dark' ? 'Ativar tema claro' : 'Ativar tema escuro';
+  button.setAttribute('aria-label', button.title);
+  try { localStorage.setItem('uml-theme', normalized); } catch (e) {}
+}
+
+document.getElementById('btn-theme').addEventListener('click', () => {
+  const current = document.documentElement.getAttribute('data-theme') || 'light';
+  applyTheme(current === 'dark' ? 'light' : 'dark');
+  render();
+});
+
+/* ---------- Abas da sidebar ---------- */
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    tab.classList.add('active');
+    document.querySelector(`[data-tab-content="${tab.dataset.tab}"]`).classList.add('active');
+  });
+});
+
+/* =========================================================
+   INICIALIZAÇÃO
+   ========================================================= */
+(function init() {
+  // Tema salvo; na ausência de preferência, inicia no tema claro.
+  let initialTheme = 'light';
+  try {
+    const saved = localStorage.getItem('uml-theme');
+    if (saved === 'dark' || saved === 'light') initialTheme = saved;
+  } catch (e) {}
+  applyTheme(initialTheme);
+
+  // Diagrama de exemplo
+  loadExample();
+
+  render();
+  updateSidebar();
+
+})();
+</script>
+</body>
+</html>

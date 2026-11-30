@@ -1,0 +1,1876 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Herança — IFMS · Professor Junior</title>
+<meta name="description" content="Herança em Java: relação é-um, extends, super, @Override, classes abstratas, final, diagrama UML e questionário interativo de 25 questões.">
+<style>
+  /* ===================== TOKENS ===================== */
+  :root{
+    --bg:            #f4f6fb;
+    --surface:       #ffffff;
+    --text:          #111a2b;
+    --muted:         #5b6b82;
+    --border:        #e2e8f2;
+    --brand:         #4f46e5;
+    --brand-2:       #0ea5e9;
+    --brand-soft:    rgba(79,70,229,.10);
+    --shadow:        0 1px 2px rgba(16,24,40,.04), 0 8px 24px rgba(16,24,40,.06);
+    --shadow-hover:  0 2px 4px rgba(16,24,40,.06), 0 18px 40px rgba(79,70,229,.18);
+    --radius:        18px;
+    --code-bg:       #0f172a;
+    --code-text:     #e2e8f0;
+  }
+  html[data-theme="dark"]{
+    --bg:            #0b1020;
+    --surface:       #141c33;
+    --text:          #e8edf9;
+    --muted:         #9aa9c4;
+    --border:        #26314f;
+    --brand:         #8b8cf7;
+    --brand-2:       #38bdf8;
+    --brand-soft:    rgba(139,140,247,.16);
+    --shadow:        0 1px 2px rgba(0,0,0,.45), 0 8px 24px rgba(0,0,0,.35);
+    --shadow-hover:  0 2px 6px rgba(0,0,0,.5), 0 18px 40px rgba(56,189,248,.20);
+    --code-bg:       #0a1124;
+    --code-text:     #dbe4f5;
+  }
+
+  /* ===================== BASE ===================== */
+  *,*::before,*::after{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  body{
+    margin:0;
+    font-family:"Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    color:var(--text);
+    background:
+      radial-gradient(900px 520px at 88% -10%, var(--brand-soft), transparent 60%),
+      radial-gradient(700px 420px at -10% 8%, rgba(14,165,233,.12), transparent 60%),
+      var(--bg);
+    background-attachment:fixed;
+    line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+    transition:background-color .3s ease, color .3s ease;
+  }
+  .container{ width:min(1120px, 100% - 2.5rem); margin-inline:auto; }
+  a{ color:inherit; text-decoration:none; }
+  section[id]{ scroll-margin-top:100px; }
+  h2,h3{ letter-spacing:-.02em; }
+
+  /* ===================== TOPBAR ===================== */
+  .topbar{
+    position:sticky; top:0; z-index:60;
+    background:color-mix(in srgb, var(--bg) 82%, transparent);
+    backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--border);
+  }
+  .topbar-inner{ display:flex; align-items:center; justify-content:space-between; gap:.75rem; padding:.65rem 0; }
+  .brand{ display:inline-flex; align-items:center; gap:.6rem; font-weight:700; font-size:.96rem; white-space:nowrap; }
+  .brand-mark{
+    display:grid; place-items:center; width:38px; height:38px; border-radius:12px;
+    background:linear-gradient(135deg, var(--brand), var(--brand-2));
+    color:#fff; font-size:.9rem; font-weight:800;
+    box-shadow:0 8px 20px rgba(79,70,229,.35);
+    flex:0 0 auto;
+  }
+  .topbar-actions{ display:flex; align-items:center; gap:.5rem; }
+  .nav{ display:flex; gap:.05rem; margin-right:.35rem; }
+  .nav a{
+    padding:.42rem .55rem; border-radius:10px; font-size:.8rem; font-weight:600;
+    color:var(--muted); transition:background-color .2s, color .2s; white-space:nowrap;
+  }
+  .nav a:hover{ background:var(--brand-soft); color:var(--brand); }
+
+  .theme-toggle{
+    display:grid; place-items:center;
+    width:40px; height:40px; border-radius:12px; flex:0 0 auto;
+    border:1px solid var(--border); background:var(--surface); color:var(--muted);
+    cursor:pointer; transition:border-color .2s, color .2s, transform .2s;
+  }
+  .theme-toggle:hover{ color:var(--brand); border-color:var(--brand); transform:translateY(-1px); }
+  .theme-toggle svg{ width:19px; height:19px; }
+  .icon-moon{ display:none; }
+  html[data-theme="dark"] .icon-moon{ display:block; }
+  html[data-theme="dark"] .icon-sun{ display:none; }
+  #fs-btn .icon-collapse{ display:none; }
+  #fs-btn.is-fs .icon-collapse{ display:block; }
+  #fs-btn.is-fs .icon-expand{ display:none; }
+
+  .action-btn{
+    display:inline-flex; align-items:center; gap:.45rem;
+    padding:.55rem .95rem; border-radius:12px; border:0;
+    background:linear-gradient(135deg, #15803d, #22c55e);
+    color:#fff; font-weight:700; font-size:.85rem; font-family:inherit;
+    cursor:pointer; box-shadow:0 8px 18px rgba(21,128,61,.30);
+    transition:transform .2s, box-shadow .2s;
+    white-space:nowrap;
+  }
+  .action-btn:hover{ transform:translateY(-1px); box-shadow:0 12px 24px rgba(21,128,61,.40); }
+  .action-btn:disabled{ opacity:.8; cursor:progress; transform:none; }
+  .action-btn svg{ width:16px; height:16px; }
+  .spinner{
+    width:14px; height:14px; border-radius:50%; display:inline-block;
+    border:2px solid rgba(255,255,255,.35); border-top-color:#fff;
+    animation:spin .7s linear infinite; vertical-align:-2px;
+  }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+
+  /* ===================== HERO ===================== */
+  .hero{ padding:clamp(2.6rem, 6.5vw, 4.8rem) 0 clamp(1.6rem, 3.5vw, 2.6rem); }
+  .eyebrow{
+    display:inline-block; padding:.4rem .85rem; border-radius:999px;
+    background:var(--brand-soft); color:var(--brand);
+    font-size:.76rem; font-weight:700; letter-spacing:.09em; text-transform:uppercase;
+  }
+  .hero h1{
+    margin:1rem 0 .9rem; font-size:clamp(2rem, 5.2vw, 3.3rem);
+    line-height:1.12; letter-spacing:-.035em; font-weight:800;
+  }
+  .grad{ background:linear-gradient(115deg, var(--brand), var(--brand-2)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .lead{ max-width:66ch; margin:0 0 1.7rem; font-size:clamp(1rem, 1.5vw, 1.1rem); color:var(--muted); }
+  .hero-actions{ display:flex; flex-wrap:wrap; gap:.7rem; }
+
+  .btn{
+    display:inline-flex; align-items:center; gap:.5rem;
+    padding:.75rem 1.25rem; border-radius:12px; font-weight:700; font-size:.92rem;
+    transition:transform .2s, box-shadow .2s, border-color .2s, color .2s;
+  }
+  .btn svg{ width:16px; height:16px; }
+  .btn-primary{ background:linear-gradient(135deg, var(--brand), var(--brand-2)); color:#fff; box-shadow:0 10px 24px rgba(79,70,229,.32); }
+  .btn-primary:hover{ transform:translateY(-2px); box-shadow:0 14px 30px rgba(79,70,229,.42); }
+  .btn-ghost{ background:var(--surface); color:var(--text); border:1px solid var(--border); }
+  .btn-ghost:hover{ transform:translateY(-2px); border-color:var(--brand); color:var(--brand); }
+
+  .chips{ display:flex; flex-wrap:wrap; gap:.5rem; margin-top:1.6rem; }
+  .chip{
+    padding:.34rem .75rem; border-radius:999px;
+    background:var(--surface); border:1px solid var(--border);
+    font-size:.79rem; font-weight:600; color:var(--muted);
+  }
+
+  /* ===================== SEÇÕES ===================== */
+  .section{ padding:clamp(1.8rem, 4vw, 2.8rem) 0; }
+  .section-head{ margin-bottom:1.5rem; }
+  .section-head h2{ margin:0 0 .4rem; font-size:clamp(1.45rem, 2.8vw, 1.95rem); font-weight:800; }
+  .section-head h2::after{
+    content:""; display:block; width:52px; height:4px; margin-top:.7rem; border-radius:999px;
+    background:linear-gradient(90deg, var(--brand), var(--brand-2));
+  }
+  .section-head p{ margin:.85rem 0 0; color:var(--muted); max-width:72ch; }
+
+  .panel{
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--radius); box-shadow:var(--shadow);
+    padding:1.45rem 1.5rem 1.3rem;
+  }
+  .panel + .panel{ margin-top:1.1rem; }
+  .panel h3{ margin:0 0 .8rem; font-size:1.05rem; font-weight:750; }
+
+  .doc-grid{ display:grid; gap:1.1rem; grid-template-columns:1.05fr .95fr; align-items:start; }
+  @media (max-width:900px){ .doc-grid{ grid-template-columns:1fr; } }
+
+  /* listas */
+  .clean{ margin:0; padding:0; list-style:none; display:grid; gap:.7rem; }
+  .clean li{ position:relative; padding-left:1.15rem; color:var(--muted); font-size:.94rem; }
+  .clean li::before{
+    content:""; position:absolute; left:0; top:.6em;
+    width:6px; height:6px; border-radius:50%;
+    background:var(--brand); opacity:.6;
+  }
+  .clean strong{ color:var(--text); }
+
+  /* tabela */
+  .table-wrap{ overflow-x:auto; border-radius:12px; border:1px solid var(--border); }
+  table{ width:100%; border-collapse:collapse; font-size:.88rem; min-width:520px; }
+  th,td{ padding:.65rem .85rem; text-align:left; border-bottom:1px solid var(--border); vertical-align:top; }
+  th{ background:var(--brand-soft); color:var(--brand); font-size:.78rem; text-transform:uppercase; letter-spacing:.06em; }
+  tbody tr:last-child td{ border-bottom:0; }
+  td code{ font-family:"Consolas",monospace; font-size:.85em; color:var(--brand); }
+
+  /* código */
+  pre.code{
+    margin:0; padding:1.1rem 1.15rem; border-radius:14px;
+    background:var(--code-bg); color:var(--code-text);
+    font-family:"Consolas","Fira Code",ui-monospace,Menlo,monospace;
+    font-size:.82rem; line-height:1.62; overflow-x:auto;
+    border:1px solid rgba(148,163,184,.16);
+    tab-size:4;
+  }
+  pre.code code{ font-family:inherit; }
+  .k{ color:#c084fc; }
+  .s{ color:#86efac; }
+  .c{ color:#94a3b8; font-style:italic; }
+  .t{ color:#7dd3fc; }
+  .n{ color:#fcd34d; }
+  .m{ color:#f0abfc; }
+  .a{ color:#fbbf24; }  /* anotação */
+
+  .note{
+    border-left:4px solid var(--brand);
+    background:var(--brand-soft);
+    padding:.85rem 1rem; border-radius:0 12px 12px 0;
+    font-size:.9rem; color:var(--text);
+  }
+  .note strong{ color:var(--brand); }
+  .note.warn{
+    border-left-color:#ef4444;
+    background:rgba(239,68,68,.10);
+  }
+  .note.warn strong{ color:#ef4444; }
+  .note.good{
+    border-left-color:#22c55e;
+    background:rgba(34,197,94,.10);
+  }
+  .note.good strong{ color:#16a34a; }
+
+  /* ===================== DIAGRAMA ===================== */
+  .diagram{
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--radius); box-shadow:var(--shadow);
+    padding:1rem; margin:0; overflow-x:auto;
+  }
+  .diagram svg{ display:block; width:100%; height:auto; min-width:660px; }
+  .diagram figcaption{ margin-top:.7rem; font-size:.82rem; color:var(--muted); }
+  .diagram figcaption strong{ color:var(--text); }
+
+  /* ===================== QUIZ ===================== */
+  .quiz-bar{
+    position:sticky; top:70px; z-index:30;
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:14px; padding:.85rem 1rem; margin-bottom:1.2rem;
+    box-shadow:var(--shadow);
+  }
+  .quiz-bar-info{ display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-bottom:.6rem; font-size:.9rem; color:var(--muted); }
+  .quiz-bar-info strong{ color:var(--brand); font-size:1.05rem; }
+  .quiz-reset{
+    padding:.4rem .85rem; border-radius:9px; border:1px solid var(--border);
+    background:var(--surface); color:var(--muted); font-weight:600;
+    font-size:.8rem; cursor:pointer; font-family:inherit;
+    transition:color .2s, border-color .2s;
+  }
+  .quiz-reset:hover{ color:var(--brand); border-color:var(--brand); }
+  .progress{ height:8px; background:var(--border); border-radius:999px; overflow:hidden; }
+  .progress-fill{
+    height:100%; width:0;
+    background:linear-gradient(90deg, var(--brand), var(--brand-2));
+    border-radius:999px; transition:width .35s ease;
+  }
+
+  .quiz-item{
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:16px; padding:1.15rem 1.25rem; box-shadow:var(--shadow);
+  }
+  .quiz-item + .quiz-item{ margin-top:.9rem; }
+  .quiz-q{ margin:0 0 .9rem; font-weight:600; font-size:.98rem; line-height:1.55; }
+  .quiz-num{
+    display:inline-grid; place-items:center;
+    min-width:28px; height:24px; padding:0 .35rem; border-radius:6px;
+    background:var(--brand-soft); color:var(--brand);
+    font-size:.76rem; font-weight:800; margin-right:.45rem; vertical-align:1px;
+  }
+  .quiz-opts{ display:grid; gap:.55rem; grid-template-columns:1fr 1fr; }
+  .opt{
+    display:flex; align-items:center; gap:.6rem;
+    padding:.65rem .8rem; border-radius:11px;
+    border:1px solid var(--border); background:var(--surface); color:var(--text);
+    font-size:.87rem; text-align:left; cursor:pointer;
+    font-family:inherit; line-height:1.4;
+    transition:border-color .2s, background-color .2s, transform .15s;
+  }
+  .opt:hover:not(.disabled){ border-color:var(--brand); background:var(--brand-soft); transform:translateY(-1px); }
+  .opt-letter{
+    display:inline-grid; place-items:center;
+    width:24px; height:24px; border-radius:7px;
+    background:var(--brand-soft); color:var(--brand);
+    font-weight:800; font-size:.75rem; flex:0 0 auto;
+  }
+  .opt.disabled{ cursor:default; }
+  .opt.correct{ border-color:#22c55e; background:rgba(34,197,94,.12); }
+  .opt.correct .opt-letter{ background:#22c55e; color:#fff; }
+  .opt.wrong{ border-color:#ef4444; background:rgba(239,68,68,.10); }
+  .opt.wrong .opt-letter{ background:#ef4444; color:#fff; }
+  .explanation{
+    display:none; margin:.9rem 0 0;
+    padding:.7rem .9rem; border-radius:10px;
+    background:var(--brand-soft); border-left:3px solid var(--brand);
+    font-size:.85rem; color:var(--text);
+  }
+  .explanation.show{ display:block; }
+  @media (max-width:720px){ .quiz-opts{ grid-template-columns:1fr; } }
+
+  /* footer */
+  .footer{ margin-top:2rem; border-top:1px solid var(--border); padding:1.8rem 0 2.4rem; color:var(--muted); font-size:.86rem; }
+  .footer-inner{ display:flex; flex-wrap:wrap; gap:.6rem 1.5rem; align-items:center; justify-content:space-between; }
+
+  /* animação */
+  .js .reveal{ opacity:0; transform:translateY(16px); }
+  .js .reveal.in{ opacity:1; transform:none; transition:opacity .55s ease, transform .55s cubic-bezier(.22,.75,.35,1); }
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior:auto; }
+    .js .reveal{ opacity:1 !important; transform:none !important; transition:none !important; }
+    *{ animation:none !important; }
+  }
+
+  /* responsivo */
+  @media (max-width:1140px){ .nav{ display:none; } }
+  @media (max-width:900px){ .action-btn span{ display:none; } .action-btn{ padding:.55rem .7rem; } }
+  @media (max-width:560px){
+    .brand-text{ display:none; }
+    .hero-actions .btn{ flex:1 1 100%; justify-content:center; }
+    .quiz-bar{ top:64px; }
+  }
+</style>
+</head>
+
+<body id="top">
+
+<!-- ===================== TOPBAR ===================== -->
+<nav class="topbar">
+  <div class="container topbar-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">J</span>
+      <span class="brand-text">OO · Herança</span>
+    </a>
+
+    <div class="topbar-actions">
+      <div class="nav">
+        <a href="#conceito">Conceito</a>
+        <a href="#sintaxe">Sintaxe</a>
+        <a href="#hierarquias">Hierarquias</a>
+        <a href="#abstratas">Abstratas</a>
+        <a href="#exemplo">Exemplo</a>
+        <a href="#diagrama">Diagrama</a>
+        <a href="#questionario">Questionário</a>
+      </div>
+
+      <button id="fs-btn" class="theme-toggle" type="button" aria-label="Tela cheia" title="Tela cheia">
+        <svg class="icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/>
+        </svg>
+        <svg class="icon-collapse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M8 3v3a2 2 0 0 1-2 2H3M16 3v3a2 2 0 0 0 2 2h3M8 21v-3a2 2 0 0 0-2-2H3M16 21v-3a2 2 0 0 1 2-2h3"/>
+        </svg>
+      </button>
+
+      <button id="pdf-btn" class="action-btn" type="button" title="Gerar slides em PDF">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <path d="M14 2v6h6M9 15h6M9 11h3"/>
+        </svg>
+        <span>Slides PDF</span>
+      </button>
+
+      <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Alternar tema claro/escuro">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>
+        </svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- ===================== HERO ===================== -->
+<header class="hero">
+  <div class="container">
+    <span class="eyebrow">Aula · Pilares da POO</span>
+    <h1><span class="grad">Herança</span></h1>
+    <p class="lead">
+      O pilar que permite criar classes a partir de outras, reaproveitando atributos e métodos
+      e especializando comportamentos. A relação <strong>“é-um”</strong>: um <code>Aluno</code> é uma
+      <code>Pessoa</code>, um <code>Cachorro</code> é um <code>Animal</code>. Em Java, herança de classes
+      é <strong>simples</strong> — só uma superclasse por classe — mas poderosíssima quando bem aplicada.
+    </p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#conceito">
+        Começar pelo conceito
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+      <a class="btn btn-ghost" href="#diagrama">Ver o diagrama</a>
+    </div>
+    <div class="chips">
+      <span class="chip">Java 17 LTS</span>
+      <span class="chip">Relação é-um</span>
+      <span class="chip">extends · super · @Override</span>
+      <span class="chip">25 questões objetivas</span>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <!-- ===================== CONCEITO ===================== -->
+  <section class="section" id="conceito">
+    <div class="container">
+      <div class="section-head">
+        <h2>O que é herança?</h2>
+        <p>Herança é o mecanismo pelo qual uma classe (<strong>subclasse</strong>) herda atributos e métodos de outra (<strong>superclasse</strong>). A subclasse especializa o comportamento da superclasse e pode acrescentar membros próprios.</p>
+      </div>
+
+      <div class="doc-grid">
+        <div class="panel reveal">
+          <h3>Características da herança</h3>
+          <ul class="clean">
+            <li><strong>Relação “é-um”:</strong> a subclasse <em>é</em> um tipo da superclasse (<code>Aluno</code> é uma <code>Pessoa</code>).</li>
+            <li><strong>Reúso:</strong> a subclasse reaproveita atributos e métodos da superclasse.</li>
+            <li><strong>Especialização:</strong> a subclasse pode acrescentar novos atributos e métodos.</li>
+            <li><strong>Sobrescrita (<em>override</em>):</strong> a subclasse pode redefinir métodos da superclasse.</li>
+            <li><strong>Polimorfismo:</strong> um objeto da subclasse pode ser tratado como a superclasse.</li>
+            <li><strong>Herança simples:</strong> em Java, cada classe herda de uma única superclasse.</li>
+            <li><strong>Superclasse universal:</strong> todas as classes herdam (indiretamente) de <code>Object</code>.</li>
+          </ul>
+
+          <div class="note" style="margin-top:1rem">
+            <strong>Analogia:</strong> um cachorro <em>é um</em> animal. Ele possui os atributos comuns de qualquer animal (nome, idade) e acrescenta os específicos de cachorro (raça, latir).
+          </div>
+        </div>
+
+        <div class="panel reveal">
+          <h3>Herança em Java</h3>
+<pre class="code"><code><span class="c">// Superclasse</span>
+<span class="k">public class</span> <span class="t">Animal</span> {
+    <span class="k">protected</span> <span class="t">String</span> nome;
+
+    <span class="k">public void</span> <span class="m">emitirSom</span>() {
+        <span class="t">System</span>.out.<span class="m">println</span>(<span class="s">"Som genérico"</span>);
+    }
+}
+
+<span class="c">// Subclasse: herda de Animal</span>
+<span class="k">public class</span> <span class="t">Cachorro</span> <span class="k">extends</span> <span class="t">Animal</span> {
+    <span class="k">private</span> <span class="t">String</span> raca;
+
+    <span class="a">@Override</span>
+    <span class="k">public void</span> <span class="m">emitirSom</span>() {
+        <span class="t">System</span>.out.<span class="m">println</span>(<span class="s">"Au au!"</span>);
+    }
+
+    <span class="k">public void</span> <span class="m">latir</span>() { <span class="c">/* método só do cachorro */</span> }
+}</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== SINTAXE ===================== -->
+  <section class="section" id="sintaxe">
+    <div class="container">
+      <div class="section-head">
+        <h2>Sintaxe, <code>super</code> e <code>@Override</code></h2>
+        <p>As três construções que tornam a herança funcional em Java: a palavra-chave <code>extends</code>, a chamada ao construtor/método da superclasse com <code>super</code> e a anotação <code>@Override</code>.</p>
+      </div>
+
+      <div class="doc-grid">
+        <div class="panel reveal">
+          <h3>Palavras-chave e anotações</h3>
+          <ul class="clean">
+            <li><strong><code>extends</code>:</strong> declara que uma classe herda de outra. <code>class Cachorro extends Animal</code>.</li>
+            <li><strong><code>super(...)</code>:</strong> chama o construtor da superclasse. Deve ser a primeira instrução do construtor.</li>
+            <li><strong><code>super.metodo()</code>:</strong> chama a versão original do método da superclasse.</li>
+            <li><strong><code>@Override</code>:</strong> indica que você está sobrescrevendo um método da superclasse. Não é obrigatório, mas o compilador acusa erro se a assinatura não bater.</li>
+            <li><strong>Sobrescrita (<em>override</em>):</strong> mesma assinatura, mesma classe retorno (covariante permitida).</li>
+            <li><strong>Sobrecarga (<em>overload</em>):</strong> mesmo nome, parâmetros diferentes — não é herança.</li>
+          </ul>
+        </div>
+
+        <div class="panel reveal">
+          <h3>Exemplo de <code>super</code> e <code>@Override</code></h3>
+<pre class="code"><code><span class="k">public class</span> <span class="t">Pessoa</span> {
+    <span class="k">protected</span> <span class="t">String</span> nome;
+
+    <span class="k">public</span> <span class="m">Pessoa</span>(<span class="t">String</span> nome) {
+        <span class="k">this</span>.nome = nome;
+    }
+
+    <span class="k">public</span> <span class="t">String</span> <span class="m">apresentar</span>() {
+        <span class="k">return</span> <span class="s">"Olá, sou "</span> + nome;
+    }
+}
+
+<span class="k">public class</span> <span class="t">Aluno</span> <span class="k">extends</span> <span class="t">Pessoa</span> {
+    <span class="k">private</span> <span class="t">String</span> matricula;
+
+    <span class="k">public</span> <span class="m">Aluno</span>(<span class="t">String</span> nome, <span class="t">String</span> matricula) {
+        <span class="k">super</span>(nome);          <span class="c">// chama construtor de Pessoa</span>
+        <span class="k">this</span>.matricula = matricula;
+    }
+
+    <span class="a">@Override</span>
+    <span class="k">public</span> <span class="t">String</span> <span class="m">apresentar</span>() {
+        <span class="k">return</span> <span class="k">super</span>.<span class="m">apresentar</span>()  <span class="c">// versão da superclasse</span>
+             + <span class="s">", matrícula "</span> + matricula;
+    }
+}</code></pre>
+        </div>
+      </div>
+
+      <div class="panel reveal" style="margin-top:1.1rem">
+        <h3>Regras de sobrescrita (<em>override</em>)</h3>
+        <ul class="clean">
+          <li>O método da subclasse deve ter a <strong>mesma assinatura</strong> (nome + parâmetros).</li>
+          <li>O modificador de acesso <strong>não pode ser mais restritivo</strong> — pode ser igual ou mais aberto.</li>
+          <li>O tipo de retorno deve ser o mesmo ou um <strong>subtipo</strong> (retorno covariante).</li>
+          <li>Métodos <code>final</code> não podem ser sobrescritos; <code>static</code> são escondidos, não sobrescritos.</li>
+          <li>Métodos <code>private</code> não são herdados — logo, não podem ser sobrescritos.</li>
+          <li><strong>@Override</strong> não é obrigatório, mas é altamente recomendado: o compilador valida sua sobrescrita.</li>
+        </ul>
+        <div class="note warn" style="margin-top:1rem">
+          <strong>Cuidado:</strong> confundir <strong>sobrescrita</strong> (override) com <strong>sobrecarga</strong> (overload) é um erro comum. Sobrecarga = mesmo nome, parâmetros diferentes, na mesma classe. Sobrescrita = mesma assinatura, em subclasse.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== HIERARQUIAS ===================== -->
+  <section class="section" id="hierarquias">
+    <div class="container">
+      <div class="section-head">
+        <h2>Tipos de hierarquia</h2>
+        <p>As hierarquias de classes podem ter diferentes formatos. Conheça os mais comuns e veja o que Java permite.</p>
+      </div>
+
+      <div class="doc-grid">
+        <div class="panel reveal">
+          <h3>Formatos de hierarquia</h3>
+          <ul class="clean">
+            <li><strong>Simples:</strong> uma subclasse herda de uma superclasse. <code>Aluno extends Pessoa</code>.</li>
+            <li><strong>Hierárquica:</strong> várias subclasses herdam da mesma superclasse. <code>Aluno</code> e <code>Professor</code> herdam de <code>Pessoa</code>.</li>
+            <li><strong>Multinível:</strong> uma subclasse é superclasse de outra. <code>Animal</code> → <code>Mamifero</code> → <code>Cachorro</code>.</li>
+            <li><strong>Múltipla:</strong> uma subclasse herda de várias superclasses. <strong>Não permitida</strong> entre classes em Java — use interfaces ou composição.</li>
+            <li><strong>Diamante:</strong> problema clássico da herança múltipla, evitado pelo Java. A composição resolve o mesmo problema com mais segurança.</li>
+          </ul>
+          <div class="note" style="margin-top:1rem">
+            <strong>Java:</strong> herança de classes é <em>sempre simples</em>. Herança múltipla de <em>comportamento</em> é obtida por <strong>interfaces</strong> (que veremos em outra aula).
+          </div>
+        </div>
+
+        <div class="panel reveal">
+          <h3>Hierarquia multinível em Java</h3>
+<pre class="code"><code><span class="k">public class</span> <span class="t">Animal</span> {
+    <span class="k">public void</span> <span class="m">respirar</span>() {
+        <span class="t">System</span>.out.<span class="m">println</span>(<span class="s">"Respirando..."</span>);
+    }
+}
+
+<span class="k">public class</span> <span class="t">Mamifero</span> <span class="k">extends</span> <span class="t">Animal</span> {
+    <span class="k">public void</span> <span class="m">amamentar</span>() {
+        <span class="t">System</span>.out.<span class="m">println</span>(<span class="s">"Amamentando..."</span>);
+    }
+}
+
+<span class="k">public class</span> <span class="t">Cachorro</span> <span class="k">extends</span> <span class="t">Mamifero</span> {
+    <span class="a">@Override</span>
+    <span class="k">public void</span> <span class="m">respirar</span>() {
+        <span class="t">System</span>.out.<span class="m">println</span>(<span class="s">"Cachorro respirando"</span>);
+    }
+
+    <span class="k">public void</span> <span class="m">latir</span>() {
+        <span class="t">System</span>.out.<span class="m">println</span>(<span class="s">"Au au!"</span>);
+    }
+}</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== ABSTRATAS ===================== -->
+  <section class="section" id="abstratas">
+    <div class="container">
+      <div class="section-head">
+        <h2>Classes abstratas e <code>final</code></h2>
+        <p>Como controlar a herança: impedir instanciação direta com <code>abstract</code> e impedir herança/sobrescrita com <code>final</code>.</p>
+      </div>
+
+      <div class="doc-grid">
+        <div class="panel reveal">
+          <h3><code>abstract</code></h3>
+          <ul class="clean">
+            <li><strong>Classe abstrata:</strong> não pode ser instanciada com <code>new</code>; serve como base para subclasses.</li>
+            <li><strong>Método abstrato:</strong> declara a assinatura sem corpo — a subclasse é obrigada a implementar.</li>
+            <li>Uma classe que contém ao menos um método abstrato também deve ser declarada <code>abstract</code>.</li>
+            <li>Pode ter atributos, construtores e métodos concretos normalmente.</li>
+            <li>É o modelo ideal quando há comportamento comum + comportamento que cada subclasse implementa do seu jeito.</li>
+          </ul>
+
+          <h3 style="margin-top:1.1rem"><code>final</code></h3>
+          <ul class="clean">
+            <li><strong>Classe final:</strong> não pode ser herdada (ex.: <code>String</code>, <code>Integer</code>).</li>
+            <li><strong>Método final:</strong> não pode ser sobrescrito pela subclasse.</li>
+            <li><strong>Atributo final:</strong> não pode ser reatribuído após a inicialização (constante).</li>
+            <li>Usar <code>final</code> quando a implementação é crítica e não deve ser alterada — é também a base das classes imutáveis.</li>
+          </ul>
+        </div>
+
+        <div class="panel reveal">
+          <h3>Exemplo: <code>abstract</code> + <code>final</code></h3>
+<pre class="code"><code><span class="c">// Classe abstrata: não pode ser instanciada</span>
+<span class="k">public abstract class</span> <span class="t">Forma</span> {
+
+    <span class="k">protected</span> <span class="t">String</span> cor;
+
+    <span class="c">// método abstrato: cada subclasse implementa</span>
+    <span class="k">public abstract double</span> <span class="m">area</span>();
+
+    <span class="c">// método concreto: compartilhado</span>
+    <span class="k">public</span> <span class="t">String</span> <span class="m">descricao</span>() {
+        <span class="k">return</span> <span class="s">"Forma "</span> + cor;
+    }
+}
+
+<span class="k">public class</span> <span class="t">Circulo</span> <span class="k">extends</span> <span class="t">Forma</span> {
+    <span class="k">private final double</span> raio;
+
+    <span class="k">public</span> <span class="m">Circulo</span>(<span class="k">double</span> raio) { <span class="k">this</span>.raio = raio; }
+
+    <span class="a">@Override</span>
+    <span class="k">public double</span> <span class="m">area</span>() {
+        <span class="k">return</span> <span class="t">Math</span>.PI * raio * raio;
+    }
+}
+
+<span class="c">// Classe final: não pode ser herdada</span>
+<span class="k">public final class</span> <span class="t">Constantes</span> {
+    <span class="k">public static final double</span> PI = <span class="n">3.14159</span>;
+}</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== EXEMPLO COMPLETO ===================== -->
+  <section class="section" id="exemplo">
+    <div class="container">
+      <div class="section-head">
+        <h2>Exemplo completo — Pessoa, Aluno e Professor</h2>
+        <p>Uma hierarquia clássica: <code>Pessoa</code> como superclasse e <code>Aluno</code> e <code>Professor</code> como subclasses. <code>Pessoa</code> é abstrata; cada subclasse implementa <code>exibirDados()</code> do seu jeito.</p>
+      </div>
+
+      <div class="doc-grid">
+        <div class="panel reveal">
+          <h3>Superclasse: Pessoa</h3>
+<pre class="code"><code><span class="k">public abstract class</span> <span class="t">Pessoa</span> {
+
+    <span class="k">protected</span> <span class="t">String</span> nome;
+    <span class="k">protected</span> <span class="t">String</span> cpf;
+
+    <span class="k">public</span> <span class="m">Pessoa</span>(<span class="t">String</span> nome, <span class="t">String</span> cpf) {
+        <span class="k">if</span> (nome == <span class="k">null</span> || nome.<span class="m">isBlank</span>())
+            <span class="k">throw new</span> <span class="t">IllegalArgumentException</span>(<span class="s">"Nome inválido"</span>);
+        <span class="k">this</span>.nome = nome;
+        <span class="k">this</span>.cpf = cpf;
+    }
+
+    <span class="k">public</span> <span class="t">String</span> <span class="m">getNome</span>() { <span class="k">return</span> nome; }
+
+    <span class="c">// cada subclasse implementa do seu jeito</span>
+    <span class="k">public abstract void</span> <span class="m">exibirDados</span>();
+}</code></pre>
+        </div>
+
+        <div class="panel reveal">
+          <h3>Subclasse: Aluno</h3>
+<pre class="code"><code><span class="k">public class</span> <span class="t">Aluno</span> <span class="k">extends</span> <span class="t">Pessoa</span> {
+
+    <span class="k">private final</span> <span class="t">String</span> matricula;
+    <span class="k">private final</span> <span class="t">String</span> curso;
+
+    <span class="k">public</span> <span class="m">Aluno</span>(<span class="t">String</span> nome, <span class="t">String</span> cpf,
+                 <span class="t">String</span> matricula, <span class="t">String</span> curso) {
+        <span class="k">super</span>(nome, cpf);           <span class="c">// chama Pessoa</span>
+        <span class="k">this</span>.matricula = matricula;
+        <span class="k">this</span>.curso = curso;
+    }
+
+    <span class="a">@Override</span>
+    <span class="k">public void</span> <span class="m">exibirDados</span>() {
+        <span class="t">System</span>.out.<span class="m">printf</span>(
+            <span class="s">"Aluno: %s | Matrícula: %s | Curso: %s%n"</span>,
+            nome, matricula, curso);
+    }
+}</code></pre>
+        </div>
+      </div>
+
+      <div class="doc-grid" style="margin-top:1.1rem">
+        <div class="panel reveal">
+          <h3>Subclasse: Professor</h3>
+<pre class="code"><code><span class="k">public class</span> <span class="t">Professor</span> <span class="k">extends</span> <span class="t">Pessoa</span> {
+
+    <span class="k">private final</span> <span class="t">String</span> siape;
+    <span class="k">private double</span> salario;
+
+    <span class="k">public</span> <span class="m">Professor</span>(<span class="t">String</span> nome, <span class="t">String</span> cpf,
+                     <span class="t">String</span> siape, <span class="k">double</span> salario) {
+        <span class="k">super</span>(nome, cpf);
+        <span class="k">this</span>.siape = siape;
+        <span class="k">this</span>.salario = salario;
+    }
+
+    <span class="a">@Override</span>
+    <span class="k">public void</span> <span class="m">exibirDados</span>() {
+        <span class="t">System</span>.out.<span class="m">printf</span>(
+            <span class="s">"Professor: %s | SIAPE: %s | Salário: R$ %.2f%n"</span>,
+            nome, siape, salario);
+    }
+}</code></pre>
+        </div>
+
+        <div class="panel reveal">
+          <h3>Uso em main (polimorfismo)</h3>
+<pre class="code"><code><span class="k">import</span> java.util.List;
+
+<span class="k">public class</span> <span class="t">Main</span> {
+    <span class="k">public static void</span> <span class="m">main</span>(<span class="t">String</span>[] args) {
+
+        <span class="c">// uma lista da superclasse</span>
+        <span class="t">List</span>&lt;<span class="t">Pessoa</span>&gt; pessoas = <span class="t">List</span>.<span class="m">of</span>(
+            <span class="k">new</span> <span class="t">Aluno</span>(<span class="s">"Ana"</span>, <span class="s">"111.111.111-11"</span>,
+                        <span class="s">"2024001"</span>, <span class="s">"Informática"</span>),
+            <span class="k">new</span> <span class="t">Professor</span>(<span class="s">"Junior"</span>, <span class="s">"222.222.222-22"</span>,
+                            <span class="s">"12345"</span>, <span class="n">8500.00</span>)
+        );
+
+        <span class="c">// chamada polimórfica: cada um exibe do seu jeito</span>
+        <span class="k">for</span> (<span class="t">Pessoa</span> p : pessoas) {
+            p.<span class="m">exibirDados</span>();
+        }
+    }
+}</code></pre>
+          <div class="note" style="margin-top:1rem">
+            <strong>Observação:</strong> <code>Pessoa</code> é abstrata e não pode ser instanciada. O <code>for</code> percorre a lista tratando cada item como <code>Pessoa</code>, mas o método <code>exibirDados()</code> executado é o da subclasse real — é o <strong>polimorfismo</strong> em ação.
+          </div>
+        </div>
+      </div>
+
+      <div class="panel reveal" style="margin-top:1.1rem">
+        <h3>Herança × Composição (resumo)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Aspecto</th><th>Herança (“é-um”)</th><th>Composição (“tem-um”)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Relação</td><td>Cachorro <strong>é</strong> Animal</td><td>Carro <strong>tem</strong> Motor</td></tr>
+              <tr><td>Acoplamento</td><td>Forte</td><td>Fraco</td></tr>
+              <tr><td>Flexibilidade</td><td>Baixa</td><td>Alta</td></tr>
+              <tr><td>Quando usar</td><td>Quando realmente é um subtipo</td><td>Quando o objeto é construído a partir de partes</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="note good" style="margin-top:1rem">
+          <strong>Regra de ouro:</strong> use herança apenas quando o relacionamento for <em>realmente</em> “é-um”. Na dúvida, prefira composição.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== DIAGRAMA ===================== -->
+  <section class="section" id="diagrama">
+    <div class="container">
+      <div class="section-head">
+        <h2>Diagrama de herança</h2>
+        <p>Representação visual das hierarquias em UML: <strong>triângulo vazado</strong> (▷) apontando para a superclasse, nomes em itálico para classes abstratas e membros com visibilidade.</p>
+      </div>
+
+      <div class="panel reveal">
+        <h3>Notação UML da herança</h3>
+        <ul class="clean">
+          <li><strong>Triângulo vazado ▷:</strong> fica no lado da superclasse. A linha vem da subclasse.</li>
+          <li><strong>Classe abstrata:</strong> nome em <em>itálico</em> e/ou estereótipo <code>{abstract}</code>.</li>
+          <li><strong>Método abstrato:</strong> também em <em>itálico</em> dentro do compartimento de métodos.</li>
+          <li><strong>Visibilidade:</strong> <code>-</code> private, <code>~</code> default, <code>#</code> protected, <code>+</code> public.</li>
+          <li><strong>Generalização:</strong> a seta aponta da <strong>subclasse</strong> para a <strong>superclasse</strong>.</li>
+        </ul>
+      </div>
+
+      <!-- Figura 1: hierarquia Pessoa -->
+      <figure class="diagram reveal" style="margin-top:1.1rem">
+        <svg viewBox="0 0 860 460" role="img" aria-labelledby="fig1Title fig1Desc">
+          <title id="fig1Title">Diagrama UML de herança — Pessoa, Aluno e Professor</title>
+          <desc id="fig1Desc">Pessoa é uma classe abstrata no topo. Aluno e Professor herdam de Pessoa, com triângulos vazados apontando para cima.</desc>
+          <defs>
+            <style>
+              .h-box{ fill:var(--surface); stroke:var(--border); stroke-width:1.6; }
+              .h-head{ fill:var(--brand-soft); }
+              .h-title{ fill:var(--brand); font:700 14px "Segoe UI", system-ui, sans-serif; }
+              .h-title-abs{ fill:var(--brand); font:italic 700 14px "Segoe UI", system-ui, sans-serif; }
+              .h-txt{ fill:var(--text); font:11px "Consolas", ui-monospace, monospace; }
+              .h-txt-abs{ fill:var(--text); font:italic 11px "Consolas", ui-monospace, monospace; }
+              .h-line{ stroke:var(--border); stroke-width:1.2; }
+              .h-rel{ stroke:#334155; stroke-width:1.5; fill:none; }
+              .h-tri{ fill:var(--surface); stroke:#334155; stroke-width:1.5; }
+              .h-lbl{ fill:var(--muted); font:600 10.5px "Segoe UI", system-ui, sans-serif; }
+              .h-abs{ fill:var(--muted); font:italic 10px "Segoe UI", system-ui, sans-serif; }
+            </style>
+          </defs>
+
+          <!-- Pessoa (abstrata) -->
+          <rect class="h-box" x="300" y="30" width="260" height="150" rx="8"/>
+          <rect class="h-head" x="300" y="30" width="260" height="46" rx="8"/>
+          <rect class="h-head" x="300" y="64" width="260" height="12"/>
+          <text class="h-title-abs" x="430" y="52" text-anchor="middle">Pessoa</text>
+          <text class="h-abs" x="430" y="68" text-anchor="middle">«abstract»</text>
+          <line class="h-line" x1="300" y1="76" x2="560" y2="76"/>
+          <text class="h-txt" x="312" y="96"># nome: String</text>
+          <text class="h-txt" x="312" y="112"># cpf: String</text>
+          <line class="h-line" x1="300" y1="120" x2="560" y2="120"/>
+          <text class="h-txt" x="312" y="138">+ getNome(): String</text>
+          <text class="h-txt-abs" x="312" y="156">+ exibirDados(): void</text>
+          <text class="h-txt" x="312" y="174">+ Pessoa(nome, cpf)</text>
+
+          <!-- Linhas de herança -->
+          <path class="h-rel" d="M160 290 V230 H430 M430 230 V180"/>
+          <path class="h-rel" d="M700 290 V230 H430 M430 230 V180"/>
+          <polygon class="h-tri" points="430,180 420,196 440,196"/>
+
+          <!-- Aluno -->
+          <rect class="h-box" x="30" y="290" width="260" height="150" rx="8"/>
+          <rect class="h-head" x="30" y="290" width="260" height="40" rx="8"/>
+          <rect class="h-head" x="30" y="320" width="260" height="10"/>
+          <text class="h-title" x="160" y="310" text-anchor="middle">Aluno</text>
+          <line class="h-line" x1="30" y1="330" x2="290" y2="330"/>
+          <text class="h-txt" x="42" y="350">- matricula: String</text>
+          <text class="h-txt" x="42" y="366">- curso: String</text>
+          <line class="h-line" x1="30" y1="374" x2="290" y2="374"/>
+          <text class="h-txt" x="42" y="392">+ Aluno(nome, cpf, mat, curso)</text>
+          <text class="h-txt" x="42" y="410">+ exibirDados(): void</text>
+          <text class="h-txt" x="42" y="428">+ calcularMedia(): double</text>
+
+          <!-- Professor -->
+          <rect class="h-box" x="570" y="290" width="260" height="150" rx="8"/>
+          <rect class="h-head" x="570" y="290" width="260" height="40" rx="8"/>
+          <rect class="h-head" x="570" y="320" width="260" height="10"/>
+          <text class="h-title" x="700" y="310" text-anchor="middle">Professor</text>
+          <line class="h-line" x1="570" y1="330" x2="830" y2="330"/>
+          <text class="h-txt" x="582" y="350">- siape: String</text>
+          <text class="h-txt" x="582" y="366">- salario: double</text>
+          <line class="h-line" x1="570" y1="374" x2="830" y2="374"/>
+          <text class="h-txt" x="582" y="392">+ Professor(nome, cpf, siape, sal)</text>
+          <text class="h-txt" x="582" y="410">+ exibirDados(): void</text>
+          <text class="h-txt" x="582" y="428">+ calcularSalario(): double</text>
+
+          <text class="h-lbl" x="430" y="228" text-anchor="middle">herança (generalização)</text>
+          <text class="h-lbl" x="430" y="446" text-anchor="middle">Triângulo vazado (▷) aponta para a superclasse. Pessoa é abstrata (nome em itálico).</text>
+        </svg>
+        <figcaption><strong>Figura 1 — Hierarquia Pessoa → Aluno / Professor.</strong> <code>Pessoa</code> é abstrata (não pode ser instanciada). As subclasses recebem os atributos <code>nome</code> e <code>cpf</code> e implementam <code>exibirDados()</code> com <code>@Override</code>.</figcaption>
+      </figure>
+
+      <!-- Figura 2: multinível -->
+      <figure class="diagram reveal" style="margin-top:1.1rem">
+        <svg viewBox="0 0 860 360" role="img" aria-labelledby="fig2Title fig2Desc">
+          <title id="fig2Title">Herança multinível em UML</title>
+          <desc id="fig2Desc">Animal no topo, Mamifero no meio e Cachorro na base, com triângulos vazados apontando para cima.</desc>
+          <defs>
+            <style>
+              .m-box{ fill:var(--surface); stroke:var(--border); stroke-width:1.6; }
+              .m-head{ fill:var(--brand-soft); }
+              .m-title{ fill:var(--brand); font:700 13px "Segoe UI", system-ui, sans-serif; }
+              .m-txt{ fill:var(--text); font:10.5px "Consolas", ui-monospace, monospace; }
+              .m-line{ stroke:var(--border); stroke-width:1.2; }
+              .m-rel{ stroke:#334155; stroke-width:1.5; fill:none; }
+              .m-tri{ fill:var(--surface); stroke:#334155; stroke-width:1.5; }
+              .m-lbl{ fill:var(--muted); font:italic 10.5px "Segoe UI", system-ui, sans-serif; }
+              .m-tag{ fill:var(--brand); font:700 10px "Segoe UI", system-ui, sans-serif; }
+            </style>
+          </defs>
+
+          <!-- Animal -->
+          <rect class="m-box" x="320" y="20" width="220" height="90" rx="8"/>
+          <rect class="m-head" x="320" y="20" width="220" height="36" rx="8"/>
+          <rect class="m-head" x="320" y="48" width="220" height="8"/>
+          <text class="m-title" x="430" y="43" text-anchor="middle">Animal</text>
+          <line class="m-line" x1="320" y1="56" x2="540" y2="56"/>
+          <text class="m-txt" x="332" y="76"># nome: String</text>
+          <line class="m-line" x1="320" y1="82" x2="540" y2="82"/>
+          <text class="m-txt" x="332" y="100">+ respirar(): void</text>
+
+          <!-- Mamifero -->
+          <rect class="m-box" x="320" y="150" width="220" height="90" rx="8"/>
+          <rect class="m-head" x="320" y="150" width="220" height="36" rx="8"/>
+          <rect class="m-head" x="320" y="178" width="220" height="8"/>
+          <text class="m-title" x="430" y="173" text-anchor="middle">Mamifero</text>
+          <line class="m-line" x1="320" y1="186" x2="540" y2="186"/>
+          <text class="m-txt" x="332" y="206">+ amamentar(): void</text>
+          <line class="m-line" x1="320" y1="212" x2="540" y2="212"/>
+          <text class="m-txt" x="332" y="230">+ respirar(): void</text>
+
+          <!-- Cachorro -->
+          <rect class="m-box" x="320" y="280" width="220" height="60" rx="8"/>
+          <rect class="m-head" x="320" y="280" width="220" height="36" rx="8"/>
+          <rect class="m-head" x="320" y="308" width="220" height="8"/>
+          <text class="m-title" x="430" y="303" text-anchor="middle">Cachorro</text>
+          <line class="m-line" x1="320" y1="316" x2="540" y2="316"/>
+          <text class="m-txt" x="332" y="333">+ latir(): void</text>
+
+          <!-- setas -->
+          <path class="m-rel" d="M430 150 V110"/>
+          <polygon class="m-tri" points="430,110 421,124 439,124"/>
+
+          <path class="m-rel" d="M430 280 V240"/>
+          <polygon class="m-tri" points="430,240 421,254 439,254"/>
+
+          <!-- anotações à direita -->
+          <text class="m-tag" x="570" y="60">Nível 1</text>
+          <text class="m-lbl" x="570" y="76">superclasse raiz</text>
+
+          <text class="m-tag" x="570" y="190">Nível 2</text>
+          <text class="m-lbl" x="570" y="206">herda de Animal</text>
+
+          <text class="m-tag" x="570" y="300">Nível 3</text>
+          <text class="m-lbl" x="570" y="316">herda de Mamifero</text>
+
+          <text class="m-lbl" x="430" y="355" text-anchor="middle">Herança multinível: Cachorro herda de Mamifero, que herda de Animal.</text>
+        </svg>
+        <figcaption><strong>Figura 2 — Herança multinível.</strong> <code>Cachorro</code> recebe indiretamente tudo o que <code>Animal</code> definiu (como <code>respirar()</code>) e pode sobrescrever métodos ao longo da cadeia.</figcaption>
+      </figure>
+
+      <div class="panel reveal" style="margin-top:1.1rem">
+        <h3>Leitura do diagrama</h3>
+        <ul class="clean">
+          <li><strong>Seta aponta para cima:</strong> vai da subclasse para a superclasse — leia “<em>Aluno</em> é um tipo de <em>Pessoa</em>”.</li>
+          <li><strong>Triângulo vazado:</strong> exclusivo da herança (generalização) em UML.</li>
+          <li><strong>Nome em itálico:</strong> classe abstrata. Não pode ser instanciada.</li>
+          <li><strong>Atributos <code>#</code> (protected):</strong> visíveis às subclasses — típico em hierarquias.</li>
+          <li><strong>Multinível:</strong> o nível 3 herda do nível 2 e recebe também tudo o que o nível 1 definiu.</li>
+          <li><strong>Método abstrato (itálico):</strong> <code>exibirDados()</code> em <code>Pessoa</code> obriga cada subclasse a implementá-lo.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== QUESTIONÁRIO ===================== -->
+  <section class="section" id="questionario">
+    <div class="container">
+      <div class="section-head">
+        <h2>Questionário</h2>
+        <p>25 questões objetivas para revisar herança, <code>extends</code>, <code>super</code>, <code>@Override</code>, sobrescrita, classes abstratas e <code>final</code> em Java. Clique em uma alternativa para ver a resposta correta e a explicação.</p>
+      </div>
+
+      <div class="quiz-bar">
+        <div class="quiz-bar-info">
+          <span><strong id="quiz-score">0</strong> / <span id="quiz-total">25</span> corretas</span>
+          <button id="quiz-reset" class="quiz-reset" type="button">Reiniciar</button>
+        </div>
+        <div class="progress"><div id="quiz-progress" class="progress-fill"></div></div>
+      </div>
+
+      <!-- Q01 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">01</span> Em orientação a objetos, <strong>herança</strong> é:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Uma relação “tem-um” entre classes</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Uma relação “é-um” em que a subclasse herda membros da superclasse</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> O mesmo que encapsulamento</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> A capacidade de esconder atributos</button>
+        </div>
+        <p class="explanation">Herança é a relação <strong>“é-um”</strong> (<em>is-a</em>): a subclasse <em>é</em> um tipo da superclasse e reaproveita seus atributos e métodos.</p>
+      </div>
+
+      <!-- Q02 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">02</span> Qual palavra-chave declara herança em Java?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> implements</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> extends</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> inherits</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> super</button>
+        </div>
+        <p class="explanation"><code>extends</code> declara herança de classes: <code>class Aluno extends Pessoa</code>. Já <code>implements</code> é usado para interfaces.</p>
+      </div>
+
+      <!-- Q03 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">03</span> Em Java, uma classe pode herdar de:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Várias superclasses</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Uma única superclasse</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Nenhuma classe</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Exatamente duas superclasses</button>
+        </div>
+        <p class="explanation">Java permite apenas <strong>herança simples</strong> de classes. Herança múltipla de comportamento é obtida por interfaces.</p>
+      </div>
+
+      <!-- Q04 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">04</span> Qual é o símbolo UML da <strong>herança</strong> (generalização)?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Losango preenchido</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Triângulo vazado ▷</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Losango vazio</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Seta tracejada</button>
+        </div>
+        <p class="explanation">Herança usa <strong>triângulo vazado (▷)</strong> apontando para a superclasse. Composição usa losango preenchido e agregação losango vazio.</p>
+      </div>
+
+      <!-- Q05 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">05</span> A anotação <code>@Override</code> serve para:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Criar um método novo na subclasse</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Indicar que o método está sobrescrevendo um da superclasse</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Impedir a herança da classe</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Tornar o método privado</button>
+        </div>
+        <p class="explanation"><code>@Override</code> avisa o compilador que você pretende sobrescrever. Se a assinatura não bater com a da superclasse, ele acusa erro — é uma proteção contra bugs.</p>
+      </div>
+
+      <!-- Q06 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">06</span> O que faz <code>super(nome, cpf)</code> no construtor da subclasse?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Cria um objeto novo da superclasse</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Chama o construtor da superclasse</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Chama o método <code>main</code></button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Define atributos da própria subclasse</button>
+        </div>
+        <p class="explanation"><code>super(...)</code> invoca o construtor da superclasse. Deve ser a <strong>primeira instrução</strong> do construtor da subclasse.</p>
+      </div>
+
+      <!-- Q07 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">07</span> Quando <code>super(...)</code> <strong>não</strong> é escrito explicitamente no construtor da subclasse:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> O código não compila</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> O compilador insere uma chamada ao construtor padrão (sem parâmetros) da superclasse</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> A subclasse se torna abstrata</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> A herança é ignorada</button>
+        </div>
+        <p class="explanation">Se a superclasse não tem construtor padrão, você <strong>precisa</strong> chamar <code>super(...)</code> explicitamente — senão o código não compila.</p>
+      </div>
+
+      <!-- Q08 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">08</span> <strong>Sobrescrita</strong> (<em>override</em>) é:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Ter vários métodos com o mesmo nome na mesma classe</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Redefinir na subclasse um método com a mesma assinatura da superclasse</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Chamar o construtor da superclasse</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Declarar um método abstrato</button>
+        </div>
+        <p class="explanation">Sobrescrita = mesma assinatura, mesma classe retorno (ou subtipo), na subclasse. É o mecanismo do polimorfismo. Sobrecarga é outra coisa (mesmo nome, parâmetros diferentes, na mesma classe).</p>
+      </div>
+
+      <!-- Q09 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">09</span> Qual é a diferença entre <strong>sobrescrita</strong> e <strong>sobrecarga</strong>?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> São sinônimos</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Sobrescrita é na subclasse (mesma assinatura); sobrecarga é na mesma classe (parâmetros diferentes)</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Sobrecarga exige <code>@Override</code>; sobrescrita não</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Sobrescrita só funciona com interfaces</button>
+        </div>
+        <p class="explanation">Sobrescrita (override) = redefinir na subclasse. Sobrecarga (overload) = vários métodos de mesmo nome na mesma classe, com parâmetros diferentes.</p>
+      </div>
+
+      <!-- Q10 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">10</span> Métodos marcados como <code>final</code> em uma superclasse:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Podem ser sobrescritos normalmente</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Não podem ser sobrescritos pelas subclasses</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Não podem ser chamados</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Deixam de ser herdados</button>
+        </div>
+        <p class="explanation"><code>final</code> em um método impede sobrescrita. O método continua sendo herdado e podendo ser chamado — só não pode ser redefinido.</p>
+      </div>
+
+      <!-- Q11 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">11</span> Uma classe declarada <code>final</code> em Java:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Não pode ser instanciada</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Não pode ser herdada por outra classe</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Não pode ter métodos</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Só pode ter atributos estáticos</button>
+        </div>
+        <p class="explanation">Classe <code>final</code> fecha a hierarquia. Exemplos: <code>String</code>, <code>Integer</code>, <code>LocalDate</code>. É usada quando a implementação não deve ser modificada por subclasses.</p>
+      </div>
+
+      <!-- Q12 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">12</span> Uma classe <strong>abstrata</strong> em Java:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Pode ser instanciada com <code>new</code></button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Não pode ser instanciada diretamente; serve de base para subclasses</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Não pode ter construtores</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Não pode ter atributos</button>
+        </div>
+        <p class="explanation">Classe abstrata não pode ser instanciada com <code>new</code>. Ela pode (e normalmente deve) ter construtores, atributos e métodos concretos.</p>
+      </div>
+
+      <!-- Q13 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">13</span> Um método declarado <strong>abstrato</strong>:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Tem corpo vazio</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Não tem corpo e obriga cada subclasse a implementá-lo</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Só pode ser chamado com <code>super</code></button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> É sempre público</button>
+        </div>
+        <p class="explanation">Método abstrato só declara a assinatura (termina com <code>;</code>). A subclasse concreta é obrigada a implementar, ou também deve ser declarada abstrata.</p>
+      </div>
+
+      <!-- Q14 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">14</span> O modificador <strong>protected</strong> em atributos de uma superclasse significa que:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Só a própria classe acessa</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Subclasses e classes do mesmo pacote acessam</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Qualquer classe do projeto acessa</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Ninguém acessa</button>
+        </div>
+        <p class="explanation"><code>protected</code> libera o acesso ao mesmo pacote e às subclasses (mesmo em outros pacotes). É muito usado em hierarquias.</p>
+      </div>
+
+      <!-- Q15 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">15</span> Atributos <code>private</code> de uma superclasse:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Não existem na subclasse</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Existem na subclasse, mas são acessíveis apenas pelos métodos da superclasse</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Ficam públicos na subclasse</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> São automaticamente copiados como públicos</button>
+        </div>
+        <p class="explanation">A subclasse herda o estado, mas não o acesso direto. Para manipular um atributo <code>private</code> da superclasse, use os getters/setters públicos ou <code>protected</code>.</p>
+      </div>
+
+      <!-- Q16 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">16</span> Qual é o símbolo do <strong>método abstrato</strong> na notação UML?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Negrito</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Itálico</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Sublinhado</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Tachado</button>
+        </div>
+        <p class="explanation">Métodos e classes abstratas aparecem em <em>itálico</em> em UML. Objetos (instâncias) aparecem sublinhados.</p>
+      </div>
+
+      <!-- Q17 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">17</span> Em Java, <strong>toda</strong> classe herda (direta ou indiretamente) de:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> String</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Object</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Class</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Main</button>
+        </div>
+        <p class="explanation"><code>java.lang.Object</code> é a raiz de todas as classes Java. Ela fornece métodos como <code>equals()</code>, <code>hashCode()</code>, <code>toString()</code>.</p>
+      </div>
+
+      <!-- Q18 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">18</span> Na <strong>herança multinível</strong>:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Uma subclasse herda de duas superclasses</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Uma subclasse é superclasse de outra (cadeia de herança)</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Várias classes herdam de uma só</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> A herança é proibida</button>
+        </div>
+        <p class="explanation">Multinível = cadeia. Ex.: <code>Animal</code> → <code>Mamifero</code> → <code>Cachorro</code>. O nível 3 herda também do nível 1.</p>
+      </div>
+
+      <!-- Q19 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">19</span> Na <strong>herança hierárquica</strong>:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Uma subclasse herda de várias superclasses</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Várias subclasses herdam da mesma superclasse</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> A subclasse é a mesma coisa que a superclasse</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Não existe em Java</button>
+        </div>
+        <p class="explanation">Hierárquica: uma superclasse, várias subclasses. Ex.: <code>Pessoa</code> → <code>Aluno</code>, <code>Professor</code>.</p>
+      </div>
+
+      <!-- Q20 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">20</span> O que significa o <strong>polimorfismo</strong> no contexto da herança?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Ter várias superclasses</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Tratar objetos de subclasses como se fossem da superclasse, chamando o método da subclasse real</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Sobrecarregar métodos</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Usar <code>final</code> em atributos</button>
+        </div>
+        <p class="explanation">Polimorfismo via herança permite referências do tipo da superclasse apontando para objetos de subclasses. O método executado é o da subclasse (ligação dinâmica).</p>
+      </div>
+
+      <!-- Q21 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">21</span> O princípio <strong>“prefira composição a herança”</strong> é popularizado por:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> James Gosling</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Joshua Bloch (em <em>Effective Java</em>)</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Martin Fowler</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Grady Booch</button>
+        </div>
+        <p class="explanation">Joshua Bloch recomenda usar herança apenas quando o relacionamento é realmente “é-um”. Na dúvida, composição é mais flexível e menos acoplada.</p>
+      </div>
+
+      <!-- Q22 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">22</span> Qual é uma <strong>desvantagem</strong> da herança em relação à composição?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Não permite polimorfismo</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Cria acoplamento forte entre a subclasse e a implementação da superclasse</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Não pode ter atributos</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Não existe em Java</button>
+        </div>
+        <p class="explanation">A subclasse fica dependente da implementação interna da superclasse. Mudanças nela podem quebrar subclasses — a “herança frágil”.</p>
+      </div>
+
+      <!-- Q23 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">23</span> Sobre o relacionamento entre herança e <strong>encapsulamento</strong>:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> São conceitos opostos</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Herança expõe membros protegidos à subclasse — é preciso equilibrar com encapsulamento</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Herança elimina o encapsulamento</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Não têm relação</button>
+        </div>
+        <p class="explanation">Herança abre acesso a membros <code>protected</code>, criando acoplamento. Por isso é importante manter atributos <code>private</code> e usar <code>protected</code> com cuidado.</p>
+      </div>
+
+      <!-- Q24 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">24</span> Qual é o tipo de retorno permitido em um método sobrescrito?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Qualquer tipo completamente diferente</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> O mesmo tipo da superclasse ou um subtipo dele (retorno covariante)</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Sempre <code>void</code></button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Sempre <code>Object</code></button>
+        </div>
+        <p class="explanation">Desde o Java 5, o retorno pode ser um subtipo do retorno original (retorno covariante). Não pode ser um tipo “primo”.</p>
+      </div>
+
+      <!-- Q25 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">25</span> Qual frase resume melhor a <strong>herança</strong>?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> “Herde sempre que puder”</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> “Uma classe é um tipo de outra — relação é-um — e reaproveita membros, especializando comportamentos”</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> “Copie código de uma classe para outra”</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> “Herança e composição são idênticas”</button>
+        </div>
+        <p class="explanation">Herança = relação “é-um”: a subclasse <em>é</em> um tipo da superclasse, herda membros e especializa comportamentos. Use com critério — composição costuma ser mais flexível.</p>
+      </div>
+
+    </div>
+  </section>
+
+</main>
+
+<!-- ===================== FOOTER ===================== -->
+<footer class="footer">
+  <div class="container footer-inner">
+    <span>IFMS · Professor Junior — Herança</span>
+    <a href="index.html">← Voltar para Orientação a Objetos</a>
+  </div>
+</footer>
+
+<!-- ===================== jsPDF ===================== -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<script>
+  document.documentElement.classList.add('js');
+
+  /* ---------- Tema claro / escuro ---------- */
+  (function () {
+    var root = document.documentElement;
+    var btn  = document.getElementById('theme-toggle');
+    var saved = null;
+    try { saved = localStorage.getItem('oo-theme'); } catch (e) {}
+    if (saved) root.setAttribute('data-theme', saved);
+    else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)
+      root.setAttribute('data-theme', 'dark');
+
+    btn.addEventListener('click', function () {
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('oo-theme', next); } catch (e) {}
+    });
+  })();
+
+  /* ---------- Botão tela cheia ---------- */
+  (function () {
+    var btn = document.getElementById('fs-btn');
+    function fsElement(){
+      return document.fullscreenElement || document.webkitFullscreenElement || null;
+    }
+    btn.addEventListener('click', function () {
+      try {
+        if (!fsElement()) {
+          var el = document.documentElement;
+          var req = el.requestFullscreen || el.webkitRequestFullscreen;
+          if (req) { var p = req.call(el); if (p && p.catch) p.catch(function(){}); }
+        } else {
+          var exit = document.exitFullscreen || document.webkitExitFullscreen;
+          if (exit) { var q = exit.call(document); if (q && q.catch) q.catch(function(){}); }
+        }
+      } catch (e) { console.warn('Fullscreen indisponível:', e); }
+    });
+    function sync(){
+      var on = !!fsElement();
+      btn.classList.toggle('is-fs', on);
+      btn.setAttribute('aria-label', on ? 'Sair da tela cheia' : 'Tela cheia');
+      btn.setAttribute('title', on ? 'Sair da tela cheia' : 'Tela cheia');
+    }
+    document.addEventListener('fullscreenchange', sync);
+    document.addEventListener('webkitfullscreenchange', sync);
+  })();
+
+  /* ---------- Revelação ao rolar ---------- */
+  (function () {
+    var items = document.querySelectorAll('.reveal');
+    if (!('IntersectionObserver' in window)) {
+      items.forEach(function (el) { el.classList.add('in'); });
+      return;
+    }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
+
+    items.forEach(function (el, i) {
+      el.style.transitionDelay = (i % 2) * 70 + 'ms';
+      io.observe(el);
+    });
+  })();
+
+  /* =========================================================
+     QUESTIONÁRIO INTERATIVO
+     ========================================================= */
+  (function () {
+    var items   = document.querySelectorAll('.quiz-item');
+    var total   = items.length;
+    var scoreEl = document.getElementById('quiz-score');
+    var totalEl = document.getElementById('quiz-total');
+    var barEl   = document.getElementById('quiz-progress');
+    var resetBtn= document.getElementById('quiz-reset');
+
+    var answered = 0;
+    var correct  = 0;
+
+    totalEl.textContent = total;
+
+    function updateUI() {
+      scoreEl.textContent = correct;
+      barEl.style.width = (total ? (answered / total) * 100 : 0) + '%';
+    }
+
+    items.forEach(function (item) {
+      var correctIndex = parseInt(item.getAttribute('data-correct'), 10);
+      var opts = item.querySelectorAll('.opt');
+      var exp  = item.querySelector('.explanation');
+
+      opts.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          if (item.dataset.solved === '1') return;
+          item.dataset.solved = '1';
+
+          var i = parseInt(btn.getAttribute('data-i'), 10);
+          opts.forEach(function (b) { b.classList.add('disabled'); });
+
+          if (i === correctIndex) {
+            btn.classList.add('correct');
+            correct++;
+          } else {
+            btn.classList.add('wrong');
+            if (opts[correctIndex]) opts[correctIndex].classList.add('correct');
+          }
+
+          answered++;
+          if (exp) exp.classList.add('show');
+          updateUI();
+        });
+      });
+    });
+
+    resetBtn.addEventListener('click', function () {
+      items.forEach(function (item) {
+        delete item.dataset.solved;
+        item.querySelectorAll('.opt').forEach(function (b) {
+          b.classList.remove('correct', 'wrong', 'disabled');
+        });
+        var exp = item.querySelector('.explanation');
+        if (exp) exp.classList.remove('show');
+      });
+      answered = 0;
+      correct  = 0;
+      updateUI();
+    });
+
+    updateUI();
+  })();
+
+  /* =========================================================
+     GERAÇÃO DOS SLIDES EM PDF · CAPA "Java" · TEMA VERDE
+     Cabeçalho: IFMS - Professor Junior
+     ========================================================= */
+  (function () {
+
+    function slidesData() {
+      return [
+        {
+          title: 'Herança',
+          items: [
+            { t:'p', v:'O pilar “é-um”: criar classes a partir de outras, reaproveitar membros e especializar comportamentos. Em Java, herança de classes é sempre simples.' },
+            { t:'h', v:'Agenda' },
+            { t:'b', v:[
+              'O que é herança',
+              'Sintaxe: extends, super e @Override',
+              'Sobrescrita × Sobrecarga',
+              'Tipos de hierarquia',
+              'Classes abstratas e final',
+              'Exemplo completo (Pessoa)',
+              'Diagrama UML',
+              'Boas práticas'
+            ]}
+          ]
+        },
+        {
+          title: 'O que é herança?',
+          items: [
+            { t:'b', v:[
+              'Relação "é-um" (is-a): a subclasse É UM tipo da superclasse.',
+              'Reaproveita atributos e métodos da superclasse.',
+              'Pode acrescentar atributos/métodos próprios e sobrescrever métodos.',
+              'Herança simples: em Java, cada classe herda de uma única superclasse.',
+              'Herança múltipla existe apenas via interfaces.',
+              'Todas as classes herdam, em última instância, de Object.'
+            ]},
+            { t:'code', v:'public class Animal {\n    protected String nome;\n    public void emitirSom() {\n        System.out.println("Som genérico");\n    }\n}\n\npublic class Cachorro extends Animal {\n    private String raca;\n\n    @Override\n    public void emitirSom() {\n        System.out.println("Au au!");\n    }\n}' }
+          ]
+        },
+        {
+          title: 'Sintaxe: extends, super e @Override',
+          items: [
+            { t:'b', v:[
+              'extends: declara a herança. class Aluno extends Pessoa.',
+              'super(...): chama o construtor da superclasse — deve ser a 1ª instrução.',
+              'super.metodo(): chama a versão original do método na superclasse.',
+              '@Override: valida a sobrescrita em tempo de compilação.',
+              'Sobrescrita: mesma assinatura, na subclasse.',
+              'Sobrecarga: mesmo nome, parâmetros diferentes, na mesma classe.'
+            ]},
+            { t:'code', v:'public class Pessoa {\n    protected String nome;\n\n    public Pessoa(String nome) {\n        this.nome = nome;\n    }\n\n    public String apresentar() {\n        return "Olá, sou " + nome;\n    }\n}\n\npublic class Aluno extends Pessoa {\n    private String matricula;\n\n    public Aluno(String nome, String matricula) {\n        super(nome);   // chama Pessoa\n        this.matricula = matricula;\n    }\n\n    @Override\n    public String apresentar() {\n        return super.apresentar() + ", matrícula " + matricula;\n    }\n}' }
+          ]
+        },
+        {
+          title: 'Regras de sobrescrita',
+          items: [
+            { t:'b', v:[
+              'Mesma assinatura (nome + parâmetros).',
+              'Modificador não pode ser mais restritivo — só igual ou mais aberto.',
+              'Retorno igual ou subtipo (retorno covariante).',
+              'Métodos final não podem ser sobrescritos.',
+              'Métodos static são escondidos, não sobrescritos.',
+              'Métodos private não são herdados — não dá pra sobrescrever.',
+              '@Override não é obrigatório, mas é altamente recomendado.'
+            ]}
+          ]
+        },
+        {
+          title: 'Tipos de hierarquia',
+          items: [
+            { t:'b', v:[
+              'Simples: uma subclasse herda de uma superclasse.',
+              'Hierárquica: várias subclasses herdam da mesma superclasse.',
+              'Multinível: uma subclasse é superclasse de outra.',
+              'Múltipla: NÃO permitida entre classes em Java (use interfaces).',
+              'Diamante: problema da herança múltipla — evitado pelo Java.'
+            ]},
+            { t:'code', v:'// Multinível: Animal → Mamifero → Cachorro\npublic class Animal {\n    public void respirar() { }\n}\npublic class Mamifero extends Animal {\n    public void amamentar() { }\n}\npublic class Cachorro extends Mamifero {\n    @Override\n    public void respirar() {\n        System.out.println("Cachorro respirando");\n    }\n    public void latir() { }\n}' }
+          ]
+        },
+        {
+          title: 'Classes abstratas e final',
+          items: [
+            { t:'h', v:'abstract' },
+            { t:'b', v:[
+              'Classe abstrata: não pode ser instanciada; serve de base.',
+              'Método abstrato: sem corpo, obriga a subclasse a implementar.',
+              'Pode ter atributos, construtores e métodos concretos.'
+            ]},
+            { t:'h', v:'final' },
+            { t:'b', v:[
+              'Classe final: não pode ser herdada.',
+              'Método final: não pode ser sobrescrito.',
+              'Atributo final: não pode ser reatribuído (constante).'
+            ]},
+            { t:'code', v:'public abstract class Forma {\n    public abstract double area();\n    public String descricao() {\n        return "Forma genérica";\n    }\n}\n\npublic class Circulo extends Forma {\n    private final double raio;\n    public Circulo(double raio) { this.raio = raio; }\n\n    @Override\n    public double area() {\n        return Math.PI * raio * raio;\n    }\n}' }
+          ]
+        },
+        {
+          title: 'Exemplo completo — Pessoa',
+          items: [
+            { t:'code', v:'public abstract class Pessoa {\n    protected String nome;\n    protected String cpf;\n\n    public Pessoa(String nome, String cpf) {\n        this.nome = nome;\n        this.cpf = cpf;\n    }\n\n    public String getNome() { return nome; }\n    public abstract void exibirDados();\n}\n\npublic class Aluno extends Pessoa {\n    private final String matricula;\n\n    public Aluno(String nome, String cpf, String mat) {\n        super(nome, cpf);\n        this.matricula = mat;\n    }\n\n    @Override\n    public void exibirDados() {\n        System.out.printf("Aluno: %s | Matrícula: %s%n", nome, matricula);\n    }\n}' },
+            { t:'h', v:'Uso em main (polimorfismo)' },
+            { t:'code', v:'List<Pessoa> pessoas = List.of(\n    new Aluno("Ana", "111", "2024001"),\n    new Professor("Junior", "222", "12345", 8500.00)\n);\n\nfor (Pessoa p : pessoas) {\n    p.exibirDados();  // chama o método da subclasse real\n}' }
+          ]
+        },
+        {
+          title: 'Diagrama UML — Herança',
+          items: [
+            { t:'p', v:'Triângulo vazado (▷) aponta para a superclasse. Nome em itálico = classe abstrata.' },
+            { t:'diagram' }
+          ]
+        },
+        {
+          title: 'Boas práticas',
+          items: [
+            { t:'b', v:[
+              'Use herança só quando a relação for realmente "é-um".',
+              'Na dúvida, prefira composição — menos acoplamento.',
+              'Marque métodos sobrescritos com @Override.',
+              'Use super(...) para inicializar a parte herdada.',
+              'Prefira atributos private e exponha por getters/setters.',
+              'Use protected apenas quando a subclasse realmente precisar.',
+              'Marque como final as classes/métodos que não devem ser estendidos.',
+              'Mantenha hierarquias rasas — evite cadeias profundas.'
+            ]}
+          ]
+        },
+        {
+          title: 'Referências',
+          items: [
+            { t:'h', v:'Bibliografia básica' },
+            { t:'b', v:[
+              'BARNES, D. J.; KÖLLING, M. Programação Orientada a Objetos com Java. São Paulo: Pearson, 2004.',
+              'FELIZ, R. Programação Orientada a Objetos. São Paulo: Pearson, 2017.',
+              'SINTES, A. Aprenda Programação Orientada a Objetos em 21 Dias. São Paulo: Pearson, 2002.'
+            ]},
+            { t:'h', v:'Bibliografia complementar' },
+            { t:'b', v:[
+              'BARNES, D. J.; KÖLLING, M.; GOSLING, J. Programação Orientada a Objetos com Java. 4ª Ed., Pearson-Prentice Hall, 2007.',
+              'FURGERI, S. Java 7: Ensino Didático. 2ª Ed., São Paulo: Érica, 2012.',
+              'SIERRA, K.; BATES, B. Use a Cabeça! Java. Rio de Janeiro: Alta Books, 2010.',
+              'SARAIVA JR., O. Introdução à Orientação a Objetos com C++ e Python. São Paulo: Novatec, 2019.'
+            ]}
+          ]
+        }
+      ];
+    }
+
+    function gerarSlides() {
+      var jsPDF = window.jspdf.jsPDF;
+      var doc = new jsPDF({ orientation:'landscape', unit:'mm', format:'a4' });
+      var W = doc.internal.pageSize.getWidth();
+      var H = doc.internal.pageSize.getHeight();
+      var MX = 14;
+      var CW = W - MX * 2;
+
+      var y = 0, iniciado = false, pagina = 0, tituloAtual = '';
+
+      /* ---------- Rodapé ---------- */
+      function rodape() {
+        doc.setDrawColor(220, 230, 220);
+        doc.setLineWidth(0.3);
+        doc.line(MX, H - 13, W - MX, H - 13);
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(8);
+        doc.setTextColor(120, 140, 130);
+        doc.text('IFMS - Professor Junior', MX, H - 8.5);
+        doc.text(String(pagina), W - MX, H - 8.5, { align: 'right' });
+      }
+
+      /* ---------- Capa verde com título Java ---------- */
+      function capa() {
+        iniciado = true;
+        pagina = 1;
+
+        doc.setFillColor(21, 128, 61);
+        doc.rect(0, 0, W, H, 'F');
+
+        doc.setFillColor(34, 197, 94);
+        doc.circle(W - 22, 18, 38, 'F');
+        doc.setFillColor(22, 101, 52);
+        doc.circle(24, H - 18, 46, 'F');
+
+        doc.setTextColor(255, 255, 255);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(62);
+        doc.text('Java', W / 2, H / 2 - 8, { align: 'center' });
+
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(20);
+        doc.text('Herança', W / 2, H / 2 + 12, { align: 'center' });
+
+        doc.setFontSize(12);
+        doc.text('IFMS - Professor Junior', W / 2, H / 2 + 28, { align: 'center' });
+
+        doc.setFontSize(9);
+        doc.text('Slides de apresentação', W / 2, H / 2 + 37, { align: 'center' });
+      }
+
+      /* ---------- Nova página ---------- */
+      function novaPagina(titulo, continuacao) {
+        if (iniciado) {
+          if (pagina > 1) rodape();
+          doc.addPage();
+        }
+        iniciado = true;
+        pagina++;
+        tituloAtual = titulo;
+
+        doc.setFillColor(255, 255, 255);
+        doc.rect(0, 0, W, H, 'F');
+
+        doc.setFillColor(21, 128, 61);
+        doc.rect(0, 0, W, 14, 'F');
+        doc.setFillColor(34, 197, 94);
+        doc.rect(0, 14, W, 1.2, 'F');
+
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(10);
+        doc.setTextColor(255, 255, 255);
+        doc.text('IFMS - Professor Junior', MX, 9.2);
+
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(8.5);
+        doc.text('Herança em Java', W - MX, 9.2, { align: 'right' });
+
+        doc.setTextColor(17, 26, 43);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(20);
+        var linhasTitulo = doc.splitTextToSize(titulo, CW);
+        doc.text(linhasTitulo[0] || '', MX, 33);
+        if (linhasTitulo[1]) {
+          doc.setFontSize(15);
+          doc.text(linhasTitulo[1], MX, 40);
+          doc.setFillColor(21, 128, 61);
+          doc.rect(MX, 44, 26, 1.4, 'F');
+          y = 54;
+        } else {
+          doc.setFillColor(21, 128, 61);
+          doc.rect(MX, 37.5, 26, 1.4, 'F');
+          y = 48;
+        }
+
+        if (continuacao) {
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(9);
+          doc.setTextColor(120, 135, 160);
+          doc.text('(continuação)', W - MX, 33, { align: 'right' });
+        }
+      }
+
+      /* ---------- Texto ---------- */
+      function texto(t, opts) {
+        opts = opts || {};
+        var size  = opts.size  || 11;
+        var font  = opts.font  || 'helvetica';
+        var style = opts.style || 'normal';
+        var color = opts.color || [40, 52, 72];
+        var indent = opts.indent || 0;
+        var width = opts.width || (CW - indent);
+        var lh = size * 0.3528 * (opts.lh || 1.45);
+
+        doc.setFont(font, style);
+        doc.setFontSize(size);
+        doc.setTextColor(color[0], color[1], color[2]);
+
+        var linhas = doc.splitTextToSize(t, width);
+        linhas.forEach(function (linha) {
+          if (y + lh > H - 18) {
+            novaPagina(tituloAtual, true);
+            doc.setFont(font, style);
+            doc.setFontSize(size);
+            doc.setTextColor(color[0], color[1], color[2]);
+          }
+          doc.text(linha, MX + indent, y);
+          y += lh;
+        });
+
+        y += (opts.gap === undefined ? 2.5 : opts.gap);
+      }
+
+      /* ---------- Bullet ---------- */
+      function bullet(t) {
+        if (y + 6 > H - 18) novaPagina(tituloAtual, true);
+        doc.setFillColor(21, 128, 61);
+        doc.circle(MX + 1.6, y - 1.2, 0.95, 'F');
+        texto(t, { indent: 5.5, width: CW - 5.5, gap: 2.4 });
+      }
+
+      /* ---------- Código ---------- */
+      function codigo(src) {
+        var linhas = src.replace(/\t/g, '    ').split('\n');
+        var size = 8.4;
+        var lh = size * 0.3528 * 1.5;
+        var pad = 4;
+        var altura = linhas.length * lh + pad * 2;
+
+        if (y + altura > H - 18) novaPagina(tituloAtual, true);
+
+        var topo = y - 2;
+        doc.setFillColor(240, 253, 244);
+        doc.roundedRect(MX, topo, CW, altura, 2.2, 2.2, 'F');
+
+        doc.setFillColor(34, 197, 94);
+        doc.rect(MX, topo + 1, 1.6, altura - 2, 'F');
+
+        doc.setFont('courier', 'normal');
+        doc.setFontSize(size);
+        doc.setTextColor(15, 23, 42);
+
+        var ly = topo + pad + size * 0.3528 * 0.9;
+        linhas.forEach(function (l) {
+          doc.text(l, MX + 4, ly);
+          ly += lh;
+        });
+
+        y = topo + altura + 4;
+      }
+
+      /* ---------- Diagrama: hierarquia Pessoa → Aluno / Professor ---------- */
+      function caixa(x, y0, w, h, titulo, italic, attrs, meths) {
+        doc.setFillColor(255, 255, 255);
+        doc.roundedRect(x, y0, w, h, 2, 2, 'F');
+        doc.setDrawColor(34, 197, 94);
+        doc.setLineWidth(0.4);
+        doc.roundedRect(x, y0, w, h, 2, 2, 'S');
+
+        doc.setFillColor(21, 128, 61);
+        doc.roundedRect(x, y0, w, 8, 2, 2, 'F');
+        doc.rect(x, y0 + 5, w, 3, 'F');
+
+        doc.setFont('helvetica', italic ? 'italic' : 'bold');
+        doc.setFontSize(8);
+        doc.setTextColor(255, 255, 255);
+        doc.text(titulo, x + w / 2, y0 + 5.5, { align: 'center' });
+
+        doc.setFont('courier', 'normal');
+        doc.setFontSize(6);
+        doc.setTextColor(30, 41, 59);
+
+        var ay = y0 + 11.5;
+        attrs.forEach(function (a) { doc.text(a, x + 2, ay); ay += 3.2; });
+
+        var sepY = ay + 0.4;
+        doc.setDrawColor(200, 220, 205);
+        doc.setLineWidth(0.3);
+        doc.line(x + 1, sepY, x + w - 1, sepY);
+
+        var my = sepY + 3.4;
+        meths.forEach(function (m) {
+          doc.text(m.t, x + 2, my);
+          my += 3.2;
+        });
+      }
+
+      function setaTri(x1, y1, x2, y2) {
+        // linha
+        doc.setDrawColor(51, 65, 85);
+        doc.setLineWidth(0.4);
+        doc.line(x1, y1, x2, y2);
+        // triângulo vazado na ponta (x2,y2) apontando para cima
+        var s = 2.2;
+        doc.setDrawColor(51, 65, 85);
+        doc.setFillColor(255, 255, 255);
+        doc.setLineWidth(0.4);
+        doc.triangle(x2, y2, x2 - s, y2 + s * 1.3, x2 + s, y2 + s * 1.3, 'FD');
+      }
+
+      function diagramaHeranca() {
+        // Pessoa (topo)
+        var pX = 88, pY = 40, pW = 110, pH = 46;
+        caixa(pX, pY, pW, pH, 'Pessoa', true,
+          ['# nome: String', '# cpf: String'],
+          [{t:'+ getNome(): String'}, {t:'+ exibirDados(): void'}]
+        );
+
+        // Aluno
+        var aX = 10, aY = 130, aW = 100, aH = 44;
+        caixa(aX, aY, aW, aH, 'Aluno', false,
+          ['- matricula: String', '- curso: String'],
+          [{t:'+ exibirDados(): void'}]
+        );
+
+        // Professor
+        var prX = 175, prY = 130, prW = 100, prH = 44;
+        caixa(prX, prY, prW, prH, 'Professor', false,
+          ['- siape: String', '- salario: double'],
+          [{t:'+ exibirDados(): void'}]
+        );
+
+        // setas
+        var cX = pX + pW / 2;
+        var cYb = pY + pH;
+        setaTri(aX + aW / 2, aY, cX, cYb);
+        setaTri(prX + prW / 2, prY, cX, cYb);
+
+        // rótulos
+        doc.setFont('helvetica', 'italic');
+        doc.setFontSize(6.3);
+        doc.setTextColor(90, 105, 130);
+        doc.text('herança', (aX + aW / 2 + cX) / 2 - 5, (aY + cYb) / 2);
+        doc.text('herança', (prX + prW / 2 + cX) / 2 - 5, (prY + cYb) / 2);
+
+        // legenda
+        doc.setFont('helvetica', 'italic');
+        doc.setFontSize(7);
+        doc.setTextColor(120, 135, 160);
+        doc.text('Triângulo vazado (▷) aponta para a superclasse. Pessoa é abstrata (nome em itálico).', MX, 196);
+      }
+
+      /* ---------- Montagem ---------- */
+      capa();
+
+      slidesData().forEach(function (slide) {
+        novaPagina(slide.title, false);
+
+        (slide.items || []).forEach(function (it) {
+          if (it.t === 'p') {
+            texto(it.v, { size: 11.5, color: [70, 85, 110], lh: 1.5 });
+          } else if (it.t === 'h') {
+            y += 1.5;
+            texto(it.v, { size: 12.5, style: 'bold', color: [30, 41, 59], gap: 2 });
+          } else if (it.t === 'b') {
+            it.v.forEach(bullet);
+          } else if (it.t === 'code') {
+            codigo(it.v);
+          } else if (it.t === 'diagram') {
+            diagramaHeranca();
+            y = H - 20;
+          }
+        });
+      });
+
+      rodape();
+      doc.save('heranca-ifms-professor-junior.pdf');
+    }
+
+    /* ---------- Botão PDF ---------- */
+    var btn = document.getElementById('pdf-btn');
+    btn.addEventListener('click', function () {
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        alert('A biblioteca de PDF não foi carregada. Verifique a conexão com a internet e recarregue a página.');
+        return;
+      }
+      var original = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span><span>Gerando...</span>';
+      window.setTimeout(function () {
+        try {
+          gerarSlides();
+        } catch (e) {
+          console.error(e);
+          alert('Não foi possível gerar o PDF: ' + (e && e.message ? e.message : e));
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = original;
+        }
+      }, 80);
+    });
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,1987 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interfaces — IFMS · Professor Junior</title>
+<meta name="description" content="Interfaces em Java: contrato, implements, métodos default/static/private, interfaces × classes abstratas, interfaces funcionais e lambdas, diagrama UML e questionário interativo de 25 questões.">
+<style>
+  /* ===================== TOKENS ===================== */
+  :root{
+    --bg:            #f4f6fb;
+    --surface:       #ffffff;
+    --text:          #111a2b;
+    --muted:         #5b6b82;
+    --border:        #e2e8f2;
+    --brand:         #4f46e5;
+    --brand-2:       #0ea5e9;
+    --brand-soft:    rgba(79,70,229,.10);
+    --shadow:        0 1px 2px rgba(16,24,40,.04), 0 8px 24px rgba(16,24,40,.06);
+    --shadow-hover:  0 2px 4px rgba(16,24,40,.06), 0 18px 40px rgba(79,70,229,.18);
+    --radius:        18px;
+    --code-bg:       #0f172a;
+    --code-text:     #e2e8f0;
+  }
+  html[data-theme="dark"]{
+    --bg:            #0b1020;
+    --surface:       #141c33;
+    --text:          #e8edf9;
+    --muted:         #9aa9c4;
+    --border:        #26314f;
+    --brand:         #8b8cf7;
+    --brand-2:       #38bdf8;
+    --brand-soft:    rgba(139,140,247,.16);
+    --shadow:        0 1px 2px rgba(0,0,0,.45), 0 8px 24px rgba(0,0,0,.35);
+    --shadow-hover:  0 2px 6px rgba(0,0,0,.5), 0 18px 40px rgba(56,189,248,.20);
+    --code-bg:       #0a1124;
+    --code-text:     #dbe4f5;
+  }
+
+  /* ===================== BASE ===================== */
+  *,*::before,*::after{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  body{
+    margin:0;
+    font-family:"Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    color:var(--text);
+    background:
+      radial-gradient(900px 520px at 88% -10%, var(--brand-soft), transparent 60%),
+      radial-gradient(700px 420px at -10% 8%, rgba(14,165,233,.12), transparent 60%),
+      var(--bg);
+    background-attachment:fixed;
+    line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+    transition:background-color .3s ease, color .3s ease;
+  }
+  .container{ width:min(1120px, 100% - 2.5rem); margin-inline:auto; }
+  a{ color:inherit; text-decoration:none; }
+  section[id]{ scroll-margin-top:100px; }
+  h2,h3{ letter-spacing:-.02em; }
+
+  /* ===================== TOPBAR ===================== */
+  .topbar{
+    position:sticky; top:0; z-index:60;
+    background:color-mix(in srgb, var(--bg) 82%, transparent);
+    backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--border);
+  }
+  .topbar-inner{ display:flex; align-items:center; justify-content:space-between; gap:.75rem; padding:.65rem 0; }
+  .brand{ display:inline-flex; align-items:center; gap:.6rem; font-weight:700; font-size:.96rem; white-space:nowrap; }
+  .brand-mark{
+    display:grid; place-items:center; width:38px; height:38px; border-radius:12px;
+    background:linear-gradient(135deg, var(--brand), var(--brand-2));
+    color:#fff; font-size:.9rem; font-weight:800;
+    box-shadow:0 8px 20px rgba(79,70,229,.35);
+    flex:0 0 auto;
+  }
+  .topbar-actions{ display:flex; align-items:center; gap:.5rem; }
+  .nav{ display:flex; gap:.05rem; margin-right:.35rem; }
+  .nav a{
+    padding:.42rem .55rem; border-radius:10px; font-size:.8rem; font-weight:600;
+    color:var(--muted); transition:background-color .2s, color .2s; white-space:nowrap;
+  }
+  .nav a:hover{ background:var(--brand-soft); color:var(--brand); }
+
+  .theme-toggle{
+    display:grid; place-items:center;
+    width:40px; height:40px; border-radius:12px; flex:0 0 auto;
+    border:1px solid var(--border); background:var(--surface); color:var(--muted);
+    cursor:pointer; transition:border-color .2s, color .2s, transform .2s;
+  }
+  .theme-toggle:hover{ color:var(--brand); border-color:var(--brand); transform:translateY(-1px); }
+  .theme-toggle svg{ width:19px; height:19px; }
+  .icon-moon{ display:none; }
+  html[data-theme="dark"] .icon-moon{ display:block; }
+  html[data-theme="dark"] .icon-sun{ display:none; }
+  #fs-btn .icon-collapse{ display:none; }
+  #fs-btn.is-fs .icon-collapse{ display:block; }
+  #fs-btn.is-fs .icon-expand{ display:none; }
+
+  .action-btn{
+    display:inline-flex; align-items:center; gap:.45rem;
+    padding:.55rem .95rem; border-radius:12px; border:0;
+    background:linear-gradient(135deg, #15803d, #22c55e);
+    color:#fff; font-weight:700; font-size:.85rem; font-family:inherit;
+    cursor:pointer; box-shadow:0 8px 18px rgba(21,128,61,.30);
+    transition:transform .2s, box-shadow .2s;
+    white-space:nowrap;
+  }
+  .action-btn:hover{ transform:translateY(-1px); box-shadow:0 12px 24px rgba(21,128,61,.40); }
+  .action-btn:disabled{ opacity:.8; cursor:progress; transform:none; }
+  .action-btn svg{ width:16px; height:16px; }
+  .spinner{
+    width:14px; height:14px; border-radius:50%; display:inline-block;
+    border:2px solid rgba(255,255,255,.35); border-top-color:#fff;
+    animation:spin .7s linear infinite; vertical-align:-2px;
+  }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+
+  /* ===================== HERO ===================== */
+  .hero{ padding:clamp(2.6rem, 6.5vw, 4.8rem) 0 clamp(1.6rem, 3.5vw, 2.6rem); }
+  .eyebrow{
+    display:inline-block; padding:.4rem .85rem; border-radius:999px;
+    background:var(--brand-soft); color:var(--brand);
+    font-size:.76rem; font-weight:700; letter-spacing:.09em; text-transform:uppercase;
+  }
+  .hero h1{
+    margin:1rem 0 .9rem; font-size:clamp(2rem, 5.2vw, 3.3rem);
+    line-height:1.12; letter-spacing:-.035em; font-weight:800;
+  }
+  .grad{ background:linear-gradient(115deg, var(--brand), var(--brand-2)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .lead{ max-width:66ch; margin:0 0 1.7rem; font-size:clamp(1rem, 1.5vw, 1.1rem); color:var(--muted); }
+  .hero-actions{ display:flex; flex-wrap:wrap; gap:.7rem; }
+
+  .btn{
+    display:inline-flex; align-items:center; gap:.5rem;
+    padding:.75rem 1.25rem; border-radius:12px; font-weight:700; font-size:.92rem;
+    transition:transform .2s, box-shadow .2s, border-color .2s, color .2s;
+  }
+  .btn svg{ width:16px; height:16px; }
+  .btn-primary{ background:linear-gradient(135deg, var(--brand), var(--brand-2)); color:#fff; box-shadow:0 10px 24px rgba(79,70,229,.32); }
+  .btn-primary:hover{ transform:translateY(-2px); box-shadow:0 14px 30px rgba(79,70,229,.42); }
+  .btn-ghost{ background:var(--surface); color:var(--text); border:1px solid var(--border); }
+  .btn-ghost:hover{ transform:translateY(-2px); border-color:var(--brand); color:var(--brand); }
+
+  .chips{ display:flex; flex-wrap:wrap; gap:.5rem; margin-top:1.6rem; }
+  .chip{
+    padding:.34rem .75rem; border-radius:999px;
+    background:var(--surface); border:1px solid var(--border);
+    font-size:.79rem; font-weight:600; color:var(--muted);
+  }
+
+  /* ===================== SEÇÕES ===================== */
+  .section{ padding:clamp(1.8rem, 4vw, 2.8rem) 0; }
+  .section-head{ margin-bottom:1.5rem; }
+  .section-head h2{ margin:0 0 .4rem; font-size:clamp(1.45rem, 2.8vw, 1.95rem); font-weight:800; }
+  .section-head h2::after{
+    content:""; display:block; width:52px; height:4px; margin-top:.7rem; border-radius:999px;
+    background:linear-gradient(90deg, var(--brand), var(--brand-2));
+  }
+  .section-head p{ margin:.85rem 0 0; color:var(--muted); max-width:72ch; }
+
+  .panel{
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--radius); box-shadow:var(--shadow);
+    padding:1.45rem 1.5rem 1.3rem;
+  }
+  .panel + .panel{ margin-top:1.1rem; }
+  .panel h3{ margin:0 0 .8rem; font-size:1.05rem; font-weight:750; }
+
+  .doc-grid{ display:grid; gap:1.1rem; grid-template-columns:1.05fr .95fr; align-items:start; }
+  @media (max-width:900px){ .doc-grid{ grid-template-columns:1fr; } }
+
+  /* listas */
+  .clean{ margin:0; padding:0; list-style:none; display:grid; gap:.7rem; }
+  .clean li{ position:relative; padding-left:1.15rem; color:var(--muted); font-size:.94rem; }
+  .clean li::before{
+    content:""; position:absolute; left:0; top:.6em;
+    width:6px; height:6px; border-radius:50%;
+    background:var(--brand); opacity:.6;
+  }
+  .clean strong{ color:var(--text); }
+
+  /* tabela */
+  .table-wrap{ overflow-x:auto; border-radius:12px; border:1px solid var(--border); }
+  table{ width:100%; border-collapse:collapse; font-size:.88rem; min-width:520px; }
+  th,td{ padding:.65rem .85rem; text-align:left; border-bottom:1px solid var(--border); vertical-align:top; }
+  th{ background:var(--brand-soft); color:var(--brand); font-size:.78rem; text-transform:uppercase; letter-spacing:.06em; }
+  tbody tr:last-child td{ border-bottom:0; }
+  td code{ font-family:"Consolas",monospace; font-size:.85em; color:var(--brand); }
+
+  /* código */
+  pre.code{
+    margin:0; padding:1.1rem 1.15rem; border-radius:14px;
+    background:var(--code-bg); color:var(--code-text);
+    font-family:"Consolas","Fira Code",ui-monospace,Menlo,monospace;
+    font-size:.82rem; line-height:1.62; overflow-x:auto;
+    border:1px solid rgba(148,163,184,.16);
+    tab-size:4;
+  }
+  pre.code code{ font-family:inherit; }
+  .k{ color:#c084fc; }
+  .s{ color:#86efac; }
+  .c{ color:#94a3b8; font-style:italic; }
+  .t{ color:#7dd3fc; }
+  .n{ color:#fcd34d; }
+  .m{ color:#f0abfc; }
+  .a{ color:#fbbf24; }  /* anotação */
+
+  .note{
+    border-left:4px solid var(--brand);
+    background:var(--brand-soft);
+    padding:.85rem 1rem; border-radius:0 12px 12px 0;
+    font-size:.9rem; color:var(--text);
+  }
+  .note strong{ color:var(--brand); }
+  .note.warn{
+    border-left-color:#ef4444;
+    background:rgba(239,68,68,.10);
+  }
+  .note.warn strong{ color:#ef4444; }
+  .note.good{
+    border-left-color:#22c55e;
+    background:rgba(34,197,94,.10);
+  }
+  .note.good strong{ color:#16a34a; }
+
+  /* ===================== DIAGRAMA ===================== */
+  .diagram{
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--radius); box-shadow:var(--shadow);
+    padding:1rem; margin:0; overflow-x:auto;
+  }
+  .diagram svg{ display:block; width:100%; height:auto; min-width:660px; }
+  .diagram figcaption{ margin-top:.7rem; font-size:.82rem; color:var(--muted); }
+  .diagram figcaption strong{ color:var(--text); }
+
+  /* ===================== QUIZ ===================== */
+  .quiz-bar{
+    position:sticky; top:70px; z-index:30;
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:14px; padding:.85rem 1rem; margin-bottom:1.2rem;
+    box-shadow:var(--shadow);
+  }
+  .quiz-bar-info{ display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-bottom:.6rem; font-size:.9rem; color:var(--muted); }
+  .quiz-bar-info strong{ color:var(--brand); font-size:1.05rem; }
+  .quiz-reset{
+    padding:.4rem .85rem; border-radius:9px; border:1px solid var(--border);
+    background:var(--surface); color:var(--muted); font-weight:600;
+    font-size:.8rem; cursor:pointer; font-family:inherit;
+    transition:color .2s, border-color .2s;
+  }
+  .quiz-reset:hover{ color:var(--brand); border-color:var(--brand); }
+  .progress{ height:8px; background:var(--border); border-radius:999px; overflow:hidden; }
+  .progress-fill{
+    height:100%; width:0;
+    background:linear-gradient(90deg, var(--brand), var(--brand-2));
+    border-radius:999px; transition:width .35s ease;
+  }
+
+  .quiz-item{
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:16px; padding:1.15rem 1.25rem; box-shadow:var(--shadow);
+  }
+  .quiz-item + .quiz-item{ margin-top:.9rem; }
+  .quiz-q{ margin:0 0 .9rem; font-weight:600; font-size:.98rem; line-height:1.55; }
+  .quiz-num{
+    display:inline-grid; place-items:center;
+    min-width:28px; height:24px; padding:0 .35rem; border-radius:6px;
+    background:var(--brand-soft); color:var(--brand);
+    font-size:.76rem; font-weight:800; margin-right:.45rem; vertical-align:1px;
+  }
+  .quiz-opts{ display:grid; gap:.55rem; grid-template-columns:1fr 1fr; }
+  .opt{
+    display:flex; align-items:center; gap:.6rem;
+    padding:.65rem .8rem; border-radius:11px;
+    border:1px solid var(--border); background:var(--surface); color:var(--text);
+    font-size:.87rem; text-align:left; cursor:pointer;
+    font-family:inherit; line-height:1.4;
+    transition:border-color .2s, background-color .2s, transform .15s;
+  }
+  .opt:hover:not(.disabled){ border-color:var(--brand); background:var(--brand-soft); transform:translateY(-1px); }
+  .opt-letter{
+    display:inline-grid; place-items:center;
+    width:24px; height:24px; border-radius:7px;
+    background:var(--brand-soft); color:var(--brand);
+    font-weight:800; font-size:.75rem; flex:0 0 auto;
+  }
+  .opt.disabled{ cursor:default; }
+  .opt.correct{ border-color:#22c55e; background:rgba(34,197,94,.12); }
+  .opt.correct .opt-letter{ background:#22c55e; color:#fff; }
+  .opt.wrong{ border-color:#ef4444; background:rgba(239,68,68,.10); }
+  .opt.wrong .opt-letter{ background:#ef4444; color:#fff; }
+  .explanation{
+    display:none; margin:.9rem 0 0;
+    padding:.7rem .9rem; border-radius:10px;
+    background:var(--brand-soft); border-left:3px solid var(--brand);
+    font-size:.85rem; color:var(--text);
+  }
+  .explanation.show{ display:block; }
+  @media (max-width:720px){ .quiz-opts{ grid-template-columns:1fr; } }
+
+  /* footer */
+  .footer{ margin-top:2rem; border-top:1px solid var(--border); padding:1.8rem 0 2.4rem; color:var(--muted); font-size:.86rem; }
+  .footer-inner{ display:flex; flex-wrap:wrap; gap:.6rem 1.5rem; align-items:center; justify-content:space-between; }
+
+  /* animação */
+  .js .reveal{ opacity:0; transform:translateY(16px); }
+  .js .reveal.in{ opacity:1; transform:none; transition:opacity .55s ease, transform .55s cubic-bezier(.22,.75,.35,1); }
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior:auto; }
+    .js .reveal{ opacity:1 !important; transform:none !important; transition:none !important; }
+    *{ animation:none !important; }
+  }
+
+  /* responsivo */
+  @media (max-width:1140px){ .nav{ display:none; } }
+  @media (max-width:900px){ .action-btn span{ display:none; } .action-btn{ padding:.55rem .7rem; } }
+  @media (max-width:560px){
+    .brand-text{ display:none; }
+    .hero-actions .btn{ flex:1 1 100%; justify-content:center; }
+    .quiz-bar{ top:64px; }
+  }
+</style>
+</head>
+
+<body id="top">
+
+<!-- ===================== TOPBAR ===================== -->
+<nav class="topbar">
+  <div class="container topbar-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">J</span>
+      <span class="brand-text">OO · Interfaces</span>
+    </a>
+
+    <div class="topbar-actions">
+      <div class="nav">
+        <a href="#conceito">Conceito</a>
+        <a href="#sintaxe">Sintaxe</a>
+        <a href="#default">Default/Static</a>
+        <a href="#vs-abstrata">× Abstrata</a>
+        <a href="#funcionais">Funcionais</a>
+        <a href="#diagrama">Diagrama</a>
+        <a href="#questionario">Questionário</a>
+      </div>
+
+      <button id="fs-btn" class="theme-toggle" type="button" aria-label="Tela cheia" title="Tela cheia">
+        <svg class="icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/>
+        </svg>
+        <svg class="icon-collapse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M8 3v3a2 2 0 0 1-2 2H3M16 3v3a2 2 0 0 0 2 2h3M8 21v-3a2 2 0 0 0-2-2H3M16 21v-3a2 2 0 0 1 2-2h3"/>
+        </svg>
+      </button>
+
+      <button id="pdf-btn" class="action-btn" type="button" title="Gerar slides em PDF">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <path d="M14 2v6h6M9 15h6M9 11h3"/>
+        </svg>
+        <span>Slides PDF</span>
+      </button>
+
+      <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Alternar tema claro/escuro">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>
+        </svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- ===================== HERO ===================== -->
+<header class="hero">
+  <div class="container">
+    <span class="eyebrow">Aula · Pilares da POO</span>
+    <h1><span class="grad">Interfaces</span></h1>
+    <p class="lead">
+      Um <strong>contrato</strong> que define <em>o que</em> uma classe deve fazer — sem dizer <em>como</em>.
+      Em Java, é o mecanismo que permite herança múltipla de <strong>tipo</strong> (não de implementação),
+      desacopla o código e viabiliza polimorfismo, injeção de dependência e expressões lambda.
+    </p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#conceito">
+        Começar pelo conceito
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+      <a class="btn btn-ghost" href="#diagrama">Ver o diagrama</a>
+    </div>
+    <div class="chips">
+      <span class="chip">Java 17 LTS</span>
+      <span class="chip">Contrato</span>
+      <span class="chip">Default methods</span>
+      <span class="chip">Lambdas</span>
+      <span class="chip">25 questões objetivas</span>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <!-- ===================== CONCEITO ===================== -->
+  <section class="section" id="conceito">
+    <div class="container">
+      <div class="section-head">
+        <h2>O que é uma interface?</h2>
+        <p>Uma <strong>interface</strong> é um contrato: ela define um conjunto de métodos que as classes que a implementam <strong>se comprometem</strong> a fornecer. Não diz <em>como</em> — só <em>o quê</em>. É a forma mais pura de polimorfismo em Java.</p>
+      </div>
+
+      <div class="doc-grid">
+        <div class="panel reveal">
+          <h3>Características das interfaces</h3>
+          <ul class="clean">
+            <li><strong>Contrato:</strong> define o que deve ser feito, não como.</li>
+            <li><strong>Declarada com <code>interface</code>:</strong> em vez de <code>class</code>.</li>
+            <li><strong>Implementada com <code>implements</code>:</strong> a classe assume o compromisso.</li>
+            <li><strong>Métodos implicitamente <code>public abstract</code>:</strong> até o Java 7, só isso existia.</li>
+            <li><strong>Atributos implicitamente <code>public static final</code>:</strong> são constantes.</li>
+            <li><strong>Não pode ser instanciada</strong> com <code>new</code> diretamente.</li>
+            <li><strong>Herança múltipla de tipo:</strong> uma classe pode implementar várias interfaces.</li>
+            <li><strong>Interfaces podem herdar de interfaces:</strong> <code>interface A extends B, C</code>.</li>
+          </ul>
+
+          <div class="note" style="margin-top:1rem">
+            <strong>Analogia:</strong> um contrato de trabalho. Ele define obrigações (o que fazer), mas não diz como cada empregado executará cada tarefa — isso é responsabilidade de cada um.
+          </div>
+        </div>
+
+        <div class="panel reveal">
+          <h3>Interfaces em Java</h3>
+<pre class="code"><code><span class="c">// Contrato: qualquer coisa que se move</span>
+<span class="k">public interface</span> <span class="t">Movivel</span> {
+    <span class="k">void</span> <span class="m">mover</span>(<span class="k">int</span> dx, <span class="k">int</span> dy);
+}
+
+<span class="c">// Implementação: carro se move de um jeito</span>
+<span class="k">public class</span> <span class="t">Carro</span> <span class="k">implements</span> <span class="t">Movivel</span> {
+    <span class="a">@Override</span>
+    <span class="k">public void</span> <span class="m">mover</span>(<span class="k">int</span> dx, <span class="k">int</span> dy) {
+        <span class="t">System</span>.out.<span class="m">println</span>(<span class="s">"Carro movendo "</span>
+            + dx + <span class="s">"x"</span> + dy);
+    }
+}
+
+<span class="c">// Outra implementação: pessoa se move de outro</span>
+<span class="k">public class</span> <span class="t">Pessoa</span> <span class="k">implements</span> <span class="t">Movivel</span> {
+    <span class="a">@Override</span>
+    <span class="k">public void</span> <span class="m">mover</span>(<span class="k">int</span> dx, <span class="k">int</span> dy) {
+        <span class="t">System</span>.out.<span class="m">println</span>(<span class="s">"Andando..."</span>);
+    }
+}</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== SINTAXE ===================== -->
+  <section class="section" id="sintaxe">
+    <div class="container">
+      <div class="section-head">
+        <h2>Sintaxe e herança múltipla de tipo</h2>
+        <p>Uma classe pode implementar <strong>várias interfaces</strong> — essa é a forma que Java oferece para combinar comportamentos de origens diferentes (herança múltipla de tipo).</p>
+      </div>
+
+      <div class="doc-grid">
+        <div class="panel reveal">
+          <h3>Regras de implementação</h3>
+          <ul class="clean">
+            <li><strong>Uma classe, várias interfaces:</strong> <code>class X implements A, B, C</code>.</li>
+            <li><strong>Todos os métodos abstratos</strong> precisam ser implementados — ou a classe fica <code>abstract</code>.</li>
+            <li><strong>Assinatura idêntica</strong> ao método da interface (mesmo nome e parâmetros).</li>
+            <li><strong>Visibilidade obrigatória:</strong> o método implementado deve ser <code>public</code>.</li>
+            <li><strong>Anotação <code>@Override</code></strong> recomendada — o compilador valida.</li>
+            <li><strong>Interfaces entre si</strong> se estendem com <code>extends</code>, inclusive múltiplo.</li>
+            <li><strong>Não têm construtores</strong> — não podem ser instanciadas.</li>
+          </ul>
+        </div>
+
+        <div class="panel reveal">
+          <h3>Exemplo com múltiplas interfaces</h3>
+<pre class="code"><code><span class="k">public interface</span> <span class="t">Nadador</span> {
+    <span class="k">void</span> <span class="m">nadar</span>();
+}
+
+<span class="k">public interface</span> <span class="t">Corredor</span> {
+    <span class="k">void</span> <span class="m">correr</span>();
+}
+
+<span class="c">// Implementa as duas interfaces:</span>
+<span class="k">public class</span> <span class="t">Triatleta</span> <span class="k">implements</span> <span class="t">Nadador</span>, <span class="t">Corredor</span> {
+
+    <span class="a">@Override</span>
+    <span class="k">public void</span> <span class="m">nadar</span>() {
+        <span class="t">System</span>.out.<span class="m">println</span>(<span class="s">"Nadando..."</span>);
+    }
+
+    <span class="a">@Override</span>
+    <span class="k">public void</span> <span class="m">correr</span>() {
+        <span class="t">System</span>.out.<span class="m">println</span>(<span class="s">"Correndo..."</span>);
+    }
+}
+
+<span class="c">// Herança múltipla de TIPO:</span>
+<span class="t">Nadador</span> n = <span class="k">new</span> <span class="t">Triatleta</span>();
+<span class="t">Corredor</span> c = <span class="k">new</span> <span class="t">Triatleta</span>();
+n.<span class="m">nadar</span>();   <span class="c">// Nadando...</span>
+c.<span class="m">correr</span>(); <span class="c">// Correndo...</span></code></pre>
+        </div>
+      </div>
+
+      <div class="panel reveal" style="margin-top:1.1rem">
+        <h3>Interfaces entre si</h3>
+<pre class="code"><code><span class="c">// Uma interface pode estender várias outras:</span>
+<span class="k">public interface</span> <span class="t">Animal</span> {
+    <span class="k">void</span> <span class="m">respirar</span>();
+}
+
+<span class="k">public interface</span> <span class="t">Mamifero</span> {
+    <span class="k">void</span> <span class="m">amamentar</span>();
+}
+
+<span class="k">public interface</span> <span class="t">Cachorro</span> <span class="k">extends</span> <span class="t">Animal</span>, <span class="t">Mamifero</span> {
+    <span class="k">void</span> <span class="m">latir</span>();
+}
+
+<span class="c">// Quem implementa Cachorro precisa implementar os 3:</span>
+<span class="k">public class</span> <span class="t">PastorAlemao</span> <span class="k">implements</span> <span class="t">Cachorro</span> {
+    <span class="k">public void</span> <span class="m">respirar</span>()  { }
+    <span class="k">public void</span> <span class="m">amamentar</span>() { }
+    <span class="k">public void</span> <span class="m">latir</span>()     { }
+}</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== DEFAULT / STATIC ===================== -->
+  <section class="section" id="default">
+    <div class="container">
+      <div class="section-head">
+        <h2>Métodos <code>default</code>, <code>static</code> e <code>private</code></h2>
+        <p>Desde o Java 8, interfaces podem ter implementação. Desde o Java 9, métodos <code>private</code> também são permitidos. Isso trouxe muita flexibilidade e evoluiu interfaces sem quebrar implementações existentes.</p>
+      </div>
+
+      <div class="doc-grid">
+        <div class="panel reveal">
+          <h3>Os três tipos de métodos</h3>
+          <ul class="clean">
+            <li><strong>Abstract (padrão):</strong> sem corpo. A classe que implementa é obrigada a fornecer a implementação.</li>
+            <li><strong><code>default</code> (Java 8+):</strong> tem corpo e pode ser sobrescrito ou não. Permite <strong>evoluir a interface</strong> sem quebrar as classes já existentes.</li>
+            <li><strong><code>static</code> (Java 8+):</strong> pertence à interface, não ao objeto. Chamado como <code>Interface.metodo()</code> — não pode ser sobrescrito.</li>
+            <li><strong><code>private</code> (Java 9+):</strong> auxilia na reutilização interna entre métodos default/static da própria interface.</li>
+            <li><strong>Conflito de default:</strong> se duas interfaces declararem o mesmo método default, a classe deve sobrescrever.</li>
+          </ul>
+        </div>
+
+        <div class="panel reveal">
+          <h3>Exemplo de <code>default</code> e <code>static</code></h3>
+<pre class="code"><code><span class="k">public interface</span> <span class="t">Saudacao</span> {
+
+    <span class="c">// abstrato: obrigatório</span>
+    <span class="t">String</span> <span class="m">getNome</span>();
+
+    <span class="c">// default: já tem implementação</span>
+    <span class="k">default</span> <span class="t">String</span> <span class="m">bomDia</span>() {
+        <span class="k">return</span> <span class="s">"Bom dia, "</span> + <span class="m">getNome</span>() + <span class="s">"!"</span>;
+    }
+
+    <span class="c">// static: chamado como Saudacao.versao()</span>
+    <span class="k">static</span> <span class="t">String</span> <span class="m">versao</span>() {
+        <span class="k">return</span> <span class="s">"1.0"</span>;
+    }
+
+    <span class="c">// private (Java 9+): auxiliar interno</span>
+    <span class="k">private</span> <span class="k">void</span> <span class="m">logInterno</span>() {
+        <span class="t">System</span>.out.<span class="m">println</span>(<span class="s">"log"</span>);
+    }
+}
+
+<span class="c">// A classe só é obrigada a implementar getNome():</span>
+<span class="k">public class</span> <span class="t">Pessoa</span> <span class="k">implements</span> <span class="t">Saudacao</span> {
+    <span class="a">@Override</span>
+    <span class="k">public</span> <span class="t">String</span> <span class="m">getNome</span>() { <span class="k">return</span> <span class="s">"Ana"</span>; }
+}
+
+<span class="c">// bomDia() herdado; versao() chamado pela interface:</span>
+<span class="k">new</span> <span class="t">Pessoa</span>().<span class="m">bomDia</span>();          <span class="c">// Bom dia, Ana!</span>
+<span class="t">Saudacao</span>.<span class="m">versao</span>();              <span class="c">// 1.0</span></code></pre>
+        </div>
+      </div>
+
+      <div class="panel reveal" style="margin-top:1.1rem">
+        <h3>Conflito de <code>default</code></h3>
+<pre class="code"><code><span class="k">public interface</span> <span class="t">A</span> {
+    <span class="k">default</span> <span class="t">String</span> <span class="m">saudar</span>() { <span class="k">return</span> <span class="s">"A"</span>; }
+}
+<span class="k">public interface</span> <span class="t">B</span> {
+    <span class="k">default</span> <span class="t">String</span> <span class="m">saudar</span>() { <span class="k">return</span> <span class="s">"B"</span>; }
+}
+
+<span class="c">// ERRO de compilação: precisa escolher/sobrescrever</span>
+<span class="k">public class</span> <span class="t">C</span> <span class="k">implements</span> <span class="t">A</span>, <span class="t">B</span> {
+    <span class="a">@Override</span>
+    <span class="k">public</span> <span class="t">String</span> <span class="m">saudar</span>() {
+        <span class="k">return</span> <span class="t">A</span>.<span class="k">super</span>.<span class="m">saudar</span>() + <span class="s">"-"</span> + <span class="t">B</span>.<span class="k">super</span>.<span class="m">saudar</span>();
+    }
+}</code></pre>
+        <div class="note warn" style="margin-top:1rem">
+          <strong>Cuidado:</strong> o conflito de defaults é um dos raros momentos em que o Java exige uma escolha explícita — você sobrescreve o método e decide qual comportamento manter (ou combina os dois).
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== VS ABSTRATA ===================== -->
+  <section class="section" id="vs-abstrata">
+    <div class="container">
+      <div class="section-head">
+        <h2>Interface × Classe abstrata</h2>
+        <p>As duas permitem polimorfismo, mas têm finalidades diferentes. Saber escolher é fundamental para um bom design orientado a objetos.</p>
+      </div>
+
+      <div class="panel reveal">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Aspecto</th>
+                <th>Interface</th>
+                <th>Classe abstrata</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Palavra-chave</td>
+                <td><code>interface</code> · <code>implements</code></td>
+                <td><code>abstract class</code> · <code>extends</code></td>
+              </tr>
+              <tr>
+                <td>Herança múltipla de tipo</td>
+                <td><strong>Sim</strong> — pode implementar várias</td>
+                <td><strong>Não</strong> — só uma superclasse</td>
+              </tr>
+              <tr>
+                <td>Atributos</td>
+                <td>Só constantes (<code>public static final</code>)</td>
+                <td>Atributos de instância comuns</td>
+              </tr>
+              <tr>
+                <td>Construtores</td>
+                <td>Não tem</td>
+                <td>Tem, e são usados pelas subclasses</td>
+              </tr>
+              <tr>
+                <td>Estado por instância</td>
+                <td>Não</td>
+                <td>Sim</td>
+              </tr>
+              <tr>
+                <td>Métodos concretos</td>
+                <td>Apenas <code>default</code> / <code>static</code></td>
+                <td>Livremente</td>
+              </tr>
+              <tr>
+                <td>Visibilidade dos métodos</td>
+                <td>Implicitamente <code>public</code></td>
+                <td>Livre (<code>private</code>, <code>protected</code>, …)</td>
+              </tr>
+              <tr>
+                <td>Quando usar</td>
+                <td>Definir <strong>capacidade/contrato</strong></td>
+                <td>Compartilhar <strong>estado + comportamento</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="note good" style="margin-top:1rem">
+          <strong>Regra prática:</strong> use interface quando o objetivo é dizer “esta classe <em>é capaz de</em> fazer algo”. Use classe abstrata quando quer compartilhar <em>estado</em> e <em>comportamento parcial</em> entre subclasses relacionadas.
+        </div>
+      </div>
+
+      <div class="doc-grid" style="margin-top:1.1rem">
+        <div class="panel reveal">
+          <h3>Interface: “é capaz de”</h3>
+<pre class="code"><code><span class="k">public interface</span> <span class="t">Comparavel</span> {
+    <span class="k">int</span> <span class="m">compararCom</span>(<span class="t">Object</span> outro);
+}
+
+<span class="c">// Qualquer classe pode ser "comparável"</span>
+<span class="k">public class</span> <span class="t">Produto</span> <span class="k">implements</span> <span class="t">Comparavel</span> {
+    <span class="k">private</span> <span class="t">String</span> nome;
+    <span class="k">private double</span> preco;
+
+    <span class="a">@Override</span>
+    <span class="k">public int</span> <span class="m">compararCom</span>(<span class="t">Object</span> outro) {
+        <span class="t">Produto</span> p = (<span class="t">Produto</span>) outro;
+        <span class="k">return</span> <span class="t">Double</span>.<span class="m">compare</span>(<span class="k">this</span>.preco, p.preco);
+    }
+}</code></pre>
+        </div>
+
+        <div class="panel reveal">
+          <h3>Classe abstrata: “é um tipo com estado”</h3>
+<pre class="code"><code><span class="k">public abstract class</span> <span class="t">Funcionario</span> {
+    <span class="k">protected</span> <span class="t">String</span> nome;          <span class="c">// estado</span>
+    <span class="k">protected double</span> salarioBase;
+
+    <span class="k">public</span> <span class="m">Funcionario</span>(<span class="t">String</span> nome, <span class="k">double</span> base) {
+        <span class="k">this</span>.nome = nome;
+        <span class="k">this</span>.salarioBase = base;
+    }
+
+    <span class="c">// comportamento concreto compartilhado</span>
+    <span class="k">public</span> <span class="t">String</span> <span class="m">getNome</span>() { <span class="k">return</span> nome; }
+
+    <span class="c">// comportamento abstrato especializado</span>
+    <span class="k">public abstract double</span> <span class="m">calcularBonus</span>();
+}</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== FUNCIONAIS ===================== -->
+  <section class="section" id="funcionais">
+    <div class="container">
+      <div class="section-head">
+        <h2>Interfaces funcionais e lambdas</h2>
+        <p>Uma <strong>interface funcional</strong> tem <strong>exatamente um método abstrato</strong>. A partir do Java 8, ela pode ser implementada por uma <strong>expressão lambda</strong> — uma forma compacta de representar uma função.</p>
+      </div>
+
+      <div class="doc-grid">
+        <div class="panel reveal">
+          <h3>Conceitos</h3>
+          <ul class="clean">
+            <li><strong>Interface funcional:</strong> um único método abstrato (SAM — <em>Single Abstract Method</em>).</li>
+            <li><strong><code>@FunctionalInterface</code>:</strong> anotação opcional que o compilador valida.</li>
+            <li><strong>Lambda:</strong> <code>(params) -&gt; expressão</code> — implementa a interface em uma linha.</li>
+            <li><strong>Method reference:</strong> <code>Classe::metodo</code> — atalho para lambdas triviais.</li>
+            <li><strong>Pacote <code>java.util.function</code>:</strong> <code>Function</code>, <code>Consumer</code>, <code>Supplier</code>, <code>Predicate</code>, <code>BiFunction</code>, …</li>
+            <li><strong>Streams usam interfaces funcionais</strong> em todo lugar: <code>map</code>, <code>filter</code>, <code>forEach</code>.</li>
+          </ul>
+
+          <div class="note" style="margin-top:1rem">
+            <strong>Interfaces funcionais prontas no JDK:</strong> <code>Runnable</code>, <code>Callable</code>, <code>Comparator</code>, <code>Comparable</code>, <code>ActionListener</code> e toda a família do <code>java.util.function</code>.
+          </div>
+        </div>
+
+        <div class="panel reveal">
+          <h3>Exemplo: <code>Calculadora</code> funcional</h3>
+<pre class="code"><code><span class="a">@FunctionalInterface</span>
+<span class="k">public interface</span> <span class="t">Calculadora</span> {
+    <span class="k">int</span> <span class="m">calcular</span>(<span class="k">int</span> a, <span class="k">int</span> b);
+}
+
+<span class="c">// Implementação clássica</span>
+<span class="k">public class</span> <span class="t">Soma</span> <span class="k">implements</span> <span class="t">Calculadora</span> {
+    <span class="k">public int</span> <span class="m">calcular</span>(<span class="k">int</span> a, <span class="k">int</span> b) {
+        <span class="k">return</span> a + b;
+    }
+}
+
+<span class="c">// Implementação com lambda</span>
+<span class="t">Calculadora</span> soma    = (a, b) -&gt; a + b;
+<span class="t">Calculadora</span> mult    = (a, b) -&gt; a * b;
+<span class="t">Calculadora</span> potencia = (a, b) -&gt; (<span class="k">int</span>) <span class="t">Math</span>.<span class="m">pow</span>(a, b);
+
+<span class="c">// Uso:</span>
+<span class="t">System</span>.out.<span class="m">println</span>(soma.<span class="m">calcular</span>(<span class="n">2</span>, <span class="n">3</span>));     <span class="c">// 5</span>
+<span class="t">System</span>.out.<span class="m">println</span>(mult.<span class="m">calcular</span>(<span class="n">2</span>, <span class="n">3</span>));     <span class="c">// 6</span>
+<span class="t">System</span>.out.<span class="m">println</span>(potencia.<span class="m">calcular</span>(<span class="n">2</span>, <span class="n">10</span>)); <span class="c">// 1024</span></code></pre>
+        </div>
+      </div>
+
+      <div class="panel reveal" style="margin-top:1.1rem">
+        <h3>Interfaces funcionais do <code>java.util.function</code></h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Interface</th><th>Assinatura</th><th>Uso típico</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>Function&lt;T,R&gt;</code></td><td><code>R apply(T)</code></td><td>Transformar um valor</td></tr>
+              <tr><td><code>Consumer&lt;T&gt;</code></td><td><code>void accept(T)</code></td><td>Consumir (ex.: <code>forEach</code>)</td></tr>
+              <tr><td><code>Supplier&lt;T&gt;</code></td><td><code>T get()</code></td><td>Fornecer um valor sem entrada</td></tr>
+              <tr><td><code>Predicate&lt;T&gt;</code></td><td><code>boolean test(T)</code></td><td>Testar uma condição (ex.: <code>filter</code>)</td></tr>
+              <tr><td><code>BiFunction&lt;T,U,R&gt;</code></td><td><code>R apply(T, U)</code></td><td>Transformar dois valores</td></tr>
+              <tr><td><code>Runnable</code></td><td><code>void run()</code></td><td>Tarefa sem retorno (ex.: threads)</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="note good" style="margin-top:1rem">
+          <strong>Por que isso importa:</strong> interfaces funcionais + lambdas + Streams transformaram o Java. Código como <code>lista.stream().filter(p -&gt; p.getPreco() &gt; 100).count()</code> só é possível graças a essa combinação.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== DIAGRAMA ===================== -->
+  <section class="section" id="diagrama">
+    <div class="container">
+      <div class="section-head">
+        <h2>Diagrama de interfaces</h2>
+        <p>Em UML, interfaces são representadas com o estereótipo <code>«interface»</code> e a relação de implementação é uma <strong>linha tracejada com triângulo vazado</strong> (<code>⋯▷</code>).</p>
+      </div>
+
+      <div class="panel reveal">
+        <h3>Notação UML de interfaces</h3>
+        <ul class="clean">
+          <li><strong>«interface»:</strong> estereótipo acima do nome, indicando que é uma interface.</li>
+          <li><strong>Nome em itálico</strong> em algumas notações — sinal de abstração.</li>
+          <li><strong>Implementação:</strong> linha <strong>tracejada</strong> com triângulo vazado da classe para a interface.</li>
+          <li><strong>Herança entre interfaces:</strong> linha <strong>contínua</strong> com triângulo vazado.</li>
+          <li><strong>Uma classe pode ter várias linhas tracejadas</strong> (implementa várias interfaces).</li>
+          <li><strong>Métodos abstratos</strong> aparecem em <em>itálico</em>, e os <code>default</code> em fonte normal.</li>
+        </ul>
+      </div>
+
+      <!-- Figura 1: classes implementando interfaces -->
+      <figure class="diagram reveal" style="margin-top:1.1rem">
+        <svg viewBox="0 0 860 460" role="img" aria-labelledby="fig1Title fig1Desc">
+          <title id="fig1Title">Diagrama UML de implementação de interfaces</title>
+          <desc id="fig1Desc">Interfaces Movivel e Desenhavel no topo. Carro e Pessoa implementam Movivel com linha tracejada. Circulo implementa as duas.</desc>
+          <defs>
+            <style>
+              .i-box{ fill:var(--surface); stroke:var(--border); stroke-width:1.6; }
+              .i-head{ fill:var(--brand-soft); }
+              .i-title{ fill:var(--brand); font:italic 700 13.5px "Segoe UI", system-ui, sans-serif; }
+              .i-title-cls{ fill:var(--brand); font:700 13.5px "Segoe UI", system-ui, sans-serif; }
+              .i-txt{ fill:var(--text); font:11px "Consolas", ui-monospace, monospace; }
+              .i-txt-abs{ fill:var(--text); font:italic 11px "Consolas", ui-monospace, monospace; }
+              .i-line{ stroke:var(--border); stroke-width:1.2; }
+              .i-impl{ stroke:#334155; stroke-width:1.4; fill:none; stroke-dasharray:5 4; }
+              .i-tri{ fill:var(--surface); stroke:#334155; stroke-width:1.4; }
+              .i-tag{ fill:var(--brand); font:italic 600 10px "Segoe UI", system-ui, sans-serif; }
+              .i-lbl{ fill:var(--muted); font:600 10.5px "Segoe UI", system-ui, sans-serif; }
+            </style>
+          </defs>
+
+          <!-- Movivel -->
+          <rect class="i-box" x="40" y="30" width="220" height="130" rx="8"/>
+          <rect class="i-head" x="40" y="30" width="220" height="46" rx="8"/>
+          <rect class="i-head" x="40" y="64" width="220" height="12"/>
+          <text class="i-title" x="150" y="52" text-anchor="middle">«interface»</text>
+          <text class="i-title" x="150" y="68" text-anchor="middle">Movivel</text>
+          <line class="i-line" x1="40" y1="76" x2="260" y2="76"/>
+          <text class="i-txt-abs" x="52" y="96">+ mover(dx, dy): void</text>
+          <text class="i-txt" x="52" y="116">+ VELOCIDADE: int</text>
+          <text class="i-txt-abs" x="52" y="134">+ parar(): void</text>
+
+          <!-- Desenhavel -->
+          <rect class="i-box" x="600" y="30" width="220" height="130" rx="8"/>
+          <rect class="i-head" x="600" y="30" width="220" height="46" rx="8"/>
+          <rect class="i-head" x="600" y="64" width="220" height="12"/>
+          <text class="i-title" x="710" y="52" text-anchor="middle">«interface»</text>
+          <text class="i-title" x="710" y="68" text-anchor="middle">Desenhavel</text>
+          <line class="i-line" x1="600" y1="76" x2="820" y2="76"/>
+          <text class="i-txt-abs" x="612" y="96">+ desenhar(): void</text>
+          <text class="i-txt" x="612" y="116">+ OPACIDADE: double</text>
+
+          <!-- Carro -->
+          <rect class="i-box" x="40" y="290" width="200" height="130" rx="8"/>
+          <rect class="i-head" x="40" y="290" width="200" height="40" rx="8"/>
+          <rect class="i-head" x="40" y="320" width="200" height="10"/>
+          <text class="i-title-cls" x="140" y="312" text-anchor="middle">Carro</text>
+          <line class="i-line" x1="40" y1="330" x2="240" y2="330"/>
+          <text class="i-txt" x="52" y="350">- placa: String</text>
+          <text class="i-txt" x="52" y="366">- velocidade: int</text>
+          <line class="i-line" x1="40" y1="374" x2="240" y2="374"/>
+          <text class="i-txt" x="52" y="392">+ mover(dx, dy): void</text>
+          <text class="i-txt" x="52" y="408">+ parar(): void</text>
+
+          <!-- Pessoa -->
+          <rect class="i-box" x="280" y="290" width="200" height="130" rx="8"/>
+          <rect class="i-head" x="280" y="290" width="200" height="40" rx="8"/>
+          <rect class="i-head" x="280" y="320" width="200" height="10"/>
+          <text class="i-title-cls" x="380" y="312" text-anchor="middle">Pessoa</text>
+          <line class="i-line" x1="280" y1="330" x2="480" y2="330"/>
+          <text class="i-txt" x="292" y="350">- nome: String</text>
+          <text class="i-txt" x="292" y="366">- idade: int</text>
+          <line class="i-line" x1="280" y1="374" x2="480" y2="374"/>
+          <text class="i-txt" x="292" y="392">+ mover(dx, dy): void</text>
+          <text class="i-txt" x="292" y="408">+ parar(): void</text>
+
+          <!-- Circulo -->
+          <rect class="i-box" x="520" y="290" width="220" height="130" rx="8"/>
+          <rect class="i-head" x="520" y="290" width="220" height="40" rx="8"/>
+          <rect class="i-head" x="520" y="320" width="220" height="10"/>
+          <text class="i-title-cls" x="630" y="312" text-anchor="middle">Circulo</text>
+          <line class="i-line" x1="520" y1="330" x2="740" y2="330"/>
+          <text class="i-txt" x="532" y="350">- raio: double</text>
+          <text class="i-txt" x="532" y="366">- centro: Ponto</text>
+          <line class="i-line" x1="520" y1="374" x2="740" y2="374"/>
+          <text class="i-txt" x="532" y="392">+ mover(dx, dy): void</text>
+          <text class="i-txt" x="532" y="408">+ desenhar(): void</text>
+
+          <!-- linhas de implementação (tracejadas) -->
+          <!-- Carro → Movivel -->
+          <path class="i-impl" d="M140 290 V220 H150 V160"/>
+          <polygon class="i-tri" points="150,160 141,174 159,174"/>
+
+          <!-- Pessoa → Movivel -->
+          <path class="i-impl" d="M380 290 V220 H150 V160"/>
+          <polygon class="i-tri" points="150,160 141,174 159,174"/>
+
+          <!-- Circulo → Movivel e Desenhavel -->
+          <path class="i-impl" d="M580 290 V240 H150 V160"/>
+          <polygon class="i-tri" points="150,160 141,174 159,174"/>
+
+          <path class="i-impl" d="M680 290 V240 H710 V160"/>
+          <polygon class="i-tri" points="710,160 701,174 719,174"/>
+
+          <!-- legenda -->
+          <text class="i-tag" x="430" y="446" text-anchor="middle">Linha tracejada com triângulo vazado = implementação de interface.</text>
+        </svg>
+        <figcaption><strong>Figura 1 — Classes implementando interfaces.</strong> <code>Carro</code>, <code>Pessoa</code> e <code>Circulo</code> implementam <code>Movivel</code>. <code>Circulo</code> implementa também <code>Desenhavel</code> — herança múltipla de <em>tipo</em>.</figcaption>
+      </figure>
+
+      <!-- Figura 2: interface × classe abstrata -->
+      <figure class="diagram reveal" style="margin-top:1.1rem">
+        <svg viewBox="0 0 860 340" role="img" aria-labelledby="fig2Title fig2Desc">
+          <title id="fig2Title">Interface × Classe abstrata</title>
+          <desc id="fig2Desc">À esquerda, a interface Movivel com métodos abstratos. À direita, a classe abstrata Funcionario com estado e comportamento concreto.</desc>
+          <defs>
+            <style>
+              .d-box{ fill:var(--surface); stroke:var(--border); stroke-width:1.6; }
+              .d-head-i{ fill:var(--brand-soft); }
+              .d-head-a{ fill:rgba(14,165,233,.14); }
+              .d-title-i{ fill:var(--brand); font:italic 700 13px "Segoe UI", system-ui, sans-serif; }
+              .d-title-a{ fill:#0284c7; font:italic 700 13px "Segoe UI", system-ui, sans-serif; }
+              .d-txt{ fill:var(--text); font:10.5px "Consolas", ui-monospace, monospace; }
+              .d-txt-abs{ fill:var(--text); font:italic 10.5px "Consolas", ui-monospace, monospace; }
+              .d-line{ stroke:var(--border); stroke-width:1.2; }
+              .d-lbl{ fill:var(--muted); font:italic 10.5px "Segoe UI", system-ui, sans-serif; }
+              .d-tag-i{ fill:var(--brand); font:700 10.5px "Segoe UI", system-ui, sans-serif; }
+              .d-tag-a{ fill:#0284c7; font:700 10.5px "Segoe UI", system-ui, sans-serif; }
+            </style>
+          </defs>
+
+          <!-- Interface -->
+          <text class="d-tag-i" x="220" y="24" text-anchor="middle">INTERFACE</text>
+          <rect class="d-box" x="30" y="40" width="380" height="250" rx="10"/>
+          <rect class="d-head-i" x="30" y="40" width="380" height="52" rx="10"/>
+          <rect class="d-head-i" x="30" y="80" width="380" height="12"/>
+          <text class="d-title-i" x="220" y="58" text-anchor="middle">«interface»</text>
+          <text class="d-title-i" x="220" y="78" text-anchor="middle">Movivel</text>
+          <line class="d-line" x1="30" y1="92" x2="410" y2="92"/>
+
+          <text class="d-txt" x="46" y="112">+ VELOCIDADE: int</text>
+          <line class="d-line" x1="30" y1="122" x2="410" y2="122"/>
+          <text class="d-txt-abs" x="46" y="142">+ mover(dx, dy): void</text>
+          <text class="d-txt-abs" x="46" y="160">+ parar(): void</text>
+          <text class="d-txt" x="46" y="178">+ default acelerar(): void</text>
+
+          <text class="d-lbl" x="46" y="210">• Só constantes (public static final)</text>
+          <text class="d-lbl" x="46" y="228">• Sem construtores</text>
+          <text class="d-lbl" x="46" y="246">• Sem estado por instância</text>
+          <text class="d-lbl" x="46" y="264">• Permite herança múltipla de tipo</text>
+
+          <!-- Classe abstrata -->
+          <text class="d-tag-a" x="650" y="24" text-anchor="middle">CLASSE ABSTRATA</text>
+          <rect class="d-box" x="450" y="40" width="380" height="250" rx="10"/>
+          <rect class="d-head-a" x="450" y="40" width="380" height="52" rx="10"/>
+          <rect class="d-head-a" x="450" y="80" width="380" height="12"/>
+          <text class="d-title-a" x="640" y="58" text-anchor="middle">«abstract»</text>
+          <text class="d-title-a" x="640" y="78" text-anchor="middle">Funcionario</text>
+          <line class="d-line" x1="450" y1="92" x2="830" y2="92"/>
+
+          <text class="d-txt" x="466" y="112"># nome: String</text>
+          <text class="d-txt" x="466" y="126"># salarioBase: double</text>
+          <line class="d-line" x1="450" y1="136" x2="830" y2="136"/>
+          <text class="d-txt" x="466" y="152">+ Funcionario(nome, base)</text>
+          <text class="d-txt" x="466" y="166">+ getNome(): String</text>
+          <text class="d-txt-abs" x="466" y="182">+ calcularBonus(): double</text>
+
+          <text class="d-lbl" x="466" y="210">• Atributos de instância (estado)</text>
+          <text class="d-lbl" x="466" y="228">• Tem construtores</text>
+          <text class="d-lbl" x="466" y="246">• Pode ter métodos concretos</text>
+          <text class="d-lbl" x="466" y="264">• Herança simples apenas</text>
+
+          <text class="d-lbl" x="430" y="320" text-anchor="middle">Interface = contrato. Classe abstrata = base com estado e comportamento parcial.</text>
+        </svg>
+        <figcaption><strong>Figura 2 — Interface × Classe abstrata.</strong> A interface só define o contrato e constantes. A classe abstrata pode ter estado, construtores e métodos concretos compartilhados.</figcaption>
+      </figure>
+
+      <div class="panel reveal" style="margin-top:1.1rem">
+        <h3>Leitura do diagrama</h3>
+        <ul class="clean">
+          <li><strong>«interface»:</strong> estereótipo indica que o tipo é um contrato, não uma classe.</li>
+          <li><strong>Linha tracejada com triângulo:</strong> a classe <em>implementa</em> a interface (realização).</li>
+          <li><strong>Linha contínua com triângulo:</strong> usada quando uma <em>interface</em> estende outra.</li>
+          <li><strong>Uma classe para várias interfaces:</strong> várias linhas tracejadas saindo da mesma classe (como em <code>Circulo</code>).</li>
+          <li><strong>Método <code>default</code>:</strong> aparece em fonte normal (não itálico), pois tem implementação.</li>
+          <li><strong>Constantes:</strong> atributos sublinhados ou em maiúsculas, típicos de interface.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== QUESTIONÁRIO ===================== -->
+  <section class="section" id="questionario">
+    <div class="container">
+      <div class="section-head">
+        <h2>Questionário</h2>
+        <p>25 questões objetivas para revisar interfaces, <code>implements</code>, métodos <code>default</code>/<code>static</code>/<code>private</code>, interfaces × classes abstratas, interfaces funcionais e lambdas. Clique em uma alternativa para ver a resposta correta e a explicação.</p>
+      </div>
+
+      <div class="quiz-bar">
+        <div class="quiz-bar-info">
+          <span><strong id="quiz-score">0</strong> / <span id="quiz-total">25</span> corretas</span>
+          <button id="quiz-reset" class="quiz-reset" type="button">Reiniciar</button>
+        </div>
+        <div class="progress"><div id="quiz-progress" class="progress-fill"></div></div>
+      </div>
+
+      <!-- Q01 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">01</span> Em orientação a objetos, uma <strong>interface</strong> é:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Uma classe que não pode ter métodos</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Um contrato que define o que uma classe deve implementar, sem dizer como</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Um sinônimo de classe abstrata</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Um tipo primitivo de Java</button>
+        </div>
+        <p class="explanation">Interface = contrato: define os métodos que a classe deve ter, deixando a implementação por conta de quem a implementa.</p>
+      </div>
+
+      <!-- Q02 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">02</span> Qual palavra-chave uma classe usa para <strong>implementar</strong> uma interface?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> extends</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> implements</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> inherits</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> interface</button>
+        </div>
+        <p class="explanation">Uma classe usa <code>implements</code> para se comprometer com uma interface: <code>class X implements Y</code>.</p>
+      </div>
+
+      <!-- Q03 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">03</span> Em Java, uma classe pode implementar:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> No máximo uma interface</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Várias interfaces simultaneamente</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Nenhuma interface</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Apenas interfaces marcadoras</button>
+        </div>
+        <p class="explanation">Java permite <strong>herança múltipla de tipo</strong> por meio de interfaces: <code>class X implements A, B, C</code>. Isso resolve (parcialmente) a limitação da herança múltipla de classes.</p>
+      </div>
+
+      <!-- Q04 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">04</span> Por padrão, os métodos de uma interface (antes do Java 8) são:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> private</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> public abstract</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> protected</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> static</button>
+        </div>
+        <p class="explanation">Métodos de interface são implicitamente <code>public abstract</code>. A classe que implementa precisa definir o corpo e o modificador <code>public</code>.</p>
+      </div>
+
+      <!-- Q05 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">05</span> Atributos declarados em uma interface são implicitamente:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> private</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> public static final</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> protected</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> transient</button>
+        </div>
+        <p class="explanation">Interfaces só podem ter <strong>constantes</strong>: <code>public static final</code>. Não há estado por instância em uma interface.</p>
+      </div>
+
+      <!-- Q06 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">06</span> Uma interface pode ser instanciada com <code>new</code>?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Sim, sempre</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Não — apenas classes que a implementam podem ser instanciadas</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Sim, com <code>super</code></button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Sim, se for marcadora</button>
+        </div>
+        <p class="explanation">Interfaces não têm construtores e não podem ser instanciadas. Podemos, no entanto, ter <strong>variáveis do tipo da interface</strong> que apontam para objetos de classes que a implementam.</p>
+      </div>
+
+      <!-- Q07 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">07</span> O que é uma <strong>interface funcional</strong> em Java?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Uma interface com vários métodos</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Uma interface com exatamente um método abstrato</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Uma interface que não tem métodos</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Um sinônimo de classe abstrata</button>
+        </div>
+        <p class="explanation">Interface funcional (SAM — <em>Single Abstract Method</em>) tem um único método abstrato — é o que permite implementá-la com uma expressão lambda.</p>
+      </div>
+
+      <!-- Q08 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">08</span> A anotação <code>@FunctionalInterface</code>:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Obrigatória em toda interface</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Opcional — o compilador valida se a interface tem exatamente um método abstrato</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Só pode ser usada em classes</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Transforma a interface em classe abstrata</button>
+        </div>
+        <p class="explanation">Não é obrigatória, mas é recomendável: o compilador avisa se a interface tiver 0 ou 2+ métodos abstratos — garantindo que ela seja válida para lambdas.</p>
+      </div>
+
+      <!-- Q09 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">09</span> Os métodos <code>default</code> (Java 8+) em interfaces servem para:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Impedir a implementação da interface</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Permitir evoluir a interface sem quebrar as classes já existentes</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Substituir construtores</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Definir atributos de instância</button>
+        </div>
+        <p class="explanation">Métodos <code>default</code> trazem implementação padrão — permitem adicionar novos métodos à interface sem obrigar todas as classes existentes a implementá-los.</p>
+      </div>
+
+      <!-- Q10 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">10</span> Métodos <code>static</code> declarados em uma interface:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> São herdados pelas classes que implementam</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Pertencem à interface e são chamados como <code>Interface.metodo()</code></button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Não podem existir</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Precisam ser sobrescritos</button>
+        </div>
+        <p class="explanation">Métodos <code>static</code> de interface pertencem à interface em si — não são herdados nem sobrescritos. Chama-se com <code>Interface.metodo()</code>.</p>
+      </div>
+
+      <!-- Q11 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">11</span> Em relação a <strong>interface × classe abstrata</strong>, é correto afirmar:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> São idênticas</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Interfaces permitem herança múltipla de tipo; classes abstratas, não</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Classes abstratas não podem ter métodos concretos</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Interfaces têm construtores</button>
+        </div>
+        <p class="explanation">A grande diferença é que uma classe só pode herdar de uma classe, mas pode implementar várias interfaces. Além disso, classes abstratas têm estado e construtores.</p>
+      </div>
+
+      <!-- Q12 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">12</span> Quando usar <strong>interface</strong> em vez de classe abstrata?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Quando precisar compartilhar estado entre subclasses</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Quando o objetivo é definir uma capacidade ou contrato que várias classes não relacionadas podem ter</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Quando for necessário ter construtores</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Quando se quer só um filho</button>
+        </div>
+        <p class="explanation">Interfaces definem <strong>capacidades</strong> (“é capaz de…”), que podem ser compartilhadas por classes não relacionadas. Classes abstratas servem para compartilhar estado e comportamento.</p>
+      </div>
+
+      <!-- Q13 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">13</span> Uma interface pode conter atributos de instância (não estáticos)?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Sim, sempre</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Não — todo atributo em interface é <code>public static final</code></button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Sim, mas só <code>private</code></button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Sim, mas só em Java 17+</button>
+        </div>
+        <p class="explanation">Interfaces não têm estado por instância. Seus atributos são sempre constantes (<code>public static final</code>).</p>
+      </div>
+
+      <!-- Q14 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">14</span> Como uma interface pode herdar de outra(s)?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Com <code>implements</code></button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Com <code>extends</code> — inclusive de várias interfaces ao mesmo tempo</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Não pode herdar</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Com <code>super</code></button>
+        </div>
+        <p class="explanation">Interfaces usam <code>extends</code> para herdar de outras interfaces, e podem herdar de várias: <code>interface A extends B, C</code>.</p>
+      </div>
+
+      <!-- Q15 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">15</span> Ao implementar uma interface, uma classe deve:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Copiar o corpo do método</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Implementar todos os métodos abstratos (ou ser declarada abstrata)</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Criar um construtor na interface</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Redefinir os atributos</button>
+        </div>
+        <p class="explanation">A classe que implementa uma interface precisa fornecer corpo para todos os métodos abstratos — ou ficar abstrata ela mesma, delegando a implementação às subclasses.</p>
+      </div>
+
+      <!-- Q16 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">16</span> A visibilidade dos métodos implementados deve ser:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> private</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> public</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> protected</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> package-private</button>
+        </div>
+        <p class="explanation">Como os métodos de interface são <code>public</code>, a implementação também precisa ser <code>public</code> — não pode ser mais restritiva.</p>
+      </div>
+
+      <!-- Q17 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">17</span> Uma variável do tipo da interface pode apontar para:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Nenhum objeto</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Qualquer objeto de uma classe que implemente a interface</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Apenas objetos <code>null</code></button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Somente a própria interface</button>
+        </div>
+        <p class="explanation">É o coração do polimorfismo: uma referência de interface pode apontar para qualquer implementação, e o método executado é o da classe real.</p>
+      </div>
+
+      <!-- Q18 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">18</span> As interfaces <code>Comparable</code>, <code>Runnable</code> e <code>Serializable</code> do JDK são exemplos de:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Classes abstratas</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Interfaces — a primeira e a segunda funcionais; a terceira marcadora</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Tipos primitivos</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Enums</button>
+        </div>
+        <p class="explanation"><code>Comparable</code> e <code>Runnable</code> têm um método abstrato (funcionais). <code>Serializable</code> não tem métodos — é uma <strong>interface marcadora</strong>, que apenas sinaliza uma característica.</p>
+      </div>
+
+      <!-- Q19 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">19</span> O que é uma <strong>interface marcadora</strong>?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Uma interface com vários métodos</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Uma interface sem métodos, usada para sinalizar uma característica (ex.: <code>Serializable</code>)</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Um sinônimo de classe abstrata</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Uma interface com atributos</button>
+        </div>
+        <p class="explanation">Interface marcadora não define métodos — apenas marca a classe como “isto é X”. O JDK usa isso em <code>Serializable</code>, <code>Cloneable</code>, etc.</p>
+      </div>
+
+      <!-- Q20 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">20</span> Uma expressão lambda em Java pode implementar:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Qualquer interface</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Apenas interfaces funcionais (um método abstrato)</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Qualquer classe abstrata</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Somente interfaces marcadoras</button>
+        </div>
+        <p class="explanation">Lambdas só funcionam para interfaces funcionais — aquelas com um único método abstrato. É exatamente o caso de <code>Runnable</code>, <code>Comparator</code>, <code>Function</code>, etc.</p>
+      </div>
+
+      <!-- Q21 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">21</span> Se duas interfaces declaram o mesmo método <code>default</code> com implementações diferentes, a classe que implementa as duas deve:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Ignorar o conflito</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Sobrescrever o método e escolher qual usar (ou combinar as duas)</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Não compilará — é impossível</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Herdar da primeira interface apenas</button>
+        </div>
+        <p class="explanation">O compilador exige uma escolha explícita. Use <code>A.super.metodo()</code> ou <code>B.super.metodo()</code> para chamar a implementação desejada (ou combinar as duas).</p>
+      </div>
+
+      <!-- Q22 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">22</span> As interfaces contribuem para o princípio de <strong>inversão de dependência</strong> porque:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Obrigam a herdar de uma superclasse</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Permitem que o código cliente dependa de abstrações (interfaces), não de implementações concretas</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Eliminam a necessidade de classes</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Impedem herança</button>
+        </div>
+        <p class="explanation">Programar para interfaces (e não para classes concretas) reduz o acoplamento e é a base de padrões como injeção de dependência e Strategy.</p>
+      </div>
+
+      <!-- Q23 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">23</span> Uma classe pode, ao mesmo tempo:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Herdar de várias classes</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Estender uma classe e implementar várias interfaces</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Implementar apenas uma interface</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Não usar <code>implements</code></button>
+        </div>
+        <p class="explanation">A forma canônica: <code>class X extends Super implements A, B, C</code>. Isso combina herança de implementação (uma) com herança múltipla de tipo (várias interfaces).</p>
+      </div>
+
+      <!-- Q24 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">24</span> Qual é o estereótipo UML usado em uma interface?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> <code>«class»</code></button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> <code>«interface»</code></button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> <code>«abstract»</code></button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> <code>«type»</code></button>
+        </div>
+        <p class="explanation">Interfaces usam o estereótipo <code>«interface»</code> acima do nome. Classes abstratas usam <code>«abstract»</code> ou têm o nome em itálico.</p>
+      </div>
+
+      <!-- Q25 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">25</span> Qual frase resume melhor uma <strong>interface</strong>?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> “É um contrato que diz o QUE a classe faz, sem dizer COMO”</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> “É uma classe que não pode ter métodos”</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> “É o mesmo que herança”</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> “É a única forma de criar objetos”</button>
+        </div>
+        <p class="explanation">Interface = contrato. Ela define o QUE deve ser feito, deixando o COMO para cada classe que a implementa. É a base do polimorfismo por contrato em Java.</p>
+      </div>
+
+    </div>
+  </section>
+
+</main>
+
+<!-- ===================== FOOTER ===================== -->
+<footer class="footer">
+  <div class="container footer-inner">
+    <span>IFMS · Professor Junior — Interfaces</span>
+    <a href="index.html">← Voltar para Orientação a Objetos</a>
+  </div>
+</footer>
+
+<!-- ===================== jsPDF ===================== -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<script>
+  document.documentElement.classList.add('js');
+
+  /* ---------- Tema claro / escuro ---------- */
+  (function () {
+    var root = document.documentElement;
+    var btn  = document.getElementById('theme-toggle');
+    var saved = null;
+    try { saved = localStorage.getItem('oo-theme'); } catch (e) {}
+    if (saved) root.setAttribute('data-theme', saved);
+    else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)
+      root.setAttribute('data-theme', 'dark');
+
+    btn.addEventListener('click', function () {
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('oo-theme', next); } catch (e) {}
+    });
+  })();
+
+  /* ---------- Botão tela cheia ---------- */
+  (function () {
+    var btn = document.getElementById('fs-btn');
+    function fsElement(){
+      return document.fullscreenElement || document.webkitFullscreenElement || null;
+    }
+    btn.addEventListener('click', function () {
+      try {
+        if (!fsElement()) {
+          var el = document.documentElement;
+          var req = el.requestFullscreen || el.webkitRequestFullscreen;
+          if (req) { var p = req.call(el); if (p && p.catch) p.catch(function(){}); }
+        } else {
+          var exit = document.exitFullscreen || document.webkitExitFullscreen;
+          if (exit) { var q = exit.call(document); if (q && q.catch) q.catch(function(){}); }
+        }
+      } catch (e) { console.warn('Fullscreen indisponível:', e); }
+    });
+    function sync(){
+      var on = !!fsElement();
+      btn.classList.toggle('is-fs', on);
+      btn.setAttribute('aria-label', on ? 'Sair da tela cheia' : 'Tela cheia');
+      btn.setAttribute('title', on ? 'Sair da tela cheia' : 'Tela cheia');
+    }
+    document.addEventListener('fullscreenchange', sync);
+    document.addEventListener('webkitfullscreenchange', sync);
+  })();
+
+  /* ---------- Revelação ao rolar ---------- */
+  (function () {
+    var items = document.querySelectorAll('.reveal');
+    if (!('IntersectionObserver' in window)) {
+      items.forEach(function (el) { el.classList.add('in'); });
+      return;
+    }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
+
+    items.forEach(function (el, i) {
+      el.style.transitionDelay = (i % 2) * 70 + 'ms';
+      io.observe(el);
+    });
+  })();
+
+  /* =========================================================
+     QUESTIONÁRIO INTERATIVO
+     ========================================================= */
+  (function () {
+    var items   = document.querySelectorAll('.quiz-item');
+    var total   = items.length;
+    var scoreEl = document.getElementById('quiz-score');
+    var totalEl = document.getElementById('quiz-total');
+    var barEl   = document.getElementById('quiz-progress');
+    var resetBtn= document.getElementById('quiz-reset');
+
+    var answered = 0;
+    var correct  = 0;
+
+    totalEl.textContent = total;
+
+    function updateUI() {
+      scoreEl.textContent = correct;
+      barEl.style.width = (total ? (answered / total) * 100 : 0) + '%';
+    }
+
+    items.forEach(function (item) {
+      var correctIndex = parseInt(item.getAttribute('data-correct'), 10);
+      var opts = item.querySelectorAll('.opt');
+      var exp  = item.querySelector('.explanation');
+
+      opts.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          if (item.dataset.solved === '1') return;
+          item.dataset.solved = '1';
+
+          var i = parseInt(btn.getAttribute('data-i'), 10);
+          opts.forEach(function (b) { b.classList.add('disabled'); });
+
+          if (i === correctIndex) {
+            btn.classList.add('correct');
+            correct++;
+          } else {
+            btn.classList.add('wrong');
+            if (opts[correctIndex]) opts[correctIndex].classList.add('correct');
+          }
+
+          answered++;
+          if (exp) exp.classList.add('show');
+          updateUI();
+        });
+      });
+    });
+
+    resetBtn.addEventListener('click', function () {
+      items.forEach(function (item) {
+        delete item.dataset.solved;
+        item.querySelectorAll('.opt').forEach(function (b) {
+          b.classList.remove('correct', 'wrong', 'disabled');
+        });
+        var exp = item.querySelector('.explanation');
+        if (exp) exp.classList.remove('show');
+      });
+      answered = 0;
+      correct  = 0;
+      updateUI();
+    });
+
+    updateUI();
+  })();
+
+  /* =========================================================
+     GERAÇÃO DOS SLIDES EM PDF · CAPA "Java" · TEMA VERDE
+     Cabeçalho: IFMS - Professor Junior
+     ========================================================= */
+  (function () {
+
+    function slidesData() {
+      return [
+        {
+          title: 'Interfaces',
+          items: [
+            { t:'p', v:'Contrato que define o QUE uma classe deve fazer, sem dizer COMO. Em Java, é o mecanismo de herança múltipla de tipo.' },
+            { t:'h', v:'Agenda' },
+            { t:'b', v:[
+              'O que é uma interface',
+              'Sintaxe: interface, implements, herança múltipla',
+              'Métodos default, static e private',
+              'Interface × Classe abstrata',
+              'Interfaces funcionais e lambdas',
+              'Diagrama UML',
+              'Boas práticas'
+            ]}
+          ]
+        },
+        {
+          title: 'O que é uma interface?',
+          items: [
+            { t:'b', v:[
+              'Contrato: define o que a classe deve fazer, não como.',
+              'Declarada com interface; implementada com implements.',
+              'Métodos são implicitamente public abstract (antes do Java 8).',
+              'Atributos são implicitamente public static final (constantes).',
+              'Não pode ser instanciada.',
+              'Permite herança múltipla de tipo: uma classe pode implementar várias.',
+              'Interfaces podem herdar de várias interfaces com extends.'
+            ]},
+            { t:'code', v:'public interface Movivel {\n    void mover(int dx, int dy);\n}\n\npublic class Carro implements Movivel {\n    @Override\n    public void mover(int dx, int dy) {\n        System.out.println("Carro movendo " + dx + "x" + dy);\n    }\n}\n\npublic class Pessoa implements Movivel {\n    @Override\n    public void mover(int dx, int dy) {\n        System.out.println("Andando...");\n    }\n}' }
+          ]
+        },
+        {
+          title: 'Herança múltipla de tipo',
+          items: [
+            { t:'b', v:[
+              'Uma classe pode implementar várias interfaces simultaneamente.',
+              'Isso combina comportamentos de origens diferentes.',
+              'Resolve a limitação da herança múltipla de classes.',
+              'Interfaces entre si se estendem com extends (inclusive múltiplo).',
+              'Forma canônica: class X extends Super implements A, B, C.',
+              'Todos os métodos abstratos devem ser implementados.'
+            ]},
+            { t:'code', v:'public interface Nadador { void nadar(); }\npublic interface Corredor { void correr(); }\n\npublic class Triatleta implements Nadador, Corredor {\n    @Override\n    public void nadar()  { System.out.println("Nadando..."); }\n\n    @Override\n    public void correr() { System.out.println("Correndo..."); }\n}\n\nNadador n = new Triatleta();\nCorredor c = new Triatleta();' }
+          ]
+        },
+        {
+          title: 'Métodos default, static e private',
+          items: [
+            { t:'h', v:'default (Java 8+)' },
+            { t:'b', v:[
+              'Tem corpo, permite evoluir a interface sem quebrar classes existentes.',
+              'Pode ser sobrescrito pela implementação.'
+            ]},
+            { t:'h', v:'static (Java 8+)' },
+            { t:'b', v:[
+              'Pertence à interface, não ao objeto.',
+              'Chamado como Interface.metodo() — não pode ser sobrescrito.'
+            ]},
+            { t:'h', v:'private (Java 9+)' },
+            { t:'b', v:[
+              'Auxiliar interno entre métodos default/static da própria interface.'
+            ]},
+            { t:'code', v:'public interface Saudacao {\n    String getNome();\n\n    default String bomDia() {\n        return "Bom dia, " + getNome() + "!";\n    }\n\n    static String versao() {\n        return "1.0";\n    }\n}\n\npublic class Pessoa implements Saudacao {\n    @Override\n    public String getNome() { return "Ana"; }\n}' }
+          ]
+        },
+        {
+          title: 'Interface × Classe abstrata',
+          items: [
+            { t:'h', v:'Interface' },
+            { t:'b', v:[
+              'Contrato — define "o que".',
+              'Só constantes (public static final).',
+              'Sem construtores, sem estado por instância.',
+              'Herança múltipla de tipo.',
+              'Quando usar: definir CAPACIDADE.'
+            ]},
+            { t:'h', v:'Classe abstrata' },
+            { t:'b', v:[
+              'Base com estado + comportamento parcial.',
+              'Atributos de instância, construtores.',
+              'Métodos concretos + abstratos.',
+              'Herança simples (uma superclasse).',
+              'Quando usar: compartilhar ESTADO e comportamento.'
+            ]}
+          ]
+        },
+        {
+          title: 'Interfaces funcionais e lambdas',
+          items: [
+            { t:'b', v:[
+              'Interface funcional: um único método abstrato (SAM).',
+              '@FunctionalInterface: validação em compilação.',
+              'Lambda: (params) -> expressão.',
+              'Method reference: Classe::metodo.',
+              'Pacote java.util.function: Function, Consumer, Supplier, Predicate, BiFunction.',
+              'Streams dependem intensamente de interfaces funcionais.'
+            ]},
+            { t:'code', v:'@FunctionalInterface\npublic interface Calculadora {\n    int calcular(int a, int b);\n}\n\nCalculadora soma = (a, b) -> a + b;\nCalculadora mult = (a, b) -> a * b;\n\nSystem.out.println(soma.calcular(2, 3));  // 5\nSystem.out.println(mult.calcular(2, 3));  // 6\n\n// Interfaces funcionais do JDK:\nRunnable tarefa = () -> System.out.println("Oi");\nFunction<Integer, Integer> dob = n -> n * 2;\nPredicate<Integer> ehPar = n -> n % 2 == 0;' }
+          ]
+        },
+        {
+          title: 'Diagrama UML — Interfaces',
+          items: [
+            { t:'p', v:'Estereótipo «interface» no topo. Implementação: linha tracejada com triângulo vazado. Herança entre interfaces: linha contínua.' },
+            { t:'diagram' }
+          ]
+        },
+        {
+          title: 'Boas práticas',
+          items: [
+            { t:'b', v:[
+              'Programe para interfaces, não para implementações.',
+              'Prefira interfaces pequenas e focadas (Interface Segregation).',
+              'Marque @FunctionalInterface quando a intenção for lambda.',
+              'Use default methods para evoluir interfaces com segurança.',
+              'Evite sobrecarregar interfaces com muitos métodos.',
+              'Combine uma superclasse + interfaces quando precisar de estado e contrato.',
+              'Use interfaces marcadoras com moderação (Serializable etc.).',
+              'Escolha nomes que expressem capacidade ("Movivel", "Comparavel", "Desenhavel").'
+            ]}
+          ]
+        },
+        {
+          title: 'Referências',
+          items: [
+            { t:'h', v:'Bibliografia básica' },
+            { t:'b', v:[
+              'BARNES, D. J.; KÖLLING, M. Programação Orientada a Objetos com Java. São Paulo: Pearson, 2004.',
+              'FELIZ, R. Programação Orientada a Objetos. São Paulo: Pearson, 2017.',
+              'SINTES, A. Aprenda Programação Orientada a Objetos em 21 Dias. São Paulo: Pearson, 2002.'
+            ]},
+            { t:'h', v:'Bibliografia complementar' },
+            { t:'b', v:[
+              'BARNES, D. J.; KÖLLING, M.; GOSLING, J. Programação Orientada a Objetos com Java. 4ª Ed., Pearson-Prentice Hall, 2007.',
+              'FURGERI, S. Java 7: Ensino Didático. 2ª Ed., São Paulo: Érica, 2012.',
+              'SIERRA, K.; BATES, B. Use a Cabeça! Java. Rio de Janeiro: Alta Books, 2010.',
+              'SARAIVA JR., O. Introdução à Orientação a Objetos com C++ e Python. São Paulo: Novatec, 2019.'
+            ]}
+          ]
+        }
+      ];
+    }
+
+    function gerarSlides() {
+      var jsPDF = window.jspdf.jsPDF;
+      var doc = new jsPDF({ orientation:'landscape', unit:'mm', format:'a4' });
+      var W = doc.internal.pageSize.getWidth();
+      var H = doc.internal.pageSize.getHeight();
+      var MX = 14;
+      var CW = W - MX * 2;
+
+      var y = 0, iniciado = false, pagina = 0, tituloAtual = '';
+
+      /* ---------- Rodapé ---------- */
+      function rodape() {
+        doc.setDrawColor(220, 230, 220);
+        doc.setLineWidth(0.3);
+        doc.line(MX, H - 13, W - MX, H - 13);
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(8);
+        doc.setTextColor(120, 140, 130);
+        doc.text('IFMS - Professor Junior', MX, H - 8.5);
+        doc.text(String(pagina), W - MX, H - 8.5, { align: 'right' });
+      }
+
+      /* ---------- Capa verde com título Java ---------- */
+      function capa() {
+        iniciado = true;
+        pagina = 1;
+
+        doc.setFillColor(21, 128, 61);
+        doc.rect(0, 0, W, H, 'F');
+
+        doc.setFillColor(34, 197, 94);
+        doc.circle(W - 22, 18, 38, 'F');
+        doc.setFillColor(22, 101, 52);
+        doc.circle(24, H - 18, 46, 'F');
+
+        doc.setTextColor(255, 255, 255);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(62);
+        doc.text('Java', W / 2, H / 2 - 8, { align: 'center' });
+
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(20);
+        doc.text('Interfaces', W / 2, H / 2 + 12, { align: 'center' });
+
+        doc.setFontSize(12);
+        doc.text('IFMS - Professor Junior', W / 2, H / 2 + 28, { align: 'center' });
+
+        doc.setFontSize(9);
+        doc.text('Slides de apresentação', W / 2, H / 2 + 37, { align: 'center' });
+      }
+
+      /* ---------- Nova página ---------- */
+      function novaPagina(titulo, continuacao) {
+        if (iniciado) {
+          if (pagina > 1) rodape();
+          doc.addPage();
+        }
+        iniciado = true;
+        pagina++;
+        tituloAtual = titulo;
+
+        doc.setFillColor(255, 255, 255);
+        doc.rect(0, 0, W, H, 'F');
+
+        doc.setFillColor(21, 128, 61);
+        doc.rect(0, 0, W, 14, 'F');
+        doc.setFillColor(34, 197, 94);
+        doc.rect(0, 14, W, 1.2, 'F');
+
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(10);
+        doc.setTextColor(255, 255, 255);
+        doc.text('IFMS - Professor Junior', MX, 9.2);
+
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(8.5);
+        doc.text('Interfaces em Java', W - MX, 9.2, { align: 'right' });
+
+        doc.setTextColor(17, 26, 43);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(20);
+        var linhasTitulo = doc.splitTextToSize(titulo, CW);
+        doc.text(linhasTitulo[0] || '', MX, 33);
+        if (linhasTitulo[1]) {
+          doc.setFontSize(15);
+          doc.text(linhasTitulo[1], MX, 40);
+          doc.setFillColor(21, 128, 61);
+          doc.rect(MX, 44, 26, 1.4, 'F');
+          y = 54;
+        } else {
+          doc.setFillColor(21, 128, 61);
+          doc.rect(MX, 37.5, 26, 1.4, 'F');
+          y = 48;
+        }
+
+        if (continuacao) {
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(9);
+          doc.setTextColor(120, 135, 160);
+          doc.text('(continuação)', W - MX, 33, { align: 'right' });
+        }
+      }
+
+      /* ---------- Texto ---------- */
+      function texto(t, opts) {
+        opts = opts || {};
+        var size  = opts.size  || 11;
+        var font  = opts.font  || 'helvetica';
+        var style = opts.style || 'normal';
+        var color = opts.color || [40, 52, 72];
+        var indent = opts.indent || 0;
+        var width = opts.width || (CW - indent);
+        var lh = size * 0.3528 * (opts.lh || 1.45);
+
+        doc.setFont(font, style);
+        doc.setFontSize(size);
+        doc.setTextColor(color[0], color[1], color[2]);
+
+        var linhas = doc.splitTextToSize(t, width);
+        linhas.forEach(function (linha) {
+          if (y + lh > H - 18) {
+            novaPagina(tituloAtual, true);
+            doc.setFont(font, style);
+            doc.setFontSize(size);
+            doc.setTextColor(color[0], color[1], color[2]);
+          }
+          doc.text(linha, MX + indent, y);
+          y += lh;
+        });
+
+        y += (opts.gap === undefined ? 2.5 : opts.gap);
+      }
+
+      /* ---------- Bullet ---------- */
+      function bullet(t) {
+        if (y + 6 > H - 18) novaPagina(tituloAtual, true);
+        doc.setFillColor(21, 128, 61);
+        doc.circle(MX + 1.6, y - 1.2, 0.95, 'F');
+        texto(t, { indent: 5.5, width: CW - 5.5, gap: 2.4 });
+      }
+
+      /* ---------- Código ---------- */
+      function codigo(src) {
+        var linhas = src.replace(/\t/g, '    ').split('\n');
+        var size = 8.4;
+        var lh = size * 0.3528 * 1.5;
+        var pad = 4;
+        var altura = linhas.length * lh + pad * 2;
+
+        if (y + altura > H - 18) novaPagina(tituloAtual, true);
+
+        var topo = y - 2;
+        doc.setFillColor(240, 253, 244);
+        doc.roundedRect(MX, topo, CW, altura, 2.2, 2.2, 'F');
+
+        doc.setFillColor(34, 197, 94);
+        doc.rect(MX, topo + 1, 1.6, altura - 2, 'F');
+
+        doc.setFont('courier', 'normal');
+        doc.setFontSize(size);
+        doc.setTextColor(15, 23, 42);
+
+        var ly = topo + pad + size * 0.3528 * 0.9;
+        linhas.forEach(function (l) {
+          doc.text(l, MX + 4, ly);
+          ly += lh;
+        });
+
+        y = topo + altura + 4;
+      }
+
+      /* ---------- Diagrama: interfaces + implementações ---------- */
+      function caixaInterface(x, y0, w, h, nome, attrs, meths) {
+        doc.setFillColor(255, 255, 255);
+        doc.roundedRect(x, y0, w, h, 2, 2, 'F');
+        doc.setDrawColor(34, 197, 94);
+        doc.setLineWidth(0.4);
+        doc.roundedRect(x, y0, w, h, 2, 2, 'S');
+
+        doc.setFillColor(21, 128, 61);
+        doc.roundedRect(x, y0, w, 10, 2, 2, 'F');
+        doc.rect(x, y0 + 7, w, 3, 'F');
+
+        doc.setFont('helvetica', 'italic');
+        doc.setFontSize(6);
+        doc.setTextColor(255, 255, 255);
+        doc.text('«interface»', x + w / 2, y0 + 4, { align: 'center' });
+
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(8);
+        doc.text(nome, x + w / 2, y0 + 8.5, { align: 'center' });
+
+        doc.setFont('courier', 'normal');
+        doc.setFontSize(6);
+        doc.setTextColor(30, 41, 59);
+
+        var ay = y0 + 14;
+        attrs.forEach(function (a) { doc.text(a, x + 2, ay); ay += 3.2; });
+
+        var sepY = ay + 0.4;
+        doc.setDrawColor(200, 220, 205);
+        doc.setLineWidth(0.3);
+        doc.line(x + 1, sepY, x + w - 1, sepY);
+
+        var my = sepY + 3.4;
+        meths.forEach(function (m) {
+          doc.text(m.t, x + 2, my);
+          my += 3.2;
+        });
+      }
+
+      function caixaClasse(x, y0, w, h, nome, attrs, meths) {
+        doc.setFillColor(255, 255, 255);
+        doc.roundedRect(x, y0, w, h, 2, 2, 'F');
+        doc.setDrawColor(34, 197, 94);
+        doc.setLineWidth(0.4);
+        doc.roundedRect(x, y0, w, h, 2, 2, 'S');
+
+        doc.setFillColor(21, 128, 61);
+        doc.roundedRect(x, y0, w, 8, 2, 2, 'F');
+        doc.rect(x, y0 + 5, w, 3, 'F');
+
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(8);
+        doc.setTextColor(255, 255, 255);
+        doc.text(nome, x + w / 2, y0 + 5.5, { align: 'center' });
+
+        doc.setFont('courier', 'normal');
+        doc.setFontSize(6);
+        doc.setTextColor(30, 41, 59);
+
+        var ay = y0 + 11.5;
+        attrs.forEach(function (a) { doc.text(a, x + 2, ay); ay += 3.2; });
+
+        var sepY = ay + 0.4;
+        doc.setDrawColor(200, 220, 205);
+        doc.setLineWidth(0.3);
+        doc.line(x + 1, sepY, x + w - 1, sepY);
+
+        var my = sepY + 3.4;
+        meths.forEach(function (m) {
+          doc.text(m.t, x + 2, my);
+          my += 3.2;
+        });
+      }
+
+      function setaImplTracejada(x1, y1, x2, y2) {
+        // linha tracejada
+        doc.setDrawColor(51, 65, 85);
+        doc.setLineWidth(0.4);
+        doc.setLineDashPattern([0.8, 0.8], 0);
+        doc.line(x1, y1, x2, y2);
+        doc.setLineDashPattern([], 0);
+
+        // triângulo vazado na ponta (x2, y2)
+        var s = 2.2;
+        doc.setDrawColor(51, 65, 85);
+        doc.setFillColor(255, 255, 255);
+        doc.setLineWidth(0.4);
+        doc.triangle(x2, y2, x2 - s, y2 + s * 1.3, x2 + s, y2 + s * 1.3, 'FD');
+      }
+
+      function diagramaInterfaces() {
+        // Movivel (topo esquerda)
+        var mX = 40, mY = 40, mW = 90, mH = 44;
+        caixaInterface(mX, mY, mW, mH, 'Movivel',
+          ['+ VELOCIDADE: int'],
+          [{t:'+ mover(dx, dy)'}, {t:'+ parar()'}]
+        );
+
+        // Desenhavel (topo direita)
+        var dX = 190, dY = 40, dW = 90, dH = 40;
+        caixaInterface(dX, dY, dW, dH, 'Desenhavel',
+          ['+ OPACIDADE: double'],
+          [{t:'+ desenhar()'}]
+        );
+
+        // Carro
+        var cX = 10, cY = 130, cW = 80, cH = 40;
+        caixaClasse(cX, cY, cW, cH, 'Carro',
+          ['- placa: String'],
+          [{t:'+ mover(dx, dy)'}, {t:'+ parar()'}]
+        );
+
+        // Pessoa
+        var pX = 110, pY = 130, pW = 80, pH = 40;
+        caixaClasse(pX, pY, pW, pH, 'Pessoa',
+          ['- nome: String'],
+          [{t:'+ mover(dx, dy)'}, {t:'+ parar()'}]
+        );
+
+        // Circulo
+        var rX = 210, rY = 130, rW = 90, rH = 40;
+        caixaClasse(rX, rY, rW, rH, 'Circulo',
+          ['- raio: double'],
+          [{t:'+ desenhar()'}, {t:'+ mover(dx, dy)'}]
+        );
+
+        // setas de implementação
+        setaImplTracejada(cX + cW / 2, cY, mX + mW / 2, mY + mH);
+        setaImplTracejada(pX + pW / 2, pY, mX + mW / 2, mY + mH);
+        setaImplTracejada(rX + rW / 2, rY, dX + dW / 2, dY + dH);
+        setaImplTracejada(rX + rW / 2 - 5, rY, mX + mW / 2 + 5, mY + mH);
+
+        // legenda
+        doc.setFont('helvetica', 'italic');
+        doc.setFontSize(7);
+        doc.setTextColor(120, 135, 160);
+        doc.text('Linha tracejada com triângulo vazado = implementação de interface. Circulo implementa as duas.', MX, 190);
+      }
+
+      /* ---------- Montagem ---------- */
+      capa();
+
+      slidesData().forEach(function (slide) {
+        novaPagina(slide.title, false);
+
+        (slide.items || []).forEach(function (it) {
+          if (it.t === 'p') {
+            texto(it.v, { size: 11.5, color: [70, 85, 110], lh: 1.5 });
+          } else if (it.t === 'h') {
+            y += 1.5;
+            texto(it.v, { size: 12.5, style: 'bold', color: [30, 41, 59], gap: 2 });
+          } else if (it.t === 'b') {
+            it.v.forEach(bullet);
+          } else if (it.t === 'code') {
+            codigo(it.v);
+          } else if (it.t === 'diagram') {
+            diagramaInterfaces();
+            y = H - 20;
+          }
+        });
+      });
+
+      rodape();
+      doc.save('interfaces-ifms-professor-junior.pdf');
+    }
+
+    /* ---------- Botão PDF ---------- */
+    var btn = document.getElementById('pdf-btn');
+    btn.addEventListener('click', function () {
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        alert('A biblioteca de PDF não foi carregada. Verifique a conexão com a internet e recarregue a página.');
+        return;
+      }
+      var original = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span><span>Gerando...</span>';
+      window.setTimeout(function () {
+        try {
+          gerarSlides();
+        } catch (e) {
+          console.error(e);
+          alert('Não foi possível gerar o PDF: ' + (e && e.message ? e.message : e));
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = original;
+        }
+      }, 80);
+    });
+  })();
+</script>
+</body>
+</html>

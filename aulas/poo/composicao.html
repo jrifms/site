@@ -1,0 +1,1830 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Composição — IFMS · Professor Junior</title>
+<meta name="description" content="Composição em Java: relação tem-um, composição vs herança, composição vs agregação, diagrama UML e questionário interativo de 25 questões.">
+<style>
+  /* ===================== TOKENS ===================== */
+  :root{
+    --bg:            #f4f6fb;
+    --surface:       #ffffff;
+    --text:          #111a2b;
+    --muted:         #5b6b82;
+    --border:        #e2e8f2;
+    --brand:         #4f46e5;
+    --brand-2:       #0ea5e9;
+    --brand-soft:    rgba(79,70,229,.10);
+    --shadow:        0 1px 2px rgba(16,24,40,.04), 0 8px 24px rgba(16,24,40,.06);
+    --shadow-hover:  0 2px 4px rgba(16,24,40,.06), 0 18px 40px rgba(79,70,229,.18);
+    --radius:        18px;
+    --code-bg:       #0f172a;
+    --code-text:     #e2e8f0;
+  }
+  html[data-theme="dark"]{
+    --bg:            #0b1020;
+    --surface:       #141c33;
+    --text:          #e8edf9;
+    --muted:         #9aa9c4;
+    --border:        #26314f;
+    --brand:         #8b8cf7;
+    --brand-2:       #38bdf8;
+    --brand-soft:    rgba(139,140,247,.16);
+    --shadow:        0 1px 2px rgba(0,0,0,.45), 0 8px 24px rgba(0,0,0,.35);
+    --shadow-hover:  0 2px 6px rgba(0,0,0,.5), 0 18px 40px rgba(56,189,248,.20);
+    --code-bg:       #0a1124;
+    --code-text:     #dbe4f5;
+  }
+
+  /* ===================== BASE ===================== */
+  *,*::before,*::after{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  body{
+    margin:0;
+    font-family:"Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    color:var(--text);
+    background:
+      radial-gradient(900px 520px at 88% -10%, var(--brand-soft), transparent 60%),
+      radial-gradient(700px 420px at -10% 8%, rgba(14,165,233,.12), transparent 60%),
+      var(--bg);
+    background-attachment:fixed;
+    line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+    transition:background-color .3s ease, color .3s ease;
+  }
+  .container{ width:min(1120px, 100% - 2.5rem); margin-inline:auto; }
+  a{ color:inherit; text-decoration:none; }
+  section[id]{ scroll-margin-top:100px; }
+  h2,h3{ letter-spacing:-.02em; }
+
+  /* ===================== TOPBAR ===================== */
+  .topbar{
+    position:sticky; top:0; z-index:60;
+    background:color-mix(in srgb, var(--bg) 82%, transparent);
+    backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--border);
+  }
+  .topbar-inner{ display:flex; align-items:center; justify-content:space-between; gap:.75rem; padding:.65rem 0; }
+  .brand{ display:inline-flex; align-items:center; gap:.6rem; font-weight:700; font-size:.96rem; white-space:nowrap; }
+  .brand-mark{
+    display:grid; place-items:center; width:38px; height:38px; border-radius:12px;
+    background:linear-gradient(135deg, var(--brand), var(--brand-2));
+    color:#fff; font-size:.9rem; font-weight:800;
+    box-shadow:0 8px 20px rgba(79,70,229,.35);
+    flex:0 0 auto;
+  }
+  .topbar-actions{ display:flex; align-items:center; gap:.5rem; }
+  .nav{ display:flex; gap:.05rem; margin-right:.35rem; }
+  .nav a{
+    padding:.42rem .55rem; border-radius:10px; font-size:.8rem; font-weight:600;
+    color:var(--muted); transition:background-color .2s, color .2s; white-space:nowrap;
+  }
+  .nav a:hover{ background:var(--brand-soft); color:var(--brand); }
+
+  .theme-toggle{
+    display:grid; place-items:center;
+    width:40px; height:40px; border-radius:12px; flex:0 0 auto;
+    border:1px solid var(--border); background:var(--surface); color:var(--muted);
+    cursor:pointer; transition:border-color .2s, color .2s, transform .2s;
+  }
+  .theme-toggle:hover{ color:var(--brand); border-color:var(--brand); transform:translateY(-1px); }
+  .theme-toggle svg{ width:19px; height:19px; }
+  .icon-moon{ display:none; }
+  html[data-theme="dark"] .icon-moon{ display:block; }
+  html[data-theme="dark"] .icon-sun{ display:none; }
+  #fs-btn .icon-collapse{ display:none; }
+  #fs-btn.is-fs .icon-collapse{ display:block; }
+  #fs-btn.is-fs .icon-expand{ display:none; }
+
+  .action-btn{
+    display:inline-flex; align-items:center; gap:.45rem;
+    padding:.55rem .95rem; border-radius:12px; border:0;
+    background:linear-gradient(135deg, #15803d, #22c55e);
+    color:#fff; font-weight:700; font-size:.85rem; font-family:inherit;
+    cursor:pointer; box-shadow:0 8px 18px rgba(21,128,61,.30);
+    transition:transform .2s, box-shadow .2s;
+    white-space:nowrap;
+  }
+  .action-btn:hover{ transform:translateY(-1px); box-shadow:0 12px 24px rgba(21,128,61,.40); }
+  .action-btn:disabled{ opacity:.8; cursor:progress; transform:none; }
+  .action-btn svg{ width:16px; height:16px; }
+  .spinner{
+    width:14px; height:14px; border-radius:50%; display:inline-block;
+    border:2px solid rgba(255,255,255,.35); border-top-color:#fff;
+    animation:spin .7s linear infinite; vertical-align:-2px;
+  }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+
+  /* ===================== HERO ===================== */
+  .hero{ padding:clamp(2.6rem, 6.5vw, 4.8rem) 0 clamp(1.6rem, 3.5vw, 2.6rem); }
+  .eyebrow{
+    display:inline-block; padding:.4rem .85rem; border-radius:999px;
+    background:var(--brand-soft); color:var(--brand);
+    font-size:.76rem; font-weight:700; letter-spacing:.09em; text-transform:uppercase;
+  }
+  .hero h1{
+    margin:1rem 0 .9rem; font-size:clamp(2rem, 5.2vw, 3.3rem);
+    line-height:1.12; letter-spacing:-.035em; font-weight:800;
+  }
+  .grad{ background:linear-gradient(115deg, var(--brand), var(--brand-2)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .lead{ max-width:66ch; margin:0 0 1.7rem; font-size:clamp(1rem, 1.5vw, 1.1rem); color:var(--muted); }
+  .hero-actions{ display:flex; flex-wrap:wrap; gap:.7rem; }
+
+  .btn{
+    display:inline-flex; align-items:center; gap:.5rem;
+    padding:.75rem 1.25rem; border-radius:12px; font-weight:700; font-size:.92rem;
+    transition:transform .2s, box-shadow .2s, border-color .2s, color .2s;
+  }
+  .btn svg{ width:16px; height:16px; }
+  .btn-primary{ background:linear-gradient(135deg, var(--brand), var(--brand-2)); color:#fff; box-shadow:0 10px 24px rgba(79,70,229,.32); }
+  .btn-primary:hover{ transform:translateY(-2px); box-shadow:0 14px 30px rgba(79,70,229,.42); }
+  .btn-ghost{ background:var(--surface); color:var(--text); border:1px solid var(--border); }
+  .btn-ghost:hover{ transform:translateY(-2px); border-color:var(--brand); color:var(--brand); }
+
+  .chips{ display:flex; flex-wrap:wrap; gap:.5rem; margin-top:1.6rem; }
+  .chip{
+    padding:.34rem .75rem; border-radius:999px;
+    background:var(--surface); border:1px solid var(--border);
+    font-size:.79rem; font-weight:600; color:var(--muted);
+  }
+
+  /* ===================== SEÇÕES ===================== */
+  .section{ padding:clamp(1.8rem, 4vw, 2.8rem) 0; }
+  .section-head{ margin-bottom:1.5rem; }
+  .section-head h2{ margin:0 0 .4rem; font-size:clamp(1.45rem, 2.8vw, 1.95rem); font-weight:800; }
+  .section-head h2::after{
+    content:""; display:block; width:52px; height:4px; margin-top:.7rem; border-radius:999px;
+    background:linear-gradient(90deg, var(--brand), var(--brand-2));
+  }
+  .section-head p{ margin:.85rem 0 0; color:var(--muted); max-width:72ch; }
+
+  .panel{
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--radius); box-shadow:var(--shadow);
+    padding:1.45rem 1.5rem 1.3rem;
+  }
+  .panel + .panel{ margin-top:1.1rem; }
+  .panel h3{ margin:0 0 .8rem; font-size:1.05rem; font-weight:750; }
+
+  .doc-grid{ display:grid; gap:1.1rem; grid-template-columns:1.05fr .95fr; align-items:start; }
+  @media (max-width:900px){ .doc-grid{ grid-template-columns:1fr; } }
+
+  /* listas */
+  .clean{ margin:0; padding:0; list-style:none; display:grid; gap:.7rem; }
+  .clean li{ position:relative; padding-left:1.15rem; color:var(--muted); font-size:.94rem; }
+  .clean li::before{
+    content:""; position:absolute; left:0; top:.6em;
+    width:6px; height:6px; border-radius:50%;
+    background:var(--brand); opacity:.6;
+  }
+  .clean strong{ color:var(--text); }
+
+  /* tabela */
+  .table-wrap{ overflow-x:auto; border-radius:12px; border:1px solid var(--border); }
+  table{ width:100%; border-collapse:collapse; font-size:.88rem; min-width:520px; }
+  th,td{ padding:.65rem .85rem; text-align:left; border-bottom:1px solid var(--border); vertical-align:top; }
+  th{ background:var(--brand-soft); color:var(--brand); font-size:.78rem; text-transform:uppercase; letter-spacing:.06em; }
+  tbody tr:last-child td{ border-bottom:0; }
+  td code{ font-family:"Consolas",monospace; font-size:.85em; color:var(--brand); }
+
+  /* código */
+  pre.code{
+    margin:0; padding:1.1rem 1.15rem; border-radius:14px;
+    background:var(--code-bg); color:var(--code-text);
+    font-family:"Consolas","Fira Code",ui-monospace,Menlo,monospace;
+    font-size:.82rem; line-height:1.62; overflow-x:auto;
+    border:1px solid rgba(148,163,184,.16);
+    tab-size:4;
+  }
+  pre.code code{ font-family:inherit; }
+  .k{ color:#c084fc; }
+  .s{ color:#86efac; }
+  .c{ color:#94a3b8; font-style:italic; }
+  .t{ color:#7dd3fc; }
+  .n{ color:#fcd34d; }
+  .m{ color:#f0abfc; }
+
+  .note{
+    border-left:4px solid var(--brand);
+    background:var(--brand-soft);
+    padding:.85rem 1rem; border-radius:0 12px 12px 0;
+    font-size:.9rem; color:var(--text);
+  }
+  .note strong{ color:var(--brand); }
+  .note.warn{
+    border-left-color:#ef4444;
+    background:rgba(239,68,68,.10);
+  }
+  .note.warn strong{ color:#ef4444; }
+  .note.good{
+    border-left-color:#22c55e;
+    background:rgba(34,197,94,.10);
+  }
+  .note.good strong{ color:#16a34a; }
+
+  /* ===================== DIAGRAMA ===================== */
+  .diagram{
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--radius); box-shadow:var(--shadow);
+    padding:1rem; margin:0; overflow-x:auto;
+  }
+  .diagram svg{ display:block; width:100%; height:auto; min-width:660px; }
+  .diagram figcaption{ margin-top:.7rem; font-size:.82rem; color:var(--muted); }
+  .diagram figcaption strong{ color:var(--text); }
+
+  /* ===================== QUIZ ===================== */
+  .quiz-bar{
+    position:sticky; top:70px; z-index:30;
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:14px; padding:.85rem 1rem; margin-bottom:1.2rem;
+    box-shadow:var(--shadow);
+  }
+  .quiz-bar-info{ display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-bottom:.6rem; font-size:.9rem; color:var(--muted); }
+  .quiz-bar-info strong{ color:var(--brand); font-size:1.05rem; }
+  .quiz-reset{
+    padding:.4rem .85rem; border-radius:9px; border:1px solid var(--border);
+    background:var(--surface); color:var(--muted); font-weight:600;
+    font-size:.8rem; cursor:pointer; font-family:inherit;
+    transition:color .2s, border-color .2s;
+  }
+  .quiz-reset:hover{ color:var(--brand); border-color:var(--brand); }
+  .progress{ height:8px; background:var(--border); border-radius:999px; overflow:hidden; }
+  .progress-fill{
+    height:100%; width:0;
+    background:linear-gradient(90deg, var(--brand), var(--brand-2));
+    border-radius:999px; transition:width .35s ease;
+  }
+
+  .quiz-item{
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:16px; padding:1.15rem 1.25rem; box-shadow:var(--shadow);
+  }
+  .quiz-item + .quiz-item{ margin-top:.9rem; }
+  .quiz-q{ margin:0 0 .9rem; font-weight:600; font-size:.98rem; line-height:1.55; }
+  .quiz-num{
+    display:inline-grid; place-items:center;
+    min-width:28px; height:24px; padding:0 .35rem; border-radius:6px;
+    background:var(--brand-soft); color:var(--brand);
+    font-size:.76rem; font-weight:800; margin-right:.45rem; vertical-align:1px;
+  }
+  .quiz-opts{ display:grid; gap:.55rem; grid-template-columns:1fr 1fr; }
+  .opt{
+    display:flex; align-items:center; gap:.6rem;
+    padding:.65rem .8rem; border-radius:11px;
+    border:1px solid var(--border); background:var(--surface); color:var(--text);
+    font-size:.87rem; text-align:left; cursor:pointer;
+    font-family:inherit; line-height:1.4;
+    transition:border-color .2s, background-color .2s, transform .15s;
+  }
+  .opt:hover:not(.disabled){ border-color:var(--brand); background:var(--brand-soft); transform:translateY(-1px); }
+  .opt-letter{
+    display:inline-grid; place-items:center;
+    width:24px; height:24px; border-radius:7px;
+    background:var(--brand-soft); color:var(--brand);
+    font-weight:800; font-size:.75rem; flex:0 0 auto;
+  }
+  .opt.disabled{ cursor:default; }
+  .opt.correct{ border-color:#22c55e; background:rgba(34,197,94,.12); }
+  .opt.correct .opt-letter{ background:#22c55e; color:#fff; }
+  .opt.wrong{ border-color:#ef4444; background:rgba(239,68,68,.10); }
+  .opt.wrong .opt-letter{ background:#ef4444; color:#fff; }
+  .explanation{
+    display:none; margin:.9rem 0 0;
+    padding:.7rem .9rem; border-radius:10px;
+    background:var(--brand-soft); border-left:3px solid var(--brand);
+    font-size:.85rem; color:var(--text);
+  }
+  .explanation.show{ display:block; }
+  @media (max-width:720px){ .quiz-opts{ grid-template-columns:1fr; } }
+
+  /* footer */
+  .footer{ margin-top:2rem; border-top:1px solid var(--border); padding:1.8rem 0 2.4rem; color:var(--muted); font-size:.86rem; }
+  .footer-inner{ display:flex; flex-wrap:wrap; gap:.6rem 1.5rem; align-items:center; justify-content:space-between; }
+
+  /* animação */
+  .js .reveal{ opacity:0; transform:translateY(16px); }
+  .js .reveal.in{ opacity:1; transform:none; transition:opacity .55s ease, transform .55s cubic-bezier(.22,.75,.35,1); }
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior:auto; }
+    .js .reveal{ opacity:1 !important; transform:none !important; transition:none !important; }
+    *{ animation:none !important; }
+  }
+
+  /* responsivo */
+  @media (max-width:1140px){ .nav{ display:none; } }
+  @media (max-width:900px){ .action-btn span{ display:none; } .action-btn{ padding:.55rem .7rem; } }
+  @media (max-width:560px){
+    .brand-text{ display:none; }
+    .hero-actions .btn{ flex:1 1 100%; justify-content:center; }
+    .quiz-bar{ top:64px; }
+  }
+</style>
+</head>
+
+<body id="top">
+
+<!-- ===================== TOPBAR ===================== -->
+<nav class="topbar">
+  <div class="container topbar-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">J</span>
+      <span class="brand-text">OO · Composição</span>
+    </a>
+
+    <div class="topbar-actions">
+      <div class="nav">
+        <a href="#conceito">Conceito</a>
+        <a href="#vs-heranca">× Herança</a>
+        <a href="#vs-agregacao">× Agregação</a>
+        <a href="#exemplo">Exemplo</a>
+        <a href="#diagrama">Diagrama</a>
+        <a href="#questionario">Questionário</a>
+      </div>
+
+      <button id="fs-btn" class="theme-toggle" type="button" aria-label="Tela cheia" title="Tela cheia">
+        <svg class="icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/>
+        </svg>
+        <svg class="icon-collapse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M8 3v3a2 2 0 0 1-2 2H3M16 3v3a2 2 0 0 0 2 2h3M8 21v-3a2 2 0 0 0-2-2H3M16 21v-3a2 2 0 0 1 2-2h3"/>
+        </svg>
+      </button>
+
+      <button id="pdf-btn" class="action-btn" type="button" title="Gerar slides em PDF">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <path d="M14 2v6h6M9 15h6M9 11h3"/>
+        </svg>
+        <span>Slides PDF</span>
+      </button>
+
+      <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Alternar tema claro/escuro">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>
+        </svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- ===================== HERO ===================== -->
+<header class="hero">
+  <div class="container">
+    <span class="eyebrow">Aula · Pilares da POO</span>
+    <h1><span class="grad">Composição</span></h1>
+    <p class="lead">
+      O pilar que constrói objetos complexos a partir de objetos mais simples. A relação
+      <strong>“tem-um”</strong>: um <code>Carro</code> tem um <code>Motor</code>, um <code>Pedido</code> tem
+      <code>ItemPedido</code>. Quando bem aplicada, é mais flexível e menos acoplada que a herança.
+    </p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#conceito">
+        Começar pelo conceito
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+      <a class="btn btn-ghost" href="#diagrama">Ver o diagrama</a>
+    </div>
+    <div class="chips">
+      <span class="chip">Java 17 LTS</span>
+      <span class="chip">Relação tem-um</span>
+      <span class="chip">Prefira composição a herança</span>
+      <span class="chip">25 questões objetivas</span>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <!-- ===================== CONCEITO ===================== -->
+  <section class="section" id="conceito">
+    <div class="container">
+      <div class="section-head">
+        <h2>O que é composição?</h2>
+        <p>Composição é a relação em que <strong>um objeto contém outros objetos</strong> como parte do seu estado. O objeto maior é o <em>todo</em>; os menores são as <em>partes</em>. É uma relação do tipo <strong>“tem-um”</strong> (<em>has-a</em>).</p>
+      </div>
+
+      <div class="doc-grid">
+        <div class="panel reveal">
+          <h3>Características da composição</h3>
+          <ul class="clean">
+            <li><strong>Relação “tem-um”:</strong> o todo possui a parte como atributo.</li>
+            <li><strong>Delegação:</strong> o todo delega responsabilidades às partes (ex.: <code>carro.ligar()</code> chama <code>motor.ligar()</code>).</li>
+            <li><strong>Ciclo de vida controlado:</strong> na composição forte, as partes nascem e morrem com o todo.</li>
+            <li><strong>Reúso de código:</strong> reaproveita a implementação das partes sem herdar delas.</li>
+            <li><strong>Baixo acoplamento:</strong> o todo conhece apenas a interface pública das partes.</li>
+            <li><strong>Flexibilidade:</strong> as partes podem ser trocadas em tempo de execução (se o atributo não for <code>final</code>).</li>
+          </ul>
+
+          <div class="note" style="margin-top:1rem">
+            <strong>Analogia:</strong> um carro <em>tem</em> motor, rodas e câmbio. Se o motor quebrar, você troca o motor — não precisa construir um carro novo. A herança seria dizer que “Carro é um Motor”, o que não faz sentido.
+          </div>
+        </div>
+
+        <div class="panel reveal">
+          <h3>Composição em Java</h3>
+<pre class="code"><code><span class="k">public class</span> <span class="t">Motor</span> {
+    <span class="k">private boolean</span> ligado;
+
+    <span class="k">public void</span> <span class="m">ligar</span>()    { ligado = <span class="k">true</span>; }
+    <span class="k">public void</span> <span class="m">desligar</span>() { ligado = <span class="k">false</span>; }
+    <span class="k">public boolean</span> <span class="m">isLigado</span>() { <span class="k">return</span> ligado; }
+}
+
+<span class="k">public class</span> <span class="t">Carro</span> {
+
+    <span class="c">// composição: o Carro TEM um Motor</span>
+    <span class="k">private final</span> <span class="t">Motor</span> motor = <span class="k">new</span> <span class="t">Motor</span>();
+
+    <span class="k">public void</span> <span class="m">ligar</span>() {
+        motor.<span class="m">ligar</span>();  <span class="c">// delega para a parte</span>
+    }
+}</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== VS HERANÇA ===================== -->
+  <section class="section" id="vs-heranca">
+    <div class="container">
+      <div class="section-head">
+        <h2>Composição × Herança</h2>
+        <p>As duas formas mais comuns de reúso em orientação a objetos. A regra prática — popularizada por Joshua Bloch no <em>Effective Java</em> — é: <strong>“prefira composição a herança”</strong>.</p>
+      </div>
+
+      <div class="panel reveal">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Aspecto</th>
+                <th>Composição (“tem-um”)</th>
+                <th>Herança (“é-um”)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Relação</td>
+                <td>Carro <strong>tem</strong> Motor</td>
+                <td>Cachorro <strong>é</strong> Animal</td>
+              </tr>
+              <tr>
+                <td>Acoplamento</td>
+                <td>Fraco — depende da interface pública da parte</td>
+                <td>Forte — a subclasse depende da implementação da superclasse</td>
+              </tr>
+              <tr>
+                <td>Flexibilidade</td>
+                <td>Alta — partes podem ser trocadas em tempo de execução</td>
+                <td>Baixa — o comportamento é fixado pela hierarquia</td>
+              </tr>
+              <tr>
+                <td>Ciclo de vida</td>
+                <td>Controlado pelo todo</td>
+                <td>Não se aplica (herança é estrutural)</td>
+              </tr>
+              <tr>
+                <td>Reúso</td>
+                <td>Por delegação</td>
+                <td>Por herança direta</td>
+              </tr>
+              <tr>
+                <td>Quando usar</td>
+                <td>Quando o relacionamento é <strong>“tem-um”</strong></td>
+                <td>Quando é realmente <strong>“é-um”</strong> e não há substituto por composição</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="note good" style="margin-top:1rem">
+          <strong>Regra de ouro:</strong> antes de herdar, pergunte “isto <em>é</em> realmente um?”. Se a resposta não for evidente, use composição. Você evita hierarquias frágeis e ganha flexibilidade.
+        </div>
+      </div>
+
+      <div class="doc-grid" style="margin-top:1.1rem">
+        <div class="panel reveal">
+          <h3>❌ Exemplo ruim de herança</h3>
+<pre class="code"><code><span class="c">// ERRADO: Carro NÃO é um Motor</span>
+<span class="k">public class</span> <span class="t">Carro</span> <span class="k">extends</span> <span class="t">Motor</span> {
+    <span class="c">// herda métodos que não fazem sentido</span>
+    <span class="c">// e ainda cria acoplamento desnecessário</span>
+}
+
+<span class="c">// Também é frágil: herdar de ArrayList</span>
+<span class="c">// achando que se ganha uma "lista especial"</span>
+<span class="c">// expõe todos os métodos da superclasse.</span></code></pre>
+          <div class="note warn" style="margin-top:1rem">
+            <strong>Problemas:</strong> o <code>Carro</code> herda métodos e atributos de <code>Motor</code> que não deveria. Isso quebra a semântica e gera acoplamento desnecessário.
+          </div>
+        </div>
+
+        <div class="panel reveal">
+          <h3>✅ Exemplo correto com composição</h3>
+<pre class="code"><code><span class="k">public class</span> <span class="t">Carro</span> {
+
+    <span class="c">// o Carro TEM um Motor</span>
+    <span class="k">private final</span> <span class="t">Motor</span> motor;
+    <span class="k">private final</span> <span class="t">Cambio</span> cambio;
+
+    <span class="k">public</span> <span class="m">Carro</span>(<span class="k">int</span> cavalos) {
+        <span class="k">this</span>.motor  = <span class="k">new</span> <span class="t">Motor</span>(cavalos);
+        <span class="k">this</span>.cambio = <span class="k">new</span> <span class="t">Cambio</span>();
+    }
+
+    <span class="k">public void</span> <span class="m">ligar</span>() {
+        motor.<span class="m">ligar</span>();  <span class="c">// delegação</span>
+    }
+}</code></pre>
+          <div class="note good" style="margin-top:1rem">
+            <strong>Ganhos:</strong> cada parte tem sua responsabilidade, o todo delega, e trocar um <code>Motor</code> por outro não exige mexer na hierarquia.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== VS AGREGAÇÃO ===================== -->
+  <section class="section" id="vs-agregacao">
+    <div class="container">
+      <div class="section-head">
+        <h2>Composição × Agregação</h2>
+        <p>Ambas são relações “tem-um”, mas diferem no <strong>ciclo de vida das partes</strong>. Em UML, mudam apenas pelo tipo de losango na ponta da linha.</p>
+      </div>
+
+      <div class="doc-grid">
+        <div class="panel reveal">
+          <h3>Composição (forte) ◆</h3>
+          <ul class="clean">
+            <li>A parte <strong>não existe</strong> sem o todo.</li>
+            <li>O todo cria e destrói a parte.</li>
+            <li>Losango <strong>preenchido</strong> (◆) no lado do todo.</li>
+            <li>Exemplo: <code>Pedido</code> ◆— <code>ItemPedido</code>.</li>
+            <li>Exemplo: <code>Carro</code> ◆— <code>Motor</code>.</li>
+            <li>Exemplo: <code>Casa</code> ◆— <code>Comodo</code>.</li>
+          </ul>
+
+          <div class="note good" style="margin-top:1rem">
+            <strong>Em Java:</strong> normalmente a parte é instanciada dentro do construtor do todo e guardada em atributo <code>final</code>.
+          </div>
+        </div>
+
+        <div class="panel reveal">
+          <h3>Agregação (fraca) ◇</h3>
+          <ul class="clean">
+            <li>A parte <strong>pode existir</strong> sem o todo.</li>
+            <li>O todo apenas guarda referências a partes já existentes.</li>
+            <li>Losango <strong>vazio</strong> (◇) no lado do todo.</li>
+            <li>Exemplo: <code>Departamento</code> ◇— <code>Professor</code>.</li>
+            <li>Exemplo: <code>Turma</code> ◇— <code>Aluno</code>.</li>
+            <li>Exemplo: <code>Playlist</code> ◇— <code>Musica</code>.</li>
+          </ul>
+
+          <div class="note" style="margin-top:1rem">
+            <strong>Em Java:</strong> a parte é recebida via construtor ou método <code>adicionar()</code>. Quem usa a classe cria a parte.
+          </div>
+        </div>
+      </div>
+
+      <div class="panel reveal" style="margin-top:1.1rem">
+        <h3>Comparação lado a lado</h3>
+<pre class="code"><code><span class="c">// COMPOSIÇÃO FORTE: o ItemPedido nasce com o Pedido</span>
+<span class="k">public class</span> <span class="t">Pedido</span> {
+    <span class="k">private final</span> <span class="t">List</span>&lt;<span class="t">ItemPedido</span>&gt; itens = <span class="k">new</span> <span class="t">ArrayList</span>&lt;&gt;();
+
+    <span class="k">public void</span> <span class="m">adicionar</span>(<span class="t">String</span> produto, <span class="k">int</span> qtd) {
+        itens.<span class="m">add</span>(<span class="k">new</span> <span class="t">ItemPedido</span>(produto, qtd)); <span class="c">// cria aqui</span>
+    }
+}
+
+<span class="c">// AGREGAÇÃO: o Professor existe antes e depois</span>
+<span class="k">public class</span> <span class="t">Departamento</span> {
+    <span class="k">private final</span> <span class="t">List</span>&lt;<span class="t">Professor</span>&gt; professores = <span class="k">new</span> <span class="t">ArrayList</span>&lt;&gt;();
+
+    <span class="k">public void</span> <span class="m">contratar</span>(<span class="t">Professor</span> p) {
+        professores.<span class="m">add</span>(p); <span class="c">// recebe o objeto pronto</span>
+    }
+}</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== EXEMPLO ===================== -->
+  <section class="section" id="exemplo">
+    <div class="container">
+      <div class="section-head">
+        <h2>Exemplo completo — Carro com composição</h2>
+        <p>Um <code>Carro</code> é composto por <code>Motor</code>, <code>Cambio</code> e quatro <code>Roda</code>s. As partes são criadas no construtor (composição forte) e o todo delega responsabilidades a elas.</p>
+      </div>
+
+      <div class="doc-grid">
+        <div class="panel reveal">
+          <h3>Partes: Motor, Cambio e Roda</h3>
+<pre class="code"><code><span class="k">public class</span> <span class="t">Motor</span> {
+    <span class="k">private final int</span> cavalos;
+    <span class="k">private boolean</span> ligado;
+
+    <span class="k">public</span> <span class="m">Motor</span>(<span class="k">int</span> cavalos) { <span class="k">this</span>.cavalos = cavalos; }
+    <span class="k">public void</span> <span class="m">ligar</span>()     { ligado = <span class="k">true</span>; }
+    <span class="k">public void</span> <span class="m">desligar</span>()  { ligado = <span class="k">false</span>; }
+    <span class="k">public boolean</span> <span class="m">isLigado</span>() { <span class="k">return</span> ligado; }
+    <span class="k">public int</span> <span class="m">getCavalos</span>() { <span class="k">return</span> cavalos; }
+}
+
+<span class="k">public class</span> <span class="t">Cambio</span> {
+    <span class="k">private int</span> marcha = <span class="n">0</span>;
+    <span class="k">public void</span> <span class="m">subir</span>()   { <span class="k">if</span> (marcha &lt; <span class="n">5</span>) marcha++; }
+    <span class="k">public void</span> <span class="m">descer</span>()  { <span class="k">if</span> (marcha &gt; <span class="n">0</span>) marcha--; }
+    <span class="k">public int</span> <span class="m">getMarcha</span>() { <span class="k">return</span> marcha; }
+}
+
+<span class="k">public class</span> <span class="t">Roda</span> {
+    <span class="k">private final int</span> aro;
+    <span class="k">public</span> <span class="m">Roda</span>(<span class="k">int</span> aro) { <span class="k">this</span>.aro = aro; }
+    <span class="k">public int</span> <span class="m">getAro</span>() { <span class="k">return</span> aro; }
+}</code></pre>
+        </div>
+
+        <div class="panel reveal">
+          <h3>O todo: Carro</h3>
+<pre class="code"><code><span class="k">import</span> java.util.ArrayList;
+<span class="k">import</span> java.util.List;
+
+<span class="k">public class</span> <span class="t">Carro</span> {
+
+    <span class="k">private final</span> <span class="t">String</span> modelo;
+    <span class="k">private final</span> <span class="t">Motor</span> motor;                 <span class="c">// ◆</span>
+    <span class="k">private final</span> <span class="t">Cambio</span> cambio;               <span class="c">// ◆</span>
+    <span class="k">private final</span> <span class="t">List</span>&lt;<span class="t">Roda</span>&gt; rodas;             <span class="c">// ◆ (0..4)</span>
+
+    <span class="k">public</span> <span class="m">Carro</span>(<span class="t">String</span> modelo, <span class="k">int</span> cavalos) {
+        <span class="k">this</span>.modelo = modelo;
+        <span class="k">this</span>.motor  = <span class="k">new</span> <span class="t">Motor</span>(cavalos);
+        <span class="k">this</span>.cambio = <span class="k">new</span> <span class="t">Cambio</span>();
+        <span class="k">this</span>.rodas  = <span class="k">new</span> <span class="t">ArrayList</span>&lt;&gt;();
+        <span class="k">for</span> (<span class="k">int</span> i = <span class="n">0</span>; i &lt; <span class="n">4</span>; i++)
+            rodas.<span class="m">add</span>(<span class="k">new</span> <span class="t">Roda</span>(<span class="n">16</span>));
+    }
+
+    <span class="c">// delegação para o Motor</span>
+    <span class="k">public void</span> <span class="m">ligar</span>() {
+        motor.<span class="m">ligar</span>();
+        <span class="t">System</span>.out.<span class="m">println</span>(modelo + <span class="s">" ligado"</span>);
+    }
+
+    <span class="c">// delegação para o Câmbio</span>
+    <span class="k">public void</span> <span class="m">acelerar</span>() {
+        <span class="k">if</span> (motor.<span class="m">isLigado</span>()) {
+            cambio.<span class="m">subir</span>();
+            <span class="t">System</span>.out.<span class="m">println</span>(<span class="s">"Marcha "</span> + cambio.<span class="m">getMarcha</span>());
+        }
+    }
+}</code></pre>
+        </div>
+      </div>
+
+      <div class="panel reveal" style="margin-top:1.1rem">
+        <h3>Uso em main</h3>
+<pre class="code"><code><span class="k">public class</span> <span class="t">Main</span> {
+    <span class="k">public static void</span> <span class="m">main</span>(<span class="t">String</span>[] args) {
+        <span class="t">Carro</span> c = <span class="k">new</span> <span class="t">Carro</span>(<span class="s">"Fusca"</span>, <span class="n">1500</span>);
+
+        c.<span class="m">ligar</span>();      <span class="c">// liga o motor</span>
+        c.<span class="m">acelerar</span>();   <span class="c">// sobe uma marcha</span>
+
+        <span class="c">// O código cliente NÃO instancia Motor, Cambio ou Roda:</span>
+        <span class="c">// a criação está encapsulada dentro do Carro.</span>
+    }
+}</code></pre>
+        <div class="note" style="margin-top:1rem">
+          <strong>Observação:</strong> se amanhã o <code>Carro</code> trocar a implementação interna do <code>Motor</code> (ex.: por um motor elétrico), quem usa <code>Carro</code> não precisa mudar — apenas <code>ligar()</code> continua funcionando.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== DIAGRAMA ===================== -->
+  <section class="section" id="diagrama">
+    <div class="container">
+      <div class="section-head">
+        <h2>Diagrama de composição</h2>
+        <p>Representação visual das relações <strong>“tem-um”</strong> na notação UML: composição (losango preenchido), agregação (losango vazio) e herança (triângulo vazado).</p>
+      </div>
+
+      <div class="panel reveal">
+        <h3>Notação UML das relações</h3>
+        <ul class="clean">
+          <li><strong>Composição ◆:</strong> losango <strong>preenchido</strong> no lado do todo. Parte não existe sem o todo.</li>
+          <li><strong>Agregação ◇:</strong> losango <strong>vazio</strong> no lado do todo. Parte existe independentemente.</li>
+          <li><strong>Herança ▷:</strong> triângulo <strong>vazado</strong> apontando para a superclasse.</li>
+          <li><strong>Multiplicidade:</strong> números nas pontas (ex.: <code>1</code> Carro tem <code>4</code> Rodas).</li>
+          <li><strong>Papéis:</strong> pequenas etiquetas nas linhas indicam o papel (ex.: “motor”, “rodas”).</li>
+        </ul>
+      </div>
+
+      <!-- Figura 1: Carro com composição -->
+      <figure class="diagram reveal" style="margin-top:1.1rem">
+        <svg viewBox="0 0 860 420" role="img" aria-labelledby="fig1Title fig1Desc">
+          <title id="fig1Title">Diagrama UML de composição — Carro tem Motor, Cambio e Rodas</title>
+          <desc id="fig1Desc">Carro composto por Motor, Cambio e Rodas, com losangos preenchidos no lado do Carro.</desc>
+          <defs>
+            <style>
+              .k-box{ fill:var(--surface); stroke:var(--border); stroke-width:1.6; }
+              .k-head{ fill:var(--brand-soft); }
+              .k-title{ fill:var(--brand); font:700 13.5px "Segoe UI", system-ui, sans-serif; }
+              .k-txt{ fill:var(--text); font:11px "Consolas", ui-monospace, monospace; }
+              .k-line{ stroke:var(--border); stroke-width:1.2; }
+              .k-rel{ stroke:#334155; stroke-width:1.4; fill:none; }
+              .k-dmd{ fill:#334155; stroke:#334155; stroke-width:1; }
+              .k-lbl{ fill:var(--muted); font:600 10.5px "Segoe UI", system-ui, sans-serif; }
+              .k-mult{ fill:var(--brand); font:700 10.5px "Segoe UI", system-ui, sans-serif; }
+            </style>
+          </defs>
+
+          <!-- Carro -->
+          <rect class="k-box" x="290" y="20" width="280" height="150" rx="8"/>
+          <rect class="k-head" x="290" y="20" width="280" height="40" rx="8"/>
+          <rect class="k-head" x="290" y="54" width="280" height="14"/>
+          <text class="k-title" x="430" y="46" text-anchor="middle">Carro</text>
+          <line class="k-line" x1="290" y1="74" x2="570" y2="74"/>
+          <text class="k-txt" x="302" y="94">- modelo: String</text>
+          <text class="k-txt" x="302" y="110">- motor: Motor</text>
+          <text class="k-txt" x="302" y="126">- cambio: Cambio</text>
+          <text class="k-txt" x="302" y="142">- rodas: List&lt;Roda&gt;</text>
+          <line class="k-line" x1="290" y1="152" x2="570" y2="152"/>
+          <text class="k-txt" x="302" y="168">+ ligar(): void</text>
+
+          <!-- Motor -->
+          <rect class="k-box" x="30" y="290" width="220" height="105" rx="8"/>
+          <rect class="k-head" x="30" y="290" width="220" height="34" rx="8"/>
+          <rect class="k-head" x="30" y="314" width="220" height="10"/>
+          <text class="k-title" x="140" y="312" text-anchor="middle">Motor</text>
+          <line class="k-line" x1="30" y1="324" x2="250" y2="324"/>
+          <text class="k-txt" x="42" y="342">- cavalos: int</text>
+          <text class="k-txt" x="42" y="358">- ligado: boolean</text>
+          <text class="k-txt" x="42" y="378">+ ligar(): void</text>
+
+          <!-- Cambio -->
+          <rect class="k-box" x="320" y="290" width="220" height="105" rx="8"/>
+          <rect class="k-head" x="320" y="290" width="220" height="34" rx="8"/>
+          <rect class="k-head" x="320" y="314" width="220" height="10"/>
+          <text class="k-title" x="430" y="312" text-anchor="middle">Cambio</text>
+          <line class="k-line" x1="320" y1="324" x2="540" y2="324"/>
+          <text class="k-txt" x="332" y="342">- marcha: int</text>
+          <text class="k-txt" x="332" y="358">+ subir(): void</text>
+          <text class="k-txt" x="332" y="378">+ descer(): void</text>
+
+          <!-- Roda -->
+          <rect class="k-box" x="610" y="290" width="220" height="105" rx="8"/>
+          <rect class="k-head" x="610" y="290" width="220" height="34" rx="8"/>
+          <rect class="k-head" x="610" y="314" width="220" height="10"/>
+          <text class="k-title" x="720" y="312" text-anchor="middle">Roda</text>
+          <line class="k-line" x1="610" y1="324" x2="830" y2="324"/>
+          <text class="k-txt" x="622" y="342">- aro: int</text>
+          <text class="k-txt" x="622" y="358">+ getAro(): int</text>
+
+          <!-- Linhas com losango preenchido do lado do Carro -->
+          <!-- Carro → Motor -->
+          <line class="k-rel" x1="380" y1="170" x2="140" y2="290"/>
+          <polygon class="k-dmd" points="380,170 392,182 380,194 368,182"/>
+          <text class="k-mult" x="200" y="225">1</text>
+          <text class="k-mult" x="128" y="278">1</text>
+
+          <!-- Carro → Cambio -->
+          <line class="k-rel" x1="430" y1="170" x2="430" y2="290"/>
+          <polygon class="k-dmd" points="430,170 442,182 430,194 418,182"/>
+          <text class="k-mult" x="442" y="225">1</text>
+          <text class="k-mult" x="442" y="278">1</text>
+
+          <!-- Carro → Roda -->
+          <line class="k-rel" x1="480" y1="170" x2="720" y2="290"/>
+          <polygon class="k-dmd" points="480,170 492,182 480,194 468,182"/>
+          <text class="k-mult" x="565" y="225">1</text>
+          <text class="k-mult" x="735" y="278">0..4</text>
+
+          <text class="k-lbl" x="430" y="404" text-anchor="middle">Losango preenchido (◆) do lado do Carro: composição forte — as partes pertencem ao todo.</text>
+        </svg>
+        <figcaption><strong>Figura 1 — Composição em UML.</strong> O <code>Carro</code> é o <em>todo</em> e possui losangos preenchidos nas três relações. <code>Motor</code>, <code>Cambio</code> e <code>Roda</code> são partes que existem enquanto o carro existir.</figcaption>
+      </figure>
+
+      <!-- Figura 2: Comparação composição × agregação × herança -->
+      <figure class="diagram reveal" style="margin-top:1.1rem">
+        <svg viewBox="0 0 860 340" role="img" aria-labelledby="fig2Title fig2Desc">
+          <title id="fig2Title">Comparação entre composição, agregação e herança</title>
+          <desc id="fig2Desc">Três painéis: composição com losango preenchido, agregação com losango vazio e herança com triângulo vazado.</desc>
+          <defs>
+            <style>
+              .p-box{ fill:var(--surface); stroke:var(--border); stroke-width:1.6; }
+              .p-title{ fill:var(--text); font:700 11px "Segoe UI", system-ui, sans-serif; }
+              .p-role{ fill:var(--muted); font:italic 10px "Segoe UI", system-ui, sans-serif; }
+              .p-line{ stroke:#334155; stroke-width:1.4; fill:none; }
+              .p-dmdF{ fill:#334155; stroke:#334155; stroke-width:1; }
+              .p-dmdE{ fill:var(--surface); stroke:#334155; stroke-width:1.4; }
+              .p-tri{ fill:var(--surface); stroke:#334155; stroke-width:1.4; }
+              .p-lbl{ fill:var(--brand); font:700 11px "Segoe UI", system-ui, sans-serif; }
+              .p-cap{ fill:var(--muted); font:italic 10.5px "Segoe UI", system-ui, sans-serif; }
+              .p-head{ fill:var(--brand-soft); }
+            </style>
+          </defs>
+
+          <!-- Painel 1: Composição -->
+          <text class="p-lbl" x="140" y="28" text-anchor="middle">Composição ◆</text>
+          <text class="p-cap" x="140" y="44" text-anchor="middle">relação forte</text>
+
+          <rect class="p-box" x="40" y="70" width="100" height="44" rx="6"/>
+          <rect class="p-head" x="40" y="70" width="100" height="16" rx="6"/>
+          <rect class="p-head" x="40" y="80" width="100" height="6"/>
+          <text class="p-title" x="90" y="83" text-anchor="middle">Pedido</text>
+
+          <rect class="p-box" x="140" y="130" width="120" height="44" rx="6"/>
+          <rect class="p-head" x="140" y="130" width="120" height="16" rx="6"/>
+          <rect class="p-head" x="140" y="140" width="120" height="6"/>
+          <text class="p-title" x="200" y="143" text-anchor="middle">ItemPedido</text>
+
+          <line class="p-line" x1="100" y1="114" x2="180" y2="130"/>
+          <polygon class="p-dmdF" points="100,114 112,118 104,128 92,124"/>
+
+          <text class="p-cap" x="140" y="210" text-anchor="middle">A parte não existe</text>
+          <text class="p-cap" x="140" y="224" text-anchor="middle">sem o todo</text>
+
+          <!-- Painel 2: Agregação -->
+          <text class="p-lbl" x="430" y="28" text-anchor="middle">Agregação ◇</text>
+          <text class="p-cap" x="430" y="44" text-anchor="middle">relação fraca</text>
+
+          <rect class="p-box" x="330" y="70" width="130" height="44" rx="6"/>
+          <rect class="p-head" x="330" y="70" width="130" height="16" rx="6"/>
+          <rect class="p-head" x="330" y="80" width="130" height="6"/>
+          <text class="p-title" x="395" y="83" text-anchor="middle">Departamento</text>
+
+          <rect class="p-box" x="430" y="130" width="120" height="44" rx="6"/>
+          <rect class="p-head" x="430" y="130" width="120" height="16" rx="6"/>
+          <rect class="p-head" x="430" y="140" width="120" height="6"/>
+          <text class="p-title" x="490" y="143" text-anchor="middle">Professor</text>
+
+          <line class="p-line" x1="395" y1="114" x2="470" y2="130"/>
+          <polygon class="p-dmdE" points="395,114 407,118 399,128 387,124"/>
+
+          <text class="p-cap" x="430" y="210" text-anchor="middle">A parte existe</text>
+          <text class="p-cap" x="430" y="224" text-anchor="middle">independentemente</text>
+
+          <!-- Painel 3: Herança -->
+          <text class="p-lbl" x="720" y="28" text-anchor="middle">Herança ▷</text>
+          <text class="p-cap" x="720" y="44" text-anchor="middle">relação “é-um”</text>
+
+          <rect class="p-box" x="620" y="70" width="120" height="44" rx="6"/>
+          <rect class="p-head" x="620" y="70" width="120" height="16" rx="6"/>
+          <rect class="p-head" x="620" y="80" width="120" height="6"/>
+          <text class="p-title" x="680" y="83" text-anchor="middle">Animal</text>
+
+          <rect class="p-box" x="620" y="130" width="120" height="44" rx="6"/>
+          <rect class="p-head" x="620" y="130" width="120" height="16" rx="6"/>
+          <rect class="p-head" x="620" y="140" width="120" height="6"/>
+          <text class="p-title" x="680" y="143" text-anchor="middle">Cachorro</text>
+
+          <line class="p-line" x1="680" y1="130" x2="680" y2="114"/>
+          <polygon class="p-tri" points="680,114 672,124 688,124"/>
+
+          <text class="p-cap" x="720" y="210" text-anchor="middle">Cachorro É UM Animal</text>
+        </svg>
+        <figcaption><strong>Figura 2 — Composição × Agregação × Herança.</strong> O losango preenchido (◆) indica composição; o losango vazio (◇) indica agregação; o triângulo vazado (▷) indica herança.</figcaption>
+      </figure>
+
+      <div class="panel reveal" style="margin-top:1.1rem">
+        <h3>Leitura do diagrama</h3>
+        <ul class="clean">
+          <li><strong>Losango do lado do todo:</strong> a relação é “tem-um” e o Carro é o dono da relação.</li>
+          <li><strong>Multiplicidade “1” × “0..4”:</strong> um Carro tem de 0 a 4 Rodas. As multiplicidades indicam quantas instâncias a relação comporta.</li>
+          <li><strong>Losango preenchido × vazio:</strong> preenchido é composição forte (parte depende do todo); vazio é agregação (parte é independente).</li>
+          <li><strong>Triângulo vazado:</strong> é exclusivo da herança — a ponta aponta para a superclasse (“Animal”).</li>
+          <li><strong>Delegação:</strong> o Carro recebe a chamada de <code>ligar()</code> e delega internamente para <code>motor.ligar()</code>. Isso não aparece no diagrama, mas está no código.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== QUESTIONÁRIO ===================== -->
+  <section class="section" id="questionario">
+    <div class="container">
+      <div class="section-head">
+        <h2>Questionário</h2>
+        <p>25 questões objetivas para revisar composição, relação “tem-um”, composição × herança, composição × agregação e boas práticas em Java. Clique em uma alternativa para ver a resposta correta e a explicação.</p>
+      </div>
+
+      <div class="quiz-bar">
+        <div class="quiz-bar-info">
+          <span><strong id="quiz-score">0</strong> / <span id="quiz-total">25</span> corretas</span>
+          <button id="quiz-reset" class="quiz-reset" type="button">Reiniciar</button>
+        </div>
+        <div class="progress"><div id="quiz-progress" class="progress-fill"></div></div>
+      </div>
+
+      <!-- Q01 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">01</span> Em orientação a objetos, <strong>composição</strong> é:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Uma relação “é-um” entre classes</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Uma relação “tem-um” em que um objeto é construído a partir de outros</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Uma forma de herdar métodos de outra classe</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> O mesmo que encapsulamento</button>
+        </div>
+        <p class="explanation">Composição é a relação <strong>“tem-um”</strong> (<em>has-a</em>): um objeto contém outros objetos como parte do seu estado.</p>
+      </div>
+
+      <!-- Q02 -->
+      <div class="quiz-item" data-correct="2">
+        <p class="quiz-q"><span class="quiz-num">02</span> Qual é o símbolo UML da <strong>composição</strong>?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Triângulo vazado</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Losango vazio</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Losango preenchido ◆</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Seta aberta</button>
+        </div>
+        <p class="explanation">Composição usa losango <strong>preenchido (◆)</strong> no lado do todo. Agregação usa losango vazio (◇) e herança usa triângulo vazado (▷).</p>
+      </div>
+
+      <!-- Q03 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">03</span> Na composição forte, as partes:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Existem independentemente do todo</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Não existem sem o todo — o ciclo de vida é controlado por ele</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> São sempre estáticas</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Nunca são instanciadas</button>
+        </div>
+        <p class="explanation">Na composição forte, a parte nasce e morre junto com o todo. Se o todo for destruído, as partes também serão.</p>
+      </div>
+
+      <!-- Q04 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">04</span> Qual é a diferença entre <strong>composição</strong> e <strong>agregação</strong>?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> São sinônimos</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Na composição a parte depende do todo; na agregação ela existe independentemente</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Agregação é mais forte que composição</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Agregação só existe em Python</button>
+        </div>
+        <p class="explanation">As duas são “tem-um”, mas só a composição <strong>controla o ciclo de vida</strong> das partes. Na agregação, a parte pode existir antes e depois do todo.</p>
+      </div>
+
+      <!-- Q05 -->
+      <div class="quiz-item" data-correct="2">
+        <p class="quiz-q"><span class="quiz-num">05</span> Em Java, composição é implementada principalmente por:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Herança de classes</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Implementação de interfaces</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Atributos do tipo de outras classes</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Classes abstratas</button>
+        </div>
+        <p class="explanation">A composição é feita declarando atributos cujo tipo é a parte. O todo guarda referências às partes e delega operações a elas.</p>
+      </div>
+
+      <!-- Q06 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">06</span> O princípio <strong>“Prefira composição a herança”</strong> foi popularizado por:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> James Gosling</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Joshua Bloch (no livro <em>Effective Java</em>)</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Martin Fowler</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Grady Booch</button>
+        </div>
+        <p class="explanation">Joshua Bloch defende o princípio no <em>Effective Java</em>: herança cria acoplamento forte e pode ser frágil; composição é mais flexível.</p>
+      </div>
+
+      <!-- Q07 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">07</span> Uma vantagem da composição em relação à herança é:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> É sempre mais rápida</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Menor acoplamento e maior flexibilidade em tempo de execução</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Não precisa de objetos</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Elimina o encapsulamento</button>
+        </div>
+        <p class="explanation">Composição depende apenas da interface das partes e permite trocá-las dinamicamente, o que reduz o acoplamento entre classes.</p>
+      </div>
+
+      <!-- Q08 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">08</span> No contexto de composição, <strong>delegação</strong> significa:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Criar subclasses</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Repassar a chamada de um método para o objeto-parte</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Sobrescrever métodos da superclasse</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Compartilhar atributos estáticos</button>
+        </div>
+        <p class="explanation">Delegar é o todo encaminhar a operação para uma das partes: <code>carro.ligar()</code> chama internamente <code>motor.ligar()</code>.</p>
+      </div>
+
+      <!-- Q09 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">09</span> Qual exemplo ilustra <strong>composição forte</strong>?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Departamento tem Professor</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Carro tem Motor (o motor é criado junto com o carro)</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Cachorro é um Animal</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Aluno é uma Pessoa</button>
+        </div>
+        <p class="explanation">O <code>Motor</code> é criado e destruído junto com o <code>Carro</code> — composição forte. Já as opções A e B envolvem “é-um” (herança).</p>
+      </div>
+
+      <!-- Q10 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">10</span> Qual exemplo ilustra <strong>agregação</strong>?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Pedido tem ItemPedido</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Turma tem Aluno (o aluno existe sem a turma)</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Casa tem Porta</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Corpo tem Coração</button>
+        </div>
+        <p class="explanation">Um aluno existe mesmo sem a turma — relação de agregação (losango vazio ◇). Um <code>ItemPedido</code> só existe dentro de um pedido (composição forte).</p>
+      </div>
+
+      <!-- Q11 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">11</span> Na <strong>composição recursiva</strong>, um objeto:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Não pode conter objetos</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Contém um ou mais objetos do mesmo tipo (direta ou indiretamente)</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Só pode conter primitivos</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Nunca pode ser instanciado</button>
+        </div>
+        <p class="explanation">Composição recursiva é quando um objeto contém outros do mesmo tipo. Exemplo clássico: uma <code>Arvore</code> tem <code>Filhos</code> que também são <code>Arvore</code>s.</p>
+      </div>
+
+      <!-- Q12 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">12</span> O <strong>todo</strong>, em uma composição bem-feita, normalmente:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Não conhece as partes</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Controla o ciclo de vida das partes (cria e destrói)</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Só existe se a parte existir</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> É sempre abstrato</button>
+        </div>
+        <p class="explanation">Na composição forte, o todo instancia e controla o ciclo de vida das partes. Ex.: o <code>Pedido</code> cria e destrói <code>ItemPedido</code>s.</p>
+      </div>
+
+      <!-- Q13 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">13</span> <strong>Composição múltipla</strong> significa que:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Uma classe herda de várias superclasses</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Um objeto pode conter vários tipos diferentes de partes</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Só pode haver uma parte por objeto</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Não é permitido em Java</button>
+        </div>
+        <p class="explanation">Composição múltipla é um objeto conter vários tipos de partes (ex.: <code>Carro</code> tem <code>Motor</code>, <code>Cambio</code> e <code>Rodas</code>). Simula, com vantagens, a herança múltipla — que Java não permite entre classes.</p>
+      </div>
+
+      <!-- Q14 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">14</span> Quando uma classe usa composição, o código cliente:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Precisa conhecer todas as partes internas</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Interage com o todo sem acessar diretamente as partes</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Deve instanciar as partes manualmente</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Nunca pode usar o todo</button>
+        </div>
+        <p class="explanation">O código cliente interage com o <strong>todo</strong>, não com as partes. Isso reforça o encapsulamento e reduz o acoplamento.</p>
+      </div>
+
+      <!-- Q15 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">15</span> Sobre <strong>encapsulamento</strong> e <strong>composição</strong>:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> São conceitos opostos</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Composição reforça o encapsulamento ao esconder as partes internas</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Composição elimina o encapsulamento</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Não têm relação</button>
+        </div>
+        <p class="explanation">O todo encapsula suas partes: quem usa a classe vê apenas a interface pública. Isso evita que o código cliente manipule as partes indevidamente.</p>
+      </div>
+
+      <!-- Q16 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">16</span> Em Java, a palavra <code>new</code> dentro do construtor do todo é típica de:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Herança</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Composição forte (o todo cria a parte)</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Implementação de interface</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Polimorfismo</button>
+        </div>
+        <p class="explanation">Instanciar a parte dentro do construtor indica <strong>composição forte</strong>: o todo controla a criação da parte. Já na agregação, a parte vem de fora.</p>
+      </div>
+
+      <!-- Q17 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">17</span> Uma <strong>desvantagem</strong> da composição em relação à herança é:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Acoplamento maior</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Mais objetos e mais código de delegação a escrever</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Impossibilita polimorfismo</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Não pode ser usada em Java</button>
+        </div>
+        <p class="explanation">Composição exige mais código de “colar” (delegação) e às vezes mais objetos em memória. É um pequeno custo pela flexibilidade ganha.</p>
+      </div>
+
+      <!-- Q18 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">18</span> Sobre <strong>herança múltipla</strong> em Java, é correto afirmar:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Java permite herança múltipla de classes</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Java não permite herança múltipla de classes, mas composição pode combinar vários comportamentos</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Java permite apenas herança de interfaces</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Java permite no máximo duas superclasses</button>
+        </div>
+        <p class="explanation">Java não permite herança múltipla de classes (só de interfaces). A composição é a solução para combinar comportamentos de várias classes sem essa limitação.</p>
+      </div>
+
+      <!-- Q19 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">19</span> Em UML, o losango da composição fica:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Vazio, no lado da parte</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Preenchido, no lado do todo</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Preenchido, no lado da parte</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Vazio, no lado do todo</button>
+        </div>
+        <p class="explanation">O losango (preenchido ou vazio) fica sempre do lado do <strong>todo</strong>. Preenchido = composição forte; vazio = agregação.</p>
+      </div>
+
+      <!-- Q20 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">20</span> O padrão <strong>Strategy</strong> usa composição principalmente porque:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> É mais rápido que herança</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Permite trocar o algoritmo em tempo de execução</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Dispensa interfaces</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Elimina o polimorfismo</button>
+        </div>
+        <p class="explanation">O Strategy define uma família de algoritmos encapsulados em classes separadas e os injeta por composição. Trocar de estratégia é só trocar a referência.</p>
+      </div>
+
+      <!-- Q21 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">21</span> Um bom momento para preferir composição em vez de herança é:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Quando a relação é claramente “é-um”</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Quando a relação é “tem-um” e o comportamento pode variar</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Nunca</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Apenas com tipos primitivos</button>
+        </div>
+        <p class="explanation">Se a relação é “tem-um” (o objeto possui outro) e há chance de variação, a composição é a escolha natural. Herança só quando a relação é realmente “é-um”.</p>
+      </div>
+
+      <!-- Q22 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">22</span> O trecho <code>class Pedido { private List&lt;ItemPedido&gt; itens; }</code> é exemplo de:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Herança</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Composição</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Interface</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Classe abstrata</button>
+        </div>
+        <p class="explanation">O <code>Pedido</code> tem uma lista de <code>ItemPedido</code> como atributo — relação “tem-um”, portanto composição.</p>
+      </div>
+
+      <!-- Q23 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">23</span> O ciclo de vida do objeto-parte, na composição forte, está:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Totalmente independente do todo</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Atrelado ao ciclo de vida do todo</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Sempre no banco de dados</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Não se aplica</button>
+        </div>
+        <p class="explanation">Na composição forte, quando o todo é destruído, as partes também são. É a marca visual do losango preenchido (◆) em UML.</p>
+      </div>
+
+      <!-- Q24 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">24</span> Uma desvantagem da <strong>herança</strong> em relação à composição é:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Não permite polimorfismo</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Cria acoplamento forte entre superclasse e subclasse</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Não pode ser usada com atributos privados</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Não existe em Java</button>
+        </div>
+        <p class="explanation">A subclasse fica acoplada à implementação da superclasse. Qualquer mudança interna da superclasse pode quebrar as subclasses — a famosa “herança frágil”.</p>
+      </div>
+
+      <!-- Q25 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">25</span> Qual frase resume melhor a <strong>composição</strong>?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> “Herde tudo o que puder”</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> “Um objeto é construído a partir de outros objetos — relação tem-um”</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> “Copie e cole código entre classes”</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> “Composição e herança são idênticas”</button>
+        </div>
+        <p class="explanation">Composição = “tem-um”: o objeto é montado a partir de outros objetos, delegando operações a eles. É mais flexível e menos acoplada que herança.</p>
+      </div>
+
+    </div>
+  </section>
+
+</main>
+
+<!-- ===================== FOOTER ===================== -->
+<footer class="footer">
+  <div class="container footer-inner">
+    <span>IFMS · Professor Junior — Composição</span>
+    <a href="index.html">← Voltar para Orientação a Objetos</a>
+  </div>
+</footer>
+
+<!-- ===================== jsPDF ===================== -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<script>
+  document.documentElement.classList.add('js');
+
+  /* ---------- Tema claro / escuro ---------- */
+  (function () {
+    var root = document.documentElement;
+    var btn  = document.getElementById('theme-toggle');
+    var saved = null;
+    try { saved = localStorage.getItem('oo-theme'); } catch (e) {}
+    if (saved) root.setAttribute('data-theme', saved);
+    else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)
+      root.setAttribute('data-theme', 'dark');
+
+    btn.addEventListener('click', function () {
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('oo-theme', next); } catch (e) {}
+    });
+  })();
+
+  /* ---------- Botão tela cheia ---------- */
+  (function () {
+    var btn = document.getElementById('fs-btn');
+    function fsElement(){
+      return document.fullscreenElement || document.webkitFullscreenElement || null;
+    }
+    btn.addEventListener('click', function () {
+      try {
+        if (!fsElement()) {
+          var el = document.documentElement;
+          var req = el.requestFullscreen || el.webkitRequestFullscreen;
+          if (req) { var p = req.call(el); if (p && p.catch) p.catch(function(){}); }
+        } else {
+          var exit = document.exitFullscreen || document.webkitExitFullscreen;
+          if (exit) { var q = exit.call(document); if (q && q.catch) q.catch(function(){}); }
+        }
+      } catch (e) { console.warn('Fullscreen indisponível:', e); }
+    });
+    function sync(){
+      var on = !!fsElement();
+      btn.classList.toggle('is-fs', on);
+      btn.setAttribute('aria-label', on ? 'Sair da tela cheia' : 'Tela cheia');
+      btn.setAttribute('title', on ? 'Sair da tela cheia' : 'Tela cheia');
+    }
+    document.addEventListener('fullscreenchange', sync);
+    document.addEventListener('webkitfullscreenchange', sync);
+  })();
+
+  /* ---------- Revelação ao rolar ---------- */
+  (function () {
+    var items = document.querySelectorAll('.reveal');
+    if (!('IntersectionObserver' in window)) {
+      items.forEach(function (el) { el.classList.add('in'); });
+      return;
+    }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
+
+    items.forEach(function (el, i) {
+      el.style.transitionDelay = (i % 2) * 70 + 'ms';
+      io.observe(el);
+    });
+  })();
+
+  /* =========================================================
+     QUESTIONÁRIO INTERATIVO
+     ========================================================= */
+  (function () {
+    var items   = document.querySelectorAll('.quiz-item');
+    var total   = items.length;
+    var scoreEl = document.getElementById('quiz-score');
+    var totalEl = document.getElementById('quiz-total');
+    var barEl   = document.getElementById('quiz-progress');
+    var resetBtn= document.getElementById('quiz-reset');
+
+    var answered = 0;
+    var correct  = 0;
+
+    totalEl.textContent = total;
+
+    function updateUI() {
+      scoreEl.textContent = correct;
+      barEl.style.width = (total ? (answered / total) * 100 : 0) + '%';
+    }
+
+    items.forEach(function (item) {
+      var correctIndex = parseInt(item.getAttribute('data-correct'), 10);
+      var opts = item.querySelectorAll('.opt');
+      var exp  = item.querySelector('.explanation');
+
+      opts.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          if (item.dataset.solved === '1') return;
+          item.dataset.solved = '1';
+
+          var i = parseInt(btn.getAttribute('data-i'), 10);
+          opts.forEach(function (b) { b.classList.add('disabled'); });
+
+          if (i === correctIndex) {
+            btn.classList.add('correct');
+            correct++;
+          } else {
+            btn.classList.add('wrong');
+            if (opts[correctIndex]) opts[correctIndex].classList.add('correct');
+          }
+
+          answered++;
+          if (exp) exp.classList.add('show');
+          updateUI();
+        });
+      });
+    });
+
+    resetBtn.addEventListener('click', function () {
+      items.forEach(function (item) {
+        delete item.dataset.solved;
+        item.querySelectorAll('.opt').forEach(function (b) {
+          b.classList.remove('correct', 'wrong', 'disabled');
+        });
+        var exp = item.querySelector('.explanation');
+        if (exp) exp.classList.remove('show');
+      });
+      answered = 0;
+      correct  = 0;
+      updateUI();
+    });
+
+    updateUI();
+  })();
+
+  /* =========================================================
+     GERAÇÃO DOS SLIDES EM PDF · CAPA "Java" · TEMA VERDE
+     Cabeçalho: IFMS - Professor Junior
+     ========================================================= */
+  (function () {
+
+    function slidesData() {
+      return [
+        {
+          title: 'Composição',
+          items: [
+            { t:'p', v:'A relação “tem-um”: construir objetos complexos a partir de objetos mais simples. Alternativa mais flexível e menos acoplada que a herança.' },
+            { t:'h', v:'Agenda' },
+            { t:'b', v:[
+              'O que é composição',
+              'Composição × Herança',
+              'Composição × Agregação',
+              'Exemplo completo em Java (Carro)',
+              'Diagrama UML',
+              'Boas práticas'
+            ]}
+          ]
+        },
+        {
+          title: 'O que é composição?',
+          items: [
+            { t:'b', v:[
+              'Relação "tem-um" (has-a): o objeto contém outros objetos como atributos.',
+              'O objeto maior é o todo; os menores são as partes.',
+              'Delegação: o todo delega operações às partes.',
+              'Ciclo de vida controlado: na composição forte, as partes nascem e morrem com o todo.',
+              'Baixo acoplamento: o todo conhece apenas a interface das partes.',
+              'Flexibilidade: partes podem ser trocadas em tempo de execução.'
+            ]},
+            { t:'code', v:'public class Motor {\n    private boolean ligado;\n    public void ligar()    { ligado = true;  }\n    public void desligar() { ligado = false; }\n}\n\npublic class Carro {\n    private final Motor motor = new Motor();  // ◆\n\n    public void ligar() {\n        motor.ligar();  // delegação\n    }\n}' }
+          ]
+        },
+        {
+          title: 'Composição × Herança',
+          items: [
+            { t:'h', v:'Princípio: “prefira composição a herança” (Effective Java)' },
+            { t:'b', v:[
+              'Composição: relação "tem-um" — Carro TEM Motor.',
+              'Herança: relação "é-um" — Cachorro É UM Animal.',
+              'Composição → baixo acoplamento; Herança → acoplamento forte.',
+              'Composição → partes trocáveis em runtime; Herança → hierarquia fixa.',
+              'Composição → delegação; Herança → herança direta.',
+              'Use herança só quando a relação "é-um" for realmente verdadeira.'
+            ]},
+            { t:'code', v:'// ❌ ERRADO: Carro não é um Motor\npublic class Carro extends Motor { }\n\n// ✅ CORRETO: Carro tem um Motor\npublic class Carro {\n    private final Motor motor;\n    public Carro(int cv) {\n        this.motor = new Motor(cv);\n    }\n}' }
+          ]
+        },
+        {
+          title: 'Composição × Agregação',
+          items: [
+            { t:'h', v:'Composição forte ◆ (losango preenchido)' },
+            { t:'b', v:[
+              'Parte não existe sem o todo.',
+              'O todo cria e destrói as partes.',
+              'Exemplo: Pedido ◆— ItemPedido; Carro ◆— Motor.'
+            ]},
+            { t:'h', v:'Agregação fraca ◇ (losango vazio)' },
+            { t:'b', v:[
+              'Parte existe independentemente do todo.',
+              'O todo apenas guarda referências a partes já existentes.',
+              'Exemplo: Departamento ◇— Professor; Turma ◇— Aluno.'
+            ]},
+            { t:'code', v:'// Composição: ItemPedido nasce com o Pedido\npublic class Pedido {\n    private List<ItemPedido> itens = new ArrayList<>();\n    public void adicionar(String p, int q) {\n        itens.add(new ItemPedido(p, q));\n    }\n}\n\n// Agregação: Professor existe antes\npublic class Departamento {\n    private List<Professor> professores = new ArrayList<>();\n    public void contratar(Professor p) {\n        professores.add(p);\n    }\n}' }
+          ]
+        },
+        {
+          title: 'Exemplo completo — Carro',
+          items: [
+            { t:'code', v:'public class Motor {\n    private final int cavalos;\n    private boolean ligado;\n\n    public Motor(int cavalos) { this.cavalos = cavalos; }\n    public void ligar()     { ligado = true; }\n    public boolean isLigado() { return ligado; }\n    public int getCavalos() { return cavalos; }\n}\n\npublic class Roda {\n    private final int aro;\n    public Roda(int aro) { this.aro = aro; }\n    public int getAro() { return aro; }\n}' },
+            { t:'h', v:'O todo: Carro' },
+            { t:'code', v:'public class Carro {\n    private final String modelo;\n    private final Motor motor;         // ◆\n    private final List<Roda> rodas;    // ◆\n\n    public Carro(String modelo, int cv) {\n        this.modelo = modelo;\n        this.motor  = new Motor(cv);\n        this.rodas  = new ArrayList<>();\n        for (int i = 0; i < 4; i++)\n            rodas.add(new Roda(16));\n    }\n\n    public void ligar() {\n        motor.ligar();  // delegação\n    }\n}' }
+          ]
+        },
+        {
+          title: 'Diagrama UML — Composição',
+          items: [
+            { t:'p', v:'Losango preenchido (◆) no lado do todo. Multiplicidades indicam quantas partes a relação comporta.' },
+            { t:'diagram' }
+          ]
+        },
+        {
+          title: 'Boas práticas',
+          items: [
+            { t:'b', v:[
+              'Prefira composição a herança na dúvida.',
+              'Use composição quando a relação for “tem-um”.',
+              'Use herança só quando a relação for realmente “é-um”.',
+              'Instancie as partes dentro do todo (composição forte) sempre que possível.',
+              'Guarde referências às partes em atributos private.',
+              'Delegue operações: o todo chama a parte, não repete a lógica.',
+              'Use listas e coleções para múltiplas partes (ex.: várias rodas, vários itens).',
+              'Considere injetar as partes via construtor quando forem agregação.'
+            ]}
+          ]
+        },
+        {
+          title: 'Referências',
+          items: [
+            { t:'h', v:'Bibliografia básica' },
+            { t:'b', v:[
+              'BARNES, D. J.; KÖLLING, M. Programação Orientada a Objetos com Java. São Paulo: Pearson, 2004.',
+              'FELIZ, R. Programação Orientada a Objetos. São Paulo: Pearson, 2017.',
+              'SINTES, A. Aprenda Programação Orientada a Objetos em 21 Dias. São Paulo: Pearson, 2002.'
+            ]},
+            { t:'h', v:'Bibliografia complementar' },
+            { t:'b', v:[
+              'BARNES, D. J.; KÖLLING, M.; GOSLING, J. Programação Orientada a Objetos com Java. 4ª Ed., Pearson-Prentice Hall, 2007.',
+              'FURGERI, S. Java 7: Ensino Didático. 2ª Ed., São Paulo: Érica, 2012.',
+              'SIERRA, K.; BATES, B. Use a Cabeça! Java. Rio de Janeiro: Alta Books, 2010.',
+              'SARAIVA JR., O. Introdução à Orientação a Objetos com C++ e Python. São Paulo: Novatec, 2019.'
+            ]}
+          ]
+        }
+      ];
+    }
+
+    function gerarSlides() {
+      var jsPDF = window.jspdf.jsPDF;
+      var doc = new jsPDF({ orientation:'landscape', unit:'mm', format:'a4' });
+      var W = doc.internal.pageSize.getWidth();
+      var H = doc.internal.pageSize.getHeight();
+      var MX = 14;
+      var CW = W - MX * 2;
+
+      var y = 0, iniciado = false, pagina = 0, tituloAtual = '';
+
+      /* ---------- Rodapé ---------- */
+      function rodape() {
+        doc.setDrawColor(220, 230, 220);
+        doc.setLineWidth(0.3);
+        doc.line(MX, H - 13, W - MX, H - 13);
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(8);
+        doc.setTextColor(120, 140, 130);
+        doc.text('IFMS - Professor Junior', MX, H - 8.5);
+        doc.text(String(pagina), W - MX, H - 8.5, { align: 'right' });
+      }
+
+      /* ---------- Capa verde com título Java ---------- */
+      function capa() {
+        iniciado = true;
+        pagina = 1;
+
+        doc.setFillColor(21, 128, 61);
+        doc.rect(0, 0, W, H, 'F');
+
+        doc.setFillColor(34, 197, 94);
+        doc.circle(W - 22, 18, 38, 'F');
+        doc.setFillColor(22, 101, 52);
+        doc.circle(24, H - 18, 46, 'F');
+
+        doc.setTextColor(255, 255, 255);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(62);
+        doc.text('Java', W / 2, H / 2 - 8, { align: 'center' });
+
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(20);
+        doc.text('Composição', W / 2, H / 2 + 12, { align: 'center' });
+
+        doc.setFontSize(12);
+        doc.text('IFMS - Professor Junior', W / 2, H / 2 + 28, { align: 'center' });
+
+        doc.setFontSize(9);
+        doc.text('Slides de apresentação', W / 2, H / 2 + 37, { align: 'center' });
+      }
+
+      /* ---------- Nova página ---------- */
+      function novaPagina(titulo, continuacao) {
+        if (iniciado) {
+          if (pagina > 1) rodape();
+          doc.addPage();
+        }
+        iniciado = true;
+        pagina++;
+        tituloAtual = titulo;
+
+        doc.setFillColor(255, 255, 255);
+        doc.rect(0, 0, W, H, 'F');
+
+        doc.setFillColor(21, 128, 61);
+        doc.rect(0, 0, W, 14, 'F');
+        doc.setFillColor(34, 197, 94);
+        doc.rect(0, 14, W, 1.2, 'F');
+
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(10);
+        doc.setTextColor(255, 255, 255);
+        doc.text('IFMS - Professor Junior', MX, 9.2);
+
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(8.5);
+        doc.text('Composição em Java', W - MX, 9.2, { align: 'right' });
+
+        doc.setTextColor(17, 26, 43);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(20);
+        var linhasTitulo = doc.splitTextToSize(titulo, CW);
+        doc.text(linhasTitulo[0] || '', MX, 33);
+        if (linhasTitulo[1]) {
+          doc.setFontSize(15);
+          doc.text(linhasTitulo[1], MX, 40);
+          doc.setFillColor(21, 128, 61);
+          doc.rect(MX, 44, 26, 1.4, 'F');
+          y = 54;
+        } else {
+          doc.setFillColor(21, 128, 61);
+          doc.rect(MX, 37.5, 26, 1.4, 'F');
+          y = 48;
+        }
+
+        if (continuacao) {
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(9);
+          doc.setTextColor(120, 135, 160);
+          doc.text('(continuação)', W - MX, 33, { align: 'right' });
+        }
+      }
+
+      /* ---------- Texto ---------- */
+      function texto(t, opts) {
+        opts = opts || {};
+        var size  = opts.size  || 11;
+        var font  = opts.font  || 'helvetica';
+        var style = opts.style || 'normal';
+        var color = opts.color || [40, 52, 72];
+        var indent = opts.indent || 0;
+        var width = opts.width || (CW - indent);
+        var lh = size * 0.3528 * (opts.lh || 1.45);
+
+        doc.setFont(font, style);
+        doc.setFontSize(size);
+        doc.setTextColor(color[0], color[1], color[2]);
+
+        var linhas = doc.splitTextToSize(t, width);
+        linhas.forEach(function (linha) {
+          if (y + lh > H - 18) {
+            novaPagina(tituloAtual, true);
+            doc.setFont(font, style);
+            doc.setFontSize(size);
+            doc.setTextColor(color[0], color[1], color[2]);
+          }
+          doc.text(linha, MX + indent, y);
+          y += lh;
+        });
+
+        y += (opts.gap === undefined ? 2.5 : opts.gap);
+      }
+
+      /* ---------- Bullet ---------- */
+      function bullet(t) {
+        if (y + 6 > H - 18) novaPagina(tituloAtual, true);
+        doc.setFillColor(21, 128, 61);
+        doc.circle(MX + 1.6, y - 1.2, 0.95, 'F');
+        texto(t, { indent: 5.5, width: CW - 5.5, gap: 2.4 });
+      }
+
+      /* ---------- Código ---------- */
+      function codigo(src) {
+        var linhas = src.replace(/\t/g, '    ').split('\n');
+        var size = 8.4;
+        var lh = size * 0.3528 * 1.5;
+        var pad = 4;
+        var altura = linhas.length * lh + pad * 2;
+
+        if (y + altura > H - 18) novaPagina(tituloAtual, true);
+
+        var topo = y - 2;
+        doc.setFillColor(240, 253, 244);
+        doc.roundedRect(MX, topo, CW, altura, 2.2, 2.2, 'F');
+
+        doc.setFillColor(34, 197, 94);
+        doc.rect(MX, topo + 1, 1.6, altura - 2, 'F');
+
+        doc.setFont('courier', 'normal');
+        doc.setFontSize(size);
+        doc.setTextColor(15, 23, 42);
+
+        var ly = topo + pad + size * 0.3528 * 0.9;
+        linhas.forEach(function (l) {
+          doc.text(l, MX + 4, ly);
+          ly += lh;
+        });
+
+        y = topo + altura + 4;
+      }
+
+      /* ---------- Diagrama: composição Carro ◆ Motor / Roda ---------- */
+      function caixaClasse(x, y0, w, h, titulo, attrs, meths) {
+        doc.setFillColor(255, 255, 255);
+        doc.roundedRect(x, y0, w, h, 2, 2, 'F');
+        doc.setDrawColor(34, 197, 94);
+        doc.setLineWidth(0.4);
+        doc.roundedRect(x, y0, w, h, 2, 2, 'S');
+
+        doc.setFillColor(21, 128, 61);
+        doc.roundedRect(x, y0, w, 8, 2, 2, 'F');
+        doc.rect(x, y0 + 5, w, 3, 'F');
+
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(8);
+        doc.setTextColor(255, 255, 255);
+        doc.text(titulo, x + w / 2, y0 + 5.5, { align: 'center' });
+
+        doc.setFont('courier', 'normal');
+        doc.setFontSize(6.3);
+        doc.setTextColor(30, 41, 59);
+
+        var ay = y0 + 12;
+        attrs.forEach(function (a) { doc.text(a, x + 2, ay); ay += 3.4; });
+
+        var sepY = ay + 0.4;
+        doc.setDrawColor(200, 220, 205);
+        doc.setLineWidth(0.3);
+        doc.line(x + 1, sepY, x + w - 1, sepY);
+
+        var my = sepY + 3.6;
+        meths.forEach(function (m) { doc.text(m, x + 2, my); my += 3.4; });
+      }
+
+      function losango(x, y, cheio) {
+        if (cheio) doc.setFillColor(51, 65, 85);
+        else { doc.setFillColor(255, 255, 255); }
+        doc.setDrawColor(51, 65, 85);
+        doc.setLineWidth(0.3);
+
+        var s = 1.8;
+        doc.triangle(x - s, y, x, y - s, x + s, y, cheio ? 'F' : 'FD');
+        doc.triangle(x - s, y, x, y + s, x + s, y, cheio ? 'F' : 'FD');
+      }
+
+      function diagramaComposicao() {
+        // Carro
+        var cX = 90, cY = 52, cW = 110, cH = 58;
+        caixaClasse(cX, cY, cW, cH, 'Carro',
+          ['- modelo: String', '- motor: Motor', '- cambio: Cambio', '- rodas: List<Roda>'],
+          ['+ ligar(): void', '+ acelerar(): void']
+        );
+
+        // Motor
+        var mX = 10, mY = 138, mW = 90, mH = 40;
+        caixaClasse(mX, mY, mW, mH, 'Motor',
+          ['- cavalos: int', '- ligado: boolean'],
+          ['+ ligar(): void']
+        );
+
+        // Cambio
+        var cbX = 108, cbY = 138, cbW = 90, cbH = 40;
+        caixaClasse(cbX, cbY, cbW, cbH, 'Cambio',
+          ['- marcha: int'],
+          ['+ subir(): void']
+        );
+
+        // Roda
+        var rX = 206, rY = 138, rW = 90, rH = 40;
+        caixaClasse(rX, rY, rW, rH, 'Roda',
+          ['- aro: int'],
+          ['+ getAro(): int']
+        );
+
+        // linhas com losango preenchido do lado do Carro
+        doc.setDrawColor(51, 65, 85);
+        doc.setLineWidth(0.4);
+
+        // Carro → Motor
+        var cx_m = cX + 15, cy_m = cY + cH;
+        doc.line(cx_m, cy_m, mX + 30, mY);
+        losango(cx_m, cy_m + 2, true);
+
+        // Carro → Cambio
+        var cx_c = cX + cW / 2, cy_c = cY + cH;
+        doc.line(cx_c, cy_c, cbX + cbW / 2, cbY);
+        losango(cx_c, cy_c + 2, true);
+
+        // Carro → Roda
+        var cx_r = cX + cW - 15, cy_r = cY + cH;
+        doc.line(cx_r, cy_r, rX + 30, rY);
+        losango(cx_r, cy_r + 2, true);
+
+        // rótulos
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(6.5);
+        doc.setTextColor(90, 105, 130);
+        doc.text('1', cx_m - 4, (cy_m + mY) / 2);
+        doc.text('1', cx_c + 2, (cy_c + cbY) / 2);
+        doc.text('1', cx_r - 4, (cy_r + rY) / 2);
+        doc.text('0..4', rX + 42, rY - 4);
+
+        // legenda
+        doc.setFont('helvetica', 'italic');
+        doc.setFontSize(7);
+        doc.setTextColor(120, 135, 160);
+        doc.text('Losango preenchido (◆) do lado do Carro: composição forte — as partes pertencem ao todo.', MX, 195);
+      }
+
+      /* ---------- Montagem ---------- */
+      capa();
+
+      slidesData().forEach(function (slide) {
+        novaPagina(slide.title, false);
+
+        (slide.items || []).forEach(function (it) {
+          if (it.t === 'p') {
+            texto(it.v, { size: 11.5, color: [70, 85, 110], lh: 1.5 });
+          } else if (it.t === 'h') {
+            y += 1.5;
+            texto(it.v, { size: 12.5, style: 'bold', color: [30, 41, 59], gap: 2 });
+          } else if (it.t === 'b') {
+            it.v.forEach(bullet);
+          } else if (it.t === 'code') {
+            codigo(it.v);
+          } else if (it.t === 'diagram') {
+            diagramaComposicao();
+            y = H - 20;
+          }
+        });
+      });
+
+      rodape();
+      doc.save('composicao-ifms-professor-junior.pdf');
+    }
+
+    /* ---------- Botão PDF ---------- */
+    var btn = document.getElementById('pdf-btn');
+    btn.addEventListener('click', function () {
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        alert('A biblioteca de PDF não foi carregada. Verifique a conexão com a internet e recarregue a página.');
+        return;
+      }
+      var original = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span><span>Gerando...</span>';
+      window.setTimeout(function () {
+        try {
+          gerarSlides();
+        } catch (e) {
+          console.error(e);
+          alert('Não foi possível gerar o PDF: ' + (e && e.message ? e.message : e));
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = original;
+        }
+      }, 80);
+    });
+  })();
+</script>
+</body>
+</html>

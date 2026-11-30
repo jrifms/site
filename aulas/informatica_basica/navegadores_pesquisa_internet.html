@@ -1,0 +1,369 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Navegadores e Pesquisa na Internet — IFMS · Professor Junior</title><meta name="description" content="Material didático sobre navegadores, URLs, pesquisa na Internet, confiabilidade das informações e segurança digital."><style>
+  /* ===================== TOKENS ===================== */
+  :root{
+    --bg:            #f4f6fb;
+    --surface:       #ffffff;
+    --text:          #111a2b;
+    --muted:         #5b6b82;
+    --border:        #e2e8f2;
+    --brand:         #4f46e5;
+    --brand-2:       #0ea5e9;
+    --brand-soft:    rgba(79,70,229,.10);
+    --shadow:        0 1px 2px rgba(16,24,40,.04), 0 8px 24px rgba(16,24,40,.06);
+    --shadow-hover:  0 2px 4px rgba(16,24,40,.06), 0 18px 40px rgba(79,70,229,.18);
+    --radius:        18px;
+    --code-bg:       #0f172a;
+    --code-text:     #e2e8f0;
+  }
+  html[data-theme="dark"]{
+    --bg:            #0b1020;
+    --surface:       #141c33;
+    --text:          #e8edf9;
+    --muted:         #9aa9c4;
+    --border:        #26314f;
+    --brand:         #8b8cf7;
+    --brand-2:       #38bdf8;
+    --brand-soft:    rgba(139,140,247,.16);
+    --shadow:        0 1px 2px rgba(0,0,0,.45), 0 8px 24px rgba(0,0,0,.35);
+    --shadow-hover:  0 2px 6px rgba(0,0,0,.5), 0 18px 40px rgba(56,189,248,.20);
+    --code-bg:       #0a1124;
+    --code-text:     #dbe4f5;
+  }
+
+  /* ===================== BASE ===================== */
+  *,*::before,*::after{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  body{
+    margin:0;
+    font-family:"Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    color:var(--text);
+    background:
+      radial-gradient(900px 520px at 88% -10%, var(--brand-soft), transparent 60%),
+      radial-gradient(700px 420px at -10% 8%, rgba(14,165,233,.12), transparent 60%),
+      var(--bg);
+    background-attachment:fixed;
+    line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+    transition:background-color .3s ease, color .3s ease;
+  }
+  .container{ width:min(1120px, 100% - 2.5rem); margin-inline:auto; }
+  a{ color:inherit; text-decoration:none; }
+  section[id]{ scroll-margin-top:100px; }
+  h2,h3{ letter-spacing:-.02em; }
+
+  /* ===================== TOPBAR ===================== */
+  .topbar{
+    position:sticky; top:0; z-index:60;
+    background:color-mix(in srgb, var(--bg) 82%, transparent);
+    backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--border);
+  }
+  .topbar-inner{ display:flex; align-items:center; justify-content:space-between; gap:.75rem; padding:.65rem 0; }
+  .brand{ display:inline-flex; align-items:center; gap:.6rem; font-weight:700; font-size:.96rem; white-space:nowrap; }
+  .brand-mark{
+    display:grid; place-items:center; width:38px; height:38px; border-radius:12px;
+    background:linear-gradient(135deg, var(--brand), var(--brand-2));
+    color:#fff; font-size:.9rem; font-weight:800;
+    box-shadow:0 8px 20px rgba(79,70,229,.35);
+    flex:0 0 auto;
+  }
+  .topbar-actions{ display:flex; align-items:center; gap:.5rem; }
+  .nav{ display:flex; gap:.05rem; margin-right:.35rem; }
+  .nav a{
+    padding:.42rem .55rem; border-radius:10px; font-size:.8rem; font-weight:600;
+    color:var(--muted); transition:background-color .2s, color .2s; white-space:nowrap;
+  }
+  .nav a:hover{ background:var(--brand-soft); color:var(--brand); }
+
+  .theme-toggle{
+    display:grid; place-items:center;
+    width:40px; height:40px; border-radius:12px; flex:0 0 auto;
+    border:1px solid var(--border); background:var(--surface); color:var(--muted);
+    cursor:pointer; transition:border-color .2s, color .2s, transform .2s;
+  }
+  .theme-toggle:hover{ color:var(--brand); border-color:var(--brand); transform:translateY(-1px); }
+  .theme-toggle svg{ width:19px; height:19px; }
+  .icon-moon{ display:none; }
+  html[data-theme="dark"] .icon-moon{ display:block; }
+  html[data-theme="dark"] .icon-sun{ display:none; }
+  #fs-btn .icon-collapse{ display:none; }
+  #fs-btn.is-fs .icon-collapse{ display:block; }
+  #fs-btn.is-fs .icon-expand{ display:none; }
+
+  .action-btn{
+    display:inline-flex; align-items:center; gap:.45rem;
+    padding:.55rem .95rem; border-radius:12px; border:0;
+    background:linear-gradient(135deg, #15803d, #22c55e);
+    color:#fff; font-weight:700; font-size:.85rem; font-family:inherit;
+    cursor:pointer; box-shadow:0 8px 18px rgba(21,128,61,.30);
+    transition:transform .2s, box-shadow .2s;
+    white-space:nowrap;
+  }
+  .action-btn:hover{ transform:translateY(-1px); box-shadow:0 12px 24px rgba(21,128,61,.40); }
+  .action-btn:disabled{ opacity:.8; cursor:progress; transform:none; }
+  .action-btn svg{ width:16px; height:16px; }
+  .spinner{
+    width:14px; height:14px; border-radius:50%; display:inline-block;
+    border:2px solid rgba(255,255,255,.35); border-top-color:#fff;
+    animation:spin .7s linear infinite; vertical-align:-2px;
+  }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+
+  /* ===================== HERO ===================== */
+  .hero{ padding:clamp(2.6rem, 6.5vw, 4.8rem) 0 clamp(1.6rem, 3.5vw, 2.6rem); }
+  .eyebrow{
+    display:inline-block; padding:.4rem .85rem; border-radius:999px;
+    background:var(--brand-soft); color:var(--brand);
+    font-size:.76rem; font-weight:700; letter-spacing:.09em; text-transform:uppercase;
+  }
+  .hero h1{
+    margin:1rem 0 .9rem; font-size:clamp(2rem, 5.2vw, 3.3rem);
+    line-height:1.12; letter-spacing:-.035em; font-weight:800;
+  }
+  .grad{ background:linear-gradient(115deg, var(--brand), var(--brand-2)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .lead{ max-width:66ch; margin:0 0 1.7rem; font-size:clamp(1rem, 1.5vw, 1.1rem); color:var(--muted); }
+  .hero-actions{ display:flex; flex-wrap:wrap; gap:.7rem; }
+
+  .btn{
+    display:inline-flex; align-items:center; gap:.5rem;
+    padding:.75rem 1.25rem; border-radius:12px; font-weight:700; font-size:.92rem;
+    transition:transform .2s, box-shadow .2s, border-color .2s, color .2s;
+  }
+  .btn svg{ width:16px; height:16px; }
+  .btn-primary{ background:linear-gradient(135deg, var(--brand), var(--brand-2)); color:#fff; box-shadow:0 10px 24px rgba(79,70,229,.32); }
+  .btn-primary:hover{ transform:translateY(-2px); box-shadow:0 14px 30px rgba(79,70,229,.42); }
+  .btn-ghost{ background:var(--surface); color:var(--text); border:1px solid var(--border); }
+  .btn-ghost:hover{ transform:translateY(-2px); border-color:var(--brand); color:var(--brand); }
+
+  .chips{ display:flex; flex-wrap:wrap; gap:.5rem; margin-top:1.6rem; }
+  .chip{
+    padding:.34rem .75rem; border-radius:999px;
+    background:var(--surface); border:1px solid var(--border);
+    font-size:.79rem; font-weight:600; color:var(--muted);
+  }
+
+  /* ===================== SEÇÕES ===================== */
+  .section{ padding:clamp(1.8rem, 4vw, 2.8rem) 0; }
+  .section-head{ margin-bottom:1.5rem; }
+  .section-head h2{ margin:0 0 .4rem; font-size:clamp(1.45rem, 2.8vw, 1.95rem); font-weight:800; }
+  .section-head h2::after{
+    content:""; display:block; width:52px; height:4px; margin-top:.7rem; border-radius:999px;
+    background:linear-gradient(90deg, var(--brand), var(--brand-2));
+  }
+  .section-head p{ margin:.85rem 0 0; color:var(--muted); max-width:72ch; }
+
+  .panel{
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--radius); box-shadow:var(--shadow);
+    padding:1.45rem 1.5rem 1.3rem;
+  }
+  .panel + .panel{ margin-top:1.1rem; }
+  .panel h3{ margin:0 0 .8rem; font-size:1.05rem; font-weight:750; }
+
+  .doc-grid{ display:grid; gap:1.1rem; grid-template-columns:1.05fr .95fr; align-items:start; }
+  @media (max-width:900px){ .doc-grid{ grid-template-columns:1fr; } }
+
+  /* listas */
+  .clean{ margin:0; padding:0; list-style:none; display:grid; gap:.7rem; }
+  .clean li{ position:relative; padding-left:1.15rem; color:var(--muted); font-size:.94rem; }
+  .clean li::before{
+    content:""; position:absolute; left:0; top:.6em;
+    width:6px; height:6px; border-radius:50%;
+    background:var(--brand); opacity:.6;
+  }
+  .clean strong{ color:var(--text); }
+
+  /* tabela */
+  .table-wrap{ overflow-x:auto; border-radius:12px; border:1px solid var(--border); }
+  table{ width:100%; border-collapse:collapse; font-size:.88rem; min-width:520px; }
+  th,td{ padding:.65rem .85rem; text-align:left; border-bottom:1px solid var(--border); vertical-align:top; }
+  th{ background:var(--brand-soft); color:var(--brand); font-size:.78rem; text-transform:uppercase; letter-spacing:.06em; }
+  tbody tr:last-child td{ border-bottom:0; }
+  td code{ font-family:"Consolas",monospace; font-size:.85em; color:var(--brand); }
+
+  /* código */
+  pre.code{
+    margin:0; padding:1.1rem 1.15rem; border-radius:14px;
+    background:var(--code-bg); color:var(--code-text);
+    font-family:"Consolas","Fira Code",ui-monospace,Menlo,monospace;
+    font-size:.82rem; line-height:1.62; overflow-x:auto;
+    border:1px solid rgba(148,163,184,.16);
+    tab-size:4;
+  }
+  pre.code code{ font-family:inherit; }
+  .k{ color:#c084fc; }
+  .s{ color:#86efac; }
+  .c{ color:#94a3b8; font-style:italic; }
+  .t{ color:#7dd3fc; }
+  .n{ color:#fcd34d; }
+  .m{ color:#f0abfc; }
+  .a{ color:#fbbf24; }  /* anotação */
+
+  .note{
+    border-left:4px solid var(--brand);
+    background:var(--brand-soft);
+    padding:.85rem 1rem; border-radius:0 12px 12px 0;
+    font-size:.9rem; color:var(--text);
+  }
+  .note strong{ color:var(--brand); }
+  .note.warn{
+    border-left-color:#ef4444;
+    background:rgba(239,68,68,.10);
+  }
+  .note.warn strong{ color:#ef4444; }
+  .note.good{
+    border-left-color:#22c55e;
+    background:rgba(34,197,94,.10);
+  }
+  .note.good strong{ color:#16a34a; }
+
+  /* ===================== DIAGRAMA ===================== */
+  .diagram{
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--radius); box-shadow:var(--shadow);
+    padding:1rem; margin:0; overflow-x:auto;
+  }
+  .diagram svg{ display:block; width:100%; height:auto; min-width:660px; }
+  .diagram figcaption{ margin-top:.7rem; font-size:.82rem; color:var(--muted); }
+  .diagram figcaption strong{ color:var(--text); }
+
+  /* ===================== QUIZ ===================== */
+  .quiz-bar{
+    position:sticky; top:70px; z-index:30;
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:14px; padding:.85rem 1rem; margin-bottom:1.2rem;
+    box-shadow:var(--shadow);
+  }
+  .quiz-bar-info{ display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-bottom:.6rem; font-size:.9rem; color:var(--muted); }
+  .quiz-bar-info strong{ color:var(--brand); font-size:1.05rem; }
+  .quiz-reset{
+    padding:.4rem .85rem; border-radius:9px; border:1px solid var(--border);
+    background:var(--surface); color:var(--muted); font-weight:600;
+    font-size:.8rem; cursor:pointer; font-family:inherit;
+    transition:color .2s, border-color .2s;
+  }
+  .quiz-reset:hover{ color:var(--brand); border-color:var(--brand); }
+  .progress{ height:8px; background:var(--border); border-radius:999px; overflow:hidden; }
+  .progress-fill{
+    height:100%; width:0;
+    background:linear-gradient(90deg, var(--brand), var(--brand-2));
+    border-radius:999px; transition:width .35s ease;
+  }
+
+  .quiz-item{
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:16px; padding:1.15rem 1.25rem; box-shadow:var(--shadow);
+  }
+  .quiz-item + .quiz-item{ margin-top:.9rem; }
+  .quiz-q{ margin:0 0 .9rem; font-weight:600; font-size:.98rem; line-height:1.55; }
+  .quiz-num{
+    display:inline-grid; place-items:center;
+    min-width:28px; height:24px; padding:0 .35rem; border-radius:6px;
+    background:var(--brand-soft); color:var(--brand);
+    font-size:.76rem; font-weight:800; margin-right:.45rem; vertical-align:1px;
+  }
+  .quiz-opts{ display:grid; gap:.55rem; grid-template-columns:1fr 1fr; }
+  .opt{
+    display:flex; align-items:center; gap:.6rem;
+    padding:.65rem .8rem; border-radius:11px;
+    border:1px solid var(--border); background:var(--surface); color:var(--text);
+    font-size:.87rem; text-align:left; cursor:pointer;
+    font-family:inherit; line-height:1.4;
+    transition:border-color .2s, background-color .2s, transform .15s;
+  }
+  .opt:hover:not(.disabled){ border-color:var(--brand); background:var(--brand-soft); transform:translateY(-1px); }
+  .opt-letter{
+    display:inline-grid; place-items:center;
+    width:24px; height:24px; border-radius:7px;
+    background:var(--brand-soft); color:var(--brand);
+    font-weight:800; font-size:.75rem; flex:0 0 auto;
+  }
+  .opt.disabled{ cursor:default; }
+  .opt.correct{ border-color:#22c55e; background:rgba(34,197,94,.12); }
+  .opt.correct .opt-letter{ background:#22c55e; color:#fff; }
+  .opt.wrong{ border-color:#ef4444; background:rgba(239,68,68,.10); }
+  .opt.wrong .opt-letter{ background:#ef4444; color:#fff; }
+  .explanation{
+    display:none; margin:.9rem 0 0;
+    padding:.7rem .9rem; border-radius:10px;
+    background:var(--brand-soft); border-left:3px solid var(--brand);
+    font-size:.85rem; color:var(--text);
+  }
+  .explanation.show{ display:block; }
+  @media (max-width:720px){ .quiz-opts{ grid-template-columns:1fr; } }
+
+  /* footer */
+  .footer{ margin-top:2rem; border-top:1px solid var(--border); padding:1.8rem 0 2.4rem; color:var(--muted); font-size:.86rem; }
+  .footer-inner{ display:flex; flex-wrap:wrap; gap:.6rem 1.5rem; align-items:center; justify-content:space-between; }
+
+  /* animação */
+  .js .reveal{ opacity:0; transform:translateY(16px); }
+  .js .reveal.in{ opacity:1; transform:none; transition:opacity .55s ease, transform .55s cubic-bezier(.22,.75,.35,1); }
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior:auto; }
+    .js .reveal{ opacity:1 !important; transform:none !important; transition:none !important; }
+    *{ animation:none !important; }
+  }
+
+  /* responsivo */
+  @media (max-width:1140px){ .nav{ display:none; } }
+  @media (max-width:900px){ .action-btn span{ display:none; } .action-btn{ padding:.55rem .7rem; } }
+  @media (max-width:560px){
+    .brand-text{ display:none; }
+    .hero-actions .btn{ flex:1 1 100%; justify-content:center; }
+    .quiz-bar{ top:64px; }
+  }
+
+.topic-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+.topic-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:1.15rem;box-shadow:var(--shadow)}
+.topic-card h3{margin:.2rem 0 .5rem}.topic-card p{margin:0;color:var(--muted);font-size:.9rem}
+@media(max-width:850px){.topic-grid{grid-template-columns:1fr 1fr}}@media(max-width:560px){.topic-grid{grid-template-columns:1fr}}
+.browser-window{border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface)}
+.browser-toolbar{padding:.7rem;background:var(--brand-soft);display:flex;gap:.45rem;align-items:center}
+.browser-dot{width:9px;height:9px;border-radius:50%;background:var(--brand)}
+.browser-address{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:7px;padding:.35rem .65rem;color:var(--muted);font-size:.82rem}
+.browser-body{padding:1rem}.url-part{display:inline-block;padding:.45rem .6rem;margin:.2rem;border-radius:8px;background:var(--brand-soft);font-family:monospace;color:var(--brand);font-weight:700}
+</style></head><body id="top">
+<nav class="topbar"><div class="container topbar-inner">
+<a class="brand" href="#top"><span class="brand-mark">J</span><span class="brand-text">Informática · Internet</span></a>
+<div class="topbar-actions"><div class="nav">
+<a href="#conceito">Navegadores</a><a href="#recursos">Recursos</a><a href="#urls">URLs e busca</a><a href="#confiabilidade">Confiabilidade</a><a href="#seguranca">Segurança</a><a href="#questionario">Questionário</a></div>
+<button id="fs-btn" class="theme-toggle" type="button" aria-label="Tela cheia" title="Tela cheia"><svg class="icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg><svg class="icon-collapse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3v3a2 2 0 0 1-2 2H3M16 3v3a2 2 0 0 0 2 2h3M8 21v-3a2 2 0 0 0-2-2H3M16 21v-3a2 2 0 0 1 2-2h3"/></svg></button>
+<button id="pdf-btn" class="action-btn" type="button"><span>Slides PDF</span></button>
+<button id="theme-toggle" class="theme-toggle" type="button" aria-label="Alternar tema claro/escuro"><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+</div></div></nav>
+<header class="hero"><div class="container"><span class="eyebrow">Aula · Informática básica</span><h1><span class="grad">Navegadores e pesquisa na Internet</span></h1><p class="lead">Aprenda a utilizar navegadores, organizar páginas, compreender endereços eletrônicos, pesquisar informações e reconhecer riscos comuns durante a navegação.</p><div class="hero-actions"><a class="btn btn-primary" href="#conceito">Começar a estudar →</a><a class="btn btn-ghost" href="#questionario">Ir ao questionário</a></div><div class="chips"><span class="chip">Navegação na Web</span><span class="chip">Pesquisa eficiente</span><span class="chip">Informação confiável</span><span class="chip">Segurança digital</span></div></div></header>
+<main>
+<section class="section" id="conceito"><div class="container"><div class="section-head"><h2>1. O que são navegadores?</h2><p>O navegador é o programa utilizado para acessar, interpretar e apresentar páginas e serviços disponíveis na World Wide Web (WWW).</p></div>
+<div class="doc-grid"><div class="panel reveal"><h3>Conceito e finalidade</h3><p>Um <strong>navegador web</strong> (browser) estabelece comunicação com servidores da Internet, solicita recursos e apresenta textos, imagens, vídeos, formulários e aplicações interativas.</p><ul class="clean"><li><strong>Acessar sites:</strong> abrir páginas por endereço eletrônico ou por mecanismos de busca.</li><li><strong>Interpretar conteúdos:</strong> processar HTML, CSS e JavaScript para exibir páginas.</li><li><strong>Utilizar serviços:</strong> acessar e-mail, sistemas acadêmicos, Moodle e ferramentas online.</li><li><strong>Gerenciar a navegação:</strong> manter abas, histórico, favoritos, downloads e configurações de privacidade.</li></ul><div class="note" style="margin-top:1rem"><strong>Atenção:</strong> navegador e mecanismo de busca não são a mesma coisa. O navegador é o programa; o mecanismo de busca é um serviço utilizado para localizar conteúdos na Web.</div></div>
+<div class="panel reveal"><h3>Exemplos de navegadores</h3><div class="topic-grid" style="grid-template-columns:1fr 1fr"><div class="topic-card"><h3>Chrome</h3><p>Navegador desenvolvido pelo Google.</p></div><div class="topic-card"><h3>Firefox</h3><p>Navegador desenvolvido pela Mozilla.</p></div><div class="topic-card"><h3>Edge</h3><p>Navegador da Microsoft.</p></div><div class="topic-card"><h3>Safari</h3><p>Navegador da Apple.</p></div></div><p style="color:var(--muted);font-size:.88rem;margin-top:1rem">Apesar de interfaces diferentes, oferecem recursos semelhantes para acessar e organizar páginas da Web.</p></div></div></div></section>
+<section class="section" id="recursos"><div class="container"><div class="section-head"><h2>2. Recursos básicos de navegação</h2><p>Os navegadores oferecem ferramentas para facilitar o acesso a várias páginas, recuperar conteúdos e organizar endereços importantes.</p></div>
+<div class="panel reveal"><div class="browser-window"><div class="browser-toolbar"><span class="browser-dot"></span><span class="browser-dot"></span><span class="browser-dot"></span><div class="browser-address">https://www.exemplo.com.br</div></div><div class="browser-body"><strong>Exemplo ilustrativo de uma janela do navegador</strong><p style="color:var(--muted);margin:.4rem 0 0">A barra superior concentra controles de navegação e o campo onde se pode digitar um endereço ou uma pesquisa.</p></div></div>
+<div class="table-wrap" style="margin-top:1rem"><table><thead><tr><th>Recurso</th><th>Finalidade</th><th>Exemplo de uso</th></tr></thead><tbody><tr><td><strong>Abas</strong></td><td>Permitem abrir várias páginas na mesma janela.</td><td>Manter Moodle e uma página de pesquisa abertos.</td></tr><tr><td><strong>Favoritos</strong></td><td>Salvam endereços para acesso posterior.</td><td>Guardar o site da instituição.</td></tr><tr><td><strong>Histórico</strong></td><td>Registra páginas visitadas, conforme as configurações.</td><td>Localizar um site acessado anteriormente.</td></tr><tr><td><strong>Downloads</strong></td><td>Permitem acompanhar arquivos baixados.</td><td>Localizar um PDF transferido para o dispositivo.</td></tr></tbody></table></div></div>
+<div class="doc-grid" style="margin-top:1.1rem"><div class="panel reveal"><h3>Abas e favoritos</h3><ul class="clean"><li>Abra uma nova aba para consultar outro conteúdo sem fechar a página atual.</li><li>Organize favoritos em pastas por assunto.</li><li>Feche abas que não estão sendo utilizadas.</li><li>A sincronização entre dispositivos pode exigir uma conta; evite-a em computadores compartilhados.</li></ul></div><div class="panel reveal"><h3>Histórico e downloads</h3><ul class="clean"><li>O histórico ajuda a encontrar páginas visitadas, mas pode ser apagado ou não registrado na navegação privada.</li><li>Verifique a pasta de destino e o nome dos arquivos baixados.</li><li>Antes de abrir um arquivo, confira sua origem e se ele era esperado.</li><li>Apagar o histórico não apaga necessariamente os arquivos baixados nem os dados armazenados em sites.</li></ul></div></div></div></section>
+<section class="section" id="urls"><div class="container"><div class="section-head"><h2>3. Endereços eletrônicos (URLs) e mecanismos de busca</h2><p>Uma URL identifica o endereço de um recurso na Web. Um mecanismo de busca ajuda a encontrar páginas relacionadas aos termos informados.</p></div>
+<div class="doc-grid"><div class="panel reveal"><h3>Estrutura básica de uma URL</h3><p>Observe o exemplo:</p><div style="padding:1rem;background:var(--bg);border:1px solid var(--border);border-radius:12px;overflow-wrap:anywhere"><span class="url-part">https://</span><span class="url-part">www.exemplo.com.br</span><span class="url-part">/alunos</span><span class="url-part">?curso=info</span></div><ul class="clean" style="margin-top:1rem"><li><strong>Protocolo:</strong> <code>https://</code> indica comunicação protegida por criptografia.</li><li><strong>Domínio:</strong> <code>www.exemplo.com.br</code> identifica o domínio do site.</li><li><strong>Caminho:</strong> <code>/alunos</code> indica um recurso ou seção.</li><li><strong>Parâmetros:</strong> <code>?curso=info</code> pode transmitir informações para a página.</li></ul><div class="note warn" style="margin-top:1rem"><strong>Importante:</strong> HTTPS indica conexão criptografada; não garante, por si só, que o site seja legítimo ou que seu conteúdo seja verdadeiro.</div></div>
+<div class="panel reveal"><h3>Mecanismos de busca</h3><p>Serviços como Google e Bing indexam páginas e apresentam resultados relacionados à pesquisa.</p><ul class="clean"><li><strong>Palavras-chave:</strong> use termos específicos sobre o assunto.</li><li><strong>Expressões exatas:</strong> coloque uma expressão entre aspas para procurar aquela sequência.</li><li><strong>Refinamento:</strong> acrescente local, período ou tipo de documento.</li><li><strong>Resultados:</strong> observe título, endereço do site e resumo antes de abrir a página.</li></ul><div class="note good" style="margin-top:1rem"><strong>Exemplo:</strong> em vez de pesquisar “segurança”, experimente “segurança de senhas boas práticas”.</div></div></div>
+<div class="panel reveal" style="margin-top:1.1rem"><h3>Exemplos de pesquisa</h3><div class="table-wrap"><table><thead><tr><th>Objetivo</th><th>Pesquisa sugerida</th></tr></thead><tbody><tr><td>Encontrar material introdutório</td><td><code>introdução à informática material didático</code></td></tr><tr><td>Buscar uma frase específica</td><td><code>"cidadania digital"</code></td></tr><tr><td>Restringir por assunto e ano</td><td><code>segurança na Internet 2026</code></td></tr><tr><td>Localizar documentos PDF</td><td><code>navegadores Internet filetype:pdf</code></td></tr></tbody></table></div></div></div></section>
+<section class="section" id="confiabilidade"><div class="container"><div class="section-head"><h2>4. Como avaliar a confiabilidade das informações?</h2><p>Nem todo conteúdo publicado na Internet é correto, atualizado ou produzido por uma fonte confiável. Antes de utilizar ou compartilhar uma informação, avalie sua origem e consistência.</p></div>
+<div class="doc-grid"><div class="panel reveal"><h3>Critérios de avaliação</h3><ul class="clean"><li><strong>Autoria:</strong> é possível identificar quem escreveu? A pessoa possui conhecimento sobre o assunto?</li><li><strong>Instituição responsável:</strong> o site pertence a órgão público, universidade ou organização identificável?</li><li><strong>Data:</strong> a informação está atualizada?</li><li><strong>Evidências:</strong> o texto apresenta dados, documentos ou referências?</li><li><strong>Finalidade:</strong> pretende informar, vender, persuadir ou obter dados pessoais?</li><li><strong>Confirmação:</strong> outras fontes independentes apresentam a mesma informação?</li></ul></div>
+<div class="panel reveal"><h3>Sinais de alerta</h3><ul class="clean"><li>Títulos sensacionalistas que provocam medo ou urgência.</li><li>Afirmações extraordinárias sem fontes verificáveis.</li><li>Ausência de autoria, data ou identificação da instituição.</li><li>Imagens e trechos fora de contexto.</li><li>Endereço estranho ou conteúdo que imita outro site.</li></ul><div class="note" style="margin-top:1rem"><strong>Prática recomendada:</strong> não compartilhe imediatamente uma notícia surpreendente. Procure a publicação original e confirme em outras fontes.</div></div></div></div></section>
+<section class="section" id="seguranca"><div class="container"><div class="section-head"><h2>5. Privacidade e segurança durante a navegação</h2><p>A navegação segura depende dos recursos técnicos e das decisões do usuário. Senhas, dados pessoais e atenção aos endereços acessados são fundamentais.</p></div>
+<div class="topic-grid"><div class="topic-card reveal"><h3>Senhas</h3><p>Use senhas longas e únicas para cada serviço. Prefira gerenciadores confiáveis e ative autenticação em dois fatores sempre que possível.</p></div><div class="topic-card reveal"><h3>Privacidade</h3><p>Compartilhe apenas os dados necessários. Revise permissões de localização, câmera e microfone e encerre a sessão em computadores compartilhados.</p></div><div class="topic-card reveal"><h3>Golpes</h3><p>Desconfie de mensagens urgentes, prêmios inesperados, cobranças suspeitas e solicitações de senha ou código de verificação.</p></div></div>
+<div class="doc-grid" style="margin-top:1.1rem"><div class="panel reveal"><h3>Como reconhecer páginas suspeitas?</h3><ul class="clean"><li>Confira cuidadosamente o domínio: golpistas podem usar nomes parecidos com os de instituições conhecidas.</li><li>Desconfie de erros de escrita, ofertas improváveis e solicitações inesperadas de dados.</li><li>Evite acessar serviços por links recebidos em mensagens suspeitas; digite o endereço oficial.</li><li>Não baixe nem execute arquivos de origem desconhecida.</li><li>HTTPS é importante, mas não substitui a verificação da identidade do site.</li></ul></div><div class="panel reveal"><h3>Boas práticas de proteção</h3><ul class="clean"><li>Mantenha navegador e sistema operacional atualizados.</li><li>Utilize senhas diferentes e habilite autenticação multifator.</li><li>Não informe senhas ou códigos em solicitações inesperadas.</li><li>Revise permissões concedidas a sites e extensões.</li><li>Em dispositivos compartilhados, não salve senhas e saia das contas.</li><li>Ao identificar um golpe, não interaja com a página e procure canais oficiais.</li></ul></div></div>
+<div class="note warn" style="margin-top:1.1rem"><strong>Regra de segurança:</strong> não informe sua senha ou código de autenticação por mensagem, ligação ou formulário inesperado.</div></div></section>
+<section class="section" id="questionario"><div class="container"><div class="section-head"><h2>6. Questionário de fixação</h2><p>Responda às questões para verificar sua compreensão sobre navegadores, pesquisa, confiabilidade e segurança digital.</p></div>
+<div class="quiz-bar"><div class="quiz-bar-info"><span>Acertos: <strong id="quiz-score">0</strong> / <span id="quiz-total">0</span></span><button class="quiz-reset" id="quiz-reset" type="button">Reiniciar</button></div><div class="progress"><div class="progress-fill" id="quiz-progress"></div></div></div>
+<article class="quiz-item reveal" data-correct="1"><p class="quiz-q"><span class="quiz-num">01</span>Qual é a principal finalidade de um navegador?</p><div class="quiz-opts"><button class="opt" type="button" data-i="0"><span class="opt-letter">A</span>Criar sistemas operacionais</button><button class="opt" type="button" data-i="1"><span class="opt-letter">B</span>Acessar e apresentar páginas e serviços da Web</button><button class="opt" type="button" data-i="2"><span class="opt-letter">C</span>Substituir mecanismos de busca</button><button class="opt" type="button" data-i="3"><span class="opt-letter">D</span>Armazenar permanentemente todos os arquivos da Internet</button></div><p class="explanation">O navegador permite acessar, interpretar e apresentar conteúdos da Web.</p></article><article class="quiz-item reveal" data-correct="2"><p class="quiz-q"><span class="quiz-num">02</span>Qual alternativa diferencia corretamente navegador e mecanismo de busca?</p><div class="quiz-opts"><button class="opt" type="button" data-i="0"><span class="opt-letter">A</span>São exatamente a mesma coisa</button><button class="opt" type="button" data-i="1"><span class="opt-letter">B</span>O mecanismo de busca é o programa que abre páginas</button><button class="opt" type="button" data-i="2"><span class="opt-letter">C</span>O navegador acessa a Web; o mecanismo de busca localiza conteúdos</button><button class="opt" type="button" data-i="3"><span class="opt-letter">D</span>O navegador funciona apenas sem Internet</button></div><p class="explanation">O navegador é o aplicativo; o mecanismo de busca é um serviço de pesquisa.</p></article><article class="quiz-item reveal" data-correct="0"><p class="quiz-q"><span class="quiz-num">03</span>Para que servem os favoritos?</p><div class="quiz-opts"><button class="opt" type="button" data-i="0"><span class="opt-letter">A</span>Salvar endereços para acesso posterior</button><button class="opt" type="button" data-i="1"><span class="opt-letter">B</span>Apagar páginas visitadas</button><button class="opt" type="button" data-i="2"><span class="opt-letter">C</span>Bloquear todos os anúncios</button><button class="opt" type="button" data-i="3"><span class="opt-letter">D</span>Baixar arquivos automaticamente</button></div><p class="explanation">Favoritos guardam links de páginas importantes.</p></article><article class="quiz-item reveal" data-correct="1"><p class="quiz-q"><span class="quiz-num">04</span>Qual recurso permite consultar páginas visitadas anteriormente?</p><div class="quiz-opts"><button class="opt" type="button" data-i="0"><span class="opt-letter">A</span>Downloads</button><button class="opt" type="button" data-i="1"><span class="opt-letter">B</span>Histórico</button><button class="opt" type="button" data-i="2"><span class="opt-letter">C</span>Abas anônimas</button><button class="opt" type="button" data-i="3"><span class="opt-letter">D</span>Extensões</button></div><p class="explanation">O histórico registra páginas acessadas, conforme as configurações.</p></article><article class="quiz-item reveal" data-correct="2"><p class="quiz-q"><span class="quiz-num">05</span>Em uma URL, qual parte normalmente identifica o domínio?</p><div class="quiz-opts"><button class="opt" type="button" data-i="0"><span class="opt-letter">A</span>https://</button><button class="opt" type="button" data-i="1"><span class="opt-letter">B</span>/alunos</button><button class="opt" type="button" data-i="2"><span class="opt-letter">C</span>www.exemplo.com.br</button><button class="opt" type="button" data-i="3"><span class="opt-letter">D</span>?curso=info</button></div><p class="explanation">O domínio identifica o site ou serviço na Web.</p></article><article class="quiz-item reveal" data-correct="1"><p class="quiz-q"><span class="quiz-num">06</span>O que significa HTTPS?</p><div class="quiz-opts"><button class="opt" type="button" data-i="0"><span class="opt-letter">A</span>Que o site é necessariamente verdadeiro</button><button class="opt" type="button" data-i="1"><span class="opt-letter">B</span>Que a conexão entre navegador e servidor é criptografada</button><button class="opt" type="button" data-i="2"><span class="opt-letter">C</span>Que o site não contém golpes</button><button class="opt" type="button" data-i="3"><span class="opt-letter">D</span>Que a página não coleta dados</button></div><p class="explanation">HTTPS protege a conexão, mas não garante a legitimidade do site.</p></article><article class="quiz-item reveal" data-correct="2"><p class="quiz-q"><span class="quiz-num">07</span>Qual pesquisa tende a produzir resultados mais relevantes?</p><div class="quiz-opts"><button class="opt" type="button" data-i="0"><span class="opt-letter">A</span>informática</button><button class="opt" type="button" data-i="1"><span class="opt-letter">B</span>internet</button><button class="opt" type="button" data-i="2"><span class="opt-letter">C</span>segurança de senhas boas práticas</button><button class="opt" type="button" data-i="3"><span class="opt-letter">D</span>coisas</button></div><p class="explanation">Termos específicos ajudam a delimitar o assunto.</p></article><article class="quiz-item reveal" data-correct="1"><p class="quiz-q"><span class="quiz-num">08</span>Qual atitude ajuda a avaliar a confiabilidade de uma informação?</p><div class="quiz-opts"><button class="opt" type="button" data-i="0"><span class="opt-letter">A</span>Compartilhar imediatamente</button><button class="opt" type="button" data-i="1"><span class="opt-letter">B</span>Verificar autoria, data e evidências</button><button class="opt" type="button" data-i="2"><span class="opt-letter">C</span>Confiar apenas no título</button><button class="opt" type="button" data-i="3"><span class="opt-letter">D</span>Considerar verdadeiro todo resultado patrocinado</button></div><p class="explanation">Autoria, atualização, evidências e confirmação em outras fontes são critérios úteis.</p></article><article class="quiz-item reveal" data-correct="1"><p class="quiz-q"><span class="quiz-num">09</span>Qual é um sinal de possível golpe?</p><div class="quiz-opts"><button class="opt" type="button" data-i="0"><span class="opt-letter">A</span>Endereço oficial digitado pelo usuário</button><button class="opt" type="button" data-i="1"><span class="opt-letter">B</span>Solicitação inesperada de senha e código de autenticação</button><button class="opt" type="button" data-i="2"><span class="opt-letter">C</span>Página institucional com informações verificáveis</button><button class="opt" type="button" data-i="3"><span class="opt-letter">D</span>Uso de autenticação multifator</button></div><p class="explanation">Solicitações inesperadas de credenciais e códigos são sinais de alerta.</p></article><article class="quiz-item reveal" data-correct="2"><p class="quiz-q"><span class="quiz-num">10</span>Qual prática aumenta a segurança das contas?</p><div class="quiz-opts"><button class="opt" type="button" data-i="0"><span class="opt-letter">A</span>Usar a mesma senha em todos os sites</button><button class="opt" type="button" data-i="1"><span class="opt-letter">B</span>Compartilhar a senha com colegas</button><button class="opt" type="button" data-i="2"><span class="opt-letter">C</span>Utilizar senhas únicas e autenticação em dois fatores</button><button class="opt" type="button" data-i="3"><span class="opt-letter">D</span>Salvar a senha em computadores públicos</button></div><p class="explanation">Senhas únicas e autenticação multifator reduzem o risco de acesso indevido.</p></article>
+</div></section></main>
+<footer class="footer"><div class="container footer-inner"><span><strong>IFMS · Professor Junior</strong></span><span>Material didático · Navegadores e pesquisa na Internet</span><a href="#top">Voltar ao início ↑</a></div></footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+document.documentElement.classList.add('js');
+(function(){var root=document.documentElement,btn=document.getElementById('theme-toggle'),saved=null;try{saved=localStorage.getItem('oo-theme')}catch(e){}if(saved)root.setAttribute('data-theme',saved);else if(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)root.setAttribute('data-theme','dark');btn.addEventListener('click',function(){var next=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',next);try{localStorage.setItem('oo-theme',next)}catch(e){}})})();
+(function(){var btn=document.getElementById('fs-btn');function active(){return document.fullscreenElement||document.webkitFullscreenElement}btn.addEventListener('click',function(){var on=!!active(),fn=on?(document.exitFullscreen||document.webkitExitFullscreen):(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen);if(fn){var p=fn.call(on?document:document.documentElement);if(p&&p.catch)p.catch(function(){})}});function sync(){var on=!!active();btn.classList.toggle('is-fs',on);btn.title=on?'Sair da tela cheia':'Tela cheia'}document.addEventListener('fullscreenchange',sync);document.addEventListener('webkitfullscreenchange',sync)})();
+(function(){var els=document.querySelectorAll('.reveal');if(!('IntersectionObserver'in window)){els.forEach(function(e){e.classList.add('in')});return}var io=new IntersectionObserver(function(entries){entries.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.08});els.forEach(function(e){io.observe(e)})})();
+(function(){var items=document.querySelectorAll('.quiz-item'),total=items.length,answered=0,correct=0,score=document.getElementById('quiz-score'),totalEl=document.getElementById('quiz-total'),bar=document.getElementById('quiz-progress');totalEl.textContent=total;function update(){score.textContent=correct;bar.style.width=(answered/total*100)+'%'}items.forEach(function(item){var right=+item.dataset.correct,opts=item.querySelectorAll('.opt');opts.forEach(function(btn){btn.addEventListener('click',function(){if(item.dataset.solved)return;item.dataset.solved='1';var i=+btn.dataset.i;opts.forEach(function(b){b.classList.add('disabled')});if(i===right){btn.classList.add('correct');correct++}else{btn.classList.add('wrong');opts[right].classList.add('correct')}answered++;item.querySelector('.explanation').classList.add('show');update()})})});document.getElementById('quiz-reset').addEventListener('click',function(){items.forEach(function(item){delete item.dataset.solved;item.querySelectorAll('.opt').forEach(function(b){b.classList.remove('correct','wrong','disabled')});item.querySelector('.explanation').classList.remove('show')});answered=correct=0;update()});update()})();
+(function(){var btn=document.getElementById('pdf-btn');btn.addEventListener('click',function(){if(!window.jspdf||!window.jspdf.jsPDF){alert('A biblioteca de PDF não foi carregada. Verifique a conexão.');return}var old=btn.innerHTML;btn.disabled=true;btn.innerHTML='<span class="spinner"></span><span>Gerando...</span>';try{var doc=new window.jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4'}),W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight(),page=0;function start(title){if(page)doc.addPage();page++;doc.setFillColor(21,128,61);doc.rect(0,0,W,14,'F');doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(10);doc.text('IFMS - Professor Junior',14,9);doc.setTextColor(20,35,55);doc.setFontSize(21);doc.text(title,14,31);doc.setDrawColor(34,197,94);doc.line(14,37,W-14,37);doc.setFontSize(8);doc.setTextColor(120,130,145);doc.text(String(page),W-14,H-8,{align:'right'})}function bullets(title,lines){start(title);var y=50;doc.setFont('helvetica','normal');doc.setFontSize(15);doc.setTextColor(45,58,75);lines.forEach(function(t){doc.splitTextToSize('• '+t,W-34).forEach(function(line){if(y>H-20){start(title+' (continuação)');y=50}doc.text(line,17,y);y+=8});y+=3})}start('Navegadores e pesquisa na Internet');doc.setFontSize(16);doc.text('Material de estudo - Informática básica',14,53);doc.setFontSize(12);doc.text('Navegação, pesquisa, avaliação de informações e segurança digital.',14,65);bullets('1. Navegadores: conceito e finalidade',['Programa utilizado para acessar, interpretar e apresentar páginas e serviços da Web.','Permite acessar sites, utilizar serviços online e gerenciar a navegação.','Navegador é diferente de mecanismo de busca: um é o programa; o outro é um serviço de pesquisa.']);bullets('2. Recursos do navegador',['Abas: várias páginas na mesma janela.','Favoritos: salvam endereços para acesso posterior.','Histórico: registra páginas visitadas conforme as configurações.','Downloads: permitem acompanhar arquivos baixados.']);bullets('3. URLs e mecanismos de busca',['URL identifica o endereço de um recurso na Web.','Protocolo, domínio, caminho e parâmetros compõem partes de uma URL.','Use palavras-chave específicas, expressões entre aspas e filtros.','HTTPS protege a conexão, mas não garante que o site seja legítimo.']);bullets('4. Confiabilidade das informações',['Verifique autoria, instituição responsável, data, evidências e finalidade.','Compare a informação com outras fontes independentes e confiáveis.','Desconfie de títulos sensacionalistas e afirmações sem evidências.']);bullets('5. Privacidade e segurança',['Use senhas longas, únicas e autenticação em dois fatores.','Confira o domínio e evite links e arquivos de origem desconhecida.','Não informe senhas ou códigos em solicitações inesperadas.','Mantenha navegador e sistema atualizados e revise permissões.']);doc.save('navegadores-pesquisa-internet-ifms.pdf')}catch(e){console.error(e);alert('Erro ao gerar PDF: '+e.message)}finally{btn.disabled=false;btn.innerHTML=old}})})();
+</script></body></html>

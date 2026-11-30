@@ -1,0 +1,1835 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Encapsulamento — IFMS · Professor Junior</title>
+<meta name="description" content="Encapsulamento em Java: modificadores de acesso, getters e setters, boas práticas, diagrama UML e questionário interativo de 25 questões.">
+<style>
+  /* ===================== TOKENS ===================== */
+  :root{
+    --bg:            #f4f6fb;
+    --surface:       #ffffff;
+    --text:          #111a2b;
+    --muted:         #5b6b82;
+    --border:        #e2e8f2;
+    --brand:         #4f46e5;
+    --brand-2:       #0ea5e9;
+    --brand-soft:    rgba(79,70,229,.10);
+    --shadow:        0 1px 2px rgba(16,24,40,.04), 0 8px 24px rgba(16,24,40,.06);
+    --shadow-hover:  0 2px 4px rgba(16,24,40,.06), 0 18px 40px rgba(79,70,229,.18);
+    --radius:        18px;
+    --code-bg:       #0f172a;
+    --code-text:     #e2e8f0;
+  }
+  html[data-theme="dark"]{
+    --bg:            #0b1020;
+    --surface:       #141c33;
+    --text:          #e8edf9;
+    --muted:         #9aa9c4;
+    --border:        #26314f;
+    --brand:         #8b8cf7;
+    --brand-2:       #38bdf8;
+    --brand-soft:    rgba(139,140,247,.16);
+    --shadow:        0 1px 2px rgba(0,0,0,.45), 0 8px 24px rgba(0,0,0,.35);
+    --shadow-hover:  0 2px 6px rgba(0,0,0,.5), 0 18px 40px rgba(56,189,248,.20);
+    --code-bg:       #0a1124;
+    --code-text:     #dbe4f5;
+  }
+
+  /* ===================== BASE ===================== */
+  *,*::before,*::after{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  body{
+    margin:0;
+    font-family:"Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    color:var(--text);
+    background:
+      radial-gradient(900px 520px at 88% -10%, var(--brand-soft), transparent 60%),
+      radial-gradient(700px 420px at -10% 8%, rgba(14,165,233,.12), transparent 60%),
+      var(--bg);
+    background-attachment:fixed;
+    line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+    transition:background-color .3s ease, color .3s ease;
+  }
+  .container{ width:min(1120px, 100% - 2.5rem); margin-inline:auto; }
+  a{ color:inherit; text-decoration:none; }
+  section[id]{ scroll-margin-top:100px; }
+  h2,h3{ letter-spacing:-.02em; }
+
+  /* ===================== TOPBAR ===================== */
+  .topbar{
+    position:sticky; top:0; z-index:60;
+    background:color-mix(in srgb, var(--bg) 82%, transparent);
+    backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--border);
+  }
+  .topbar-inner{ display:flex; align-items:center; justify-content:space-between; gap:.75rem; padding:.65rem 0; }
+  .brand{ display:inline-flex; align-items:center; gap:.6rem; font-weight:700; font-size:.96rem; white-space:nowrap; }
+  .brand-mark{
+    display:grid; place-items:center; width:38px; height:38px; border-radius:12px;
+    background:linear-gradient(135deg, var(--brand), var(--brand-2));
+    color:#fff; font-size:.9rem; font-weight:800;
+    box-shadow:0 8px 20px rgba(79,70,229,.35);
+    flex:0 0 auto;
+  }
+  .topbar-actions{ display:flex; align-items:center; gap:.5rem; }
+  .nav{ display:flex; gap:.05rem; margin-right:.35rem; }
+  .nav a{
+    padding:.42rem .55rem; border-radius:10px; font-size:.8rem; font-weight:600;
+    color:var(--muted); transition:background-color .2s, color .2s; white-space:nowrap;
+  }
+  .nav a:hover{ background:var(--brand-soft); color:var(--brand); }
+
+  .theme-toggle{
+    display:grid; place-items:center;
+    width:40px; height:40px; border-radius:12px; flex:0 0 auto;
+    border:1px solid var(--border); background:var(--surface); color:var(--muted);
+    cursor:pointer; transition:border-color .2s, color .2s, transform .2s;
+  }
+  .theme-toggle:hover{ color:var(--brand); border-color:var(--brand); transform:translateY(-1px); }
+  .theme-toggle svg{ width:19px; height:19px; }
+  .icon-moon{ display:none; }
+  html[data-theme="dark"] .icon-moon{ display:block; }
+  html[data-theme="dark"] .icon-sun{ display:none; }
+  #fs-btn .icon-collapse{ display:none; }
+  #fs-btn.is-fs .icon-collapse{ display:block; }
+  #fs-btn.is-fs .icon-expand{ display:none; }
+
+  .action-btn{
+    display:inline-flex; align-items:center; gap:.45rem;
+    padding:.55rem .95rem; border-radius:12px; border:0;
+    background:linear-gradient(135deg, #15803d, #22c55e);
+    color:#fff; font-weight:700; font-size:.85rem; font-family:inherit;
+    cursor:pointer; box-shadow:0 8px 18px rgba(21,128,61,.30);
+    transition:transform .2s, box-shadow .2s;
+    white-space:nowrap;
+  }
+  .action-btn:hover{ transform:translateY(-1px); box-shadow:0 12px 24px rgba(21,128,61,.40); }
+  .action-btn:disabled{ opacity:.8; cursor:progress; transform:none; }
+  .action-btn svg{ width:16px; height:16px; }
+  .spinner{
+    width:14px; height:14px; border-radius:50%; display:inline-block;
+    border:2px solid rgba(255,255,255,.35); border-top-color:#fff;
+    animation:spin .7s linear infinite; vertical-align:-2px;
+  }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+
+  /* ===================== HERO ===================== */
+  .hero{ padding:clamp(2.6rem, 6.5vw, 4.8rem) 0 clamp(1.6rem, 3.5vw, 2.6rem); }
+  .eyebrow{
+    display:inline-block; padding:.4rem .85rem; border-radius:999px;
+    background:var(--brand-soft); color:var(--brand);
+    font-size:.76rem; font-weight:700; letter-spacing:.09em; text-transform:uppercase;
+  }
+  .hero h1{
+    margin:1rem 0 .9rem; font-size:clamp(2rem, 5.2vw, 3.3rem);
+    line-height:1.12; letter-spacing:-.035em; font-weight:800;
+  }
+  .grad{ background:linear-gradient(115deg, var(--brand), var(--brand-2)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .lead{ max-width:66ch; margin:0 0 1.7rem; font-size:clamp(1rem, 1.5vw, 1.1rem); color:var(--muted); }
+  .hero-actions{ display:flex; flex-wrap:wrap; gap:.7rem; }
+
+  .btn{
+    display:inline-flex; align-items:center; gap:.5rem;
+    padding:.75rem 1.25rem; border-radius:12px; font-weight:700; font-size:.92rem;
+    transition:transform .2s, box-shadow .2s, border-color .2s, color .2s;
+  }
+  .btn svg{ width:16px; height:16px; }
+  .btn-primary{ background:linear-gradient(135deg, var(--brand), var(--brand-2)); color:#fff; box-shadow:0 10px 24px rgba(79,70,229,.32); }
+  .btn-primary:hover{ transform:translateY(-2px); box-shadow:0 14px 30px rgba(79,70,229,.42); }
+  .btn-ghost{ background:var(--surface); color:var(--text); border:1px solid var(--border); }
+  .btn-ghost:hover{ transform:translateY(-2px); border-color:var(--brand); color:var(--brand); }
+
+  .chips{ display:flex; flex-wrap:wrap; gap:.5rem; margin-top:1.6rem; }
+  .chip{
+    padding:.34rem .75rem; border-radius:999px;
+    background:var(--surface); border:1px solid var(--border);
+    font-size:.79rem; font-weight:600; color:var(--muted);
+  }
+
+  /* ===================== SEÇÕES ===================== */
+  .section{ padding:clamp(1.8rem, 4vw, 2.8rem) 0; }
+  .section-head{ margin-bottom:1.5rem; }
+  .section-head h2{ margin:0 0 .4rem; font-size:clamp(1.45rem, 2.8vw, 1.95rem); font-weight:800; }
+  .section-head h2::after{
+    content:""; display:block; width:52px; height:4px; margin-top:.7rem; border-radius:999px;
+    background:linear-gradient(90deg, var(--brand), var(--brand-2));
+  }
+  .section-head p{ margin:.85rem 0 0; color:var(--muted); max-width:72ch; }
+
+  .panel{
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--radius); box-shadow:var(--shadow);
+    padding:1.45rem 1.5rem 1.3rem;
+  }
+  .panel + .panel{ margin-top:1.1rem; }
+  .panel h3{ margin:0 0 .8rem; font-size:1.05rem; font-weight:750; }
+
+  .doc-grid{ display:grid; gap:1.1rem; grid-template-columns:1.05fr .95fr; align-items:start; }
+  @media (max-width:900px){ .doc-grid{ grid-template-columns:1fr; } }
+
+  /* listas */
+  .clean{ margin:0; padding:0; list-style:none; display:grid; gap:.7rem; }
+  .clean li{ position:relative; padding-left:1.15rem; color:var(--muted); font-size:.94rem; }
+  .clean li::before{
+    content:""; position:absolute; left:0; top:.6em;
+    width:6px; height:6px; border-radius:50%;
+    background:var(--brand); opacity:.6;
+  }
+  .clean strong{ color:var(--text); }
+
+  /* tabela */
+  .table-wrap{ overflow-x:auto; border-radius:12px; border:1px solid var(--border); }
+  table{ width:100%; border-collapse:collapse; font-size:.88rem; min-width:520px; }
+  th,td{ padding:.65rem .85rem; text-align:left; border-bottom:1px solid var(--border); vertical-align:top; }
+  th{ background:var(--brand-soft); color:var(--brand); font-size:.78rem; text-transform:uppercase; letter-spacing:.06em; }
+  tbody tr:last-child td{ border-bottom:0; }
+  td code{ font-family:"Consolas",monospace; font-size:.85em; color:var(--brand); }
+
+  /* código */
+  pre.code{
+    margin:0; padding:1.1rem 1.15rem; border-radius:14px;
+    background:var(--code-bg); color:var(--code-text);
+    font-family:"Consolas","Fira Code",ui-monospace,Menlo,monospace;
+    font-size:.82rem; line-height:1.62; overflow-x:auto;
+    border:1px solid rgba(148,163,184,.16);
+    tab-size:4;
+  }
+  pre.code code{ font-family:inherit; }
+  .k{ color:#c084fc; }
+  .s{ color:#86efac; }
+  .c{ color:#94a3b8; font-style:italic; }
+  .t{ color:#7dd3fc; }
+  .n{ color:#fcd34d; }
+  .m{ color:#f0abfc; }
+
+  .note{
+    border-left:4px solid var(--brand);
+    background:var(--brand-soft);
+    padding:.85rem 1rem; border-radius:0 12px 12px 0;
+    font-size:.9rem; color:var(--text);
+  }
+  .note strong{ color:var(--brand); }
+  .note.warn{
+    border-left-color:#ef4444;
+    background:rgba(239,68,68,.10);
+  }
+  .note.warn strong{ color:#ef4444; }
+  .note.good{
+    border-left-color:#22c55e;
+    background:rgba(34,197,94,.10);
+  }
+  .note.good strong{ color:#16a34a; }
+
+  /* ===================== DIAGRAMA ===================== */
+  .diagram{
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--radius); box-shadow:var(--shadow);
+    padding:1rem; margin:0; overflow-x:auto;
+  }
+  .diagram svg{ display:block; width:100%; height:auto; min-width:660px; }
+  .diagram figcaption{ margin-top:.7rem; font-size:.82rem; color:var(--muted); }
+  .diagram figcaption strong{ color:var(--text); }
+
+  /* ===================== QUIZ ===================== */
+  .quiz-bar{
+    position:sticky; top:70px; z-index:30;
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:14px; padding:.85rem 1rem; margin-bottom:1.2rem;
+    box-shadow:var(--shadow);
+  }
+  .quiz-bar-info{ display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-bottom:.6rem; font-size:.9rem; color:var(--muted); }
+  .quiz-bar-info strong{ color:var(--brand); font-size:1.05rem; }
+  .quiz-reset{
+    padding:.4rem .85rem; border-radius:9px; border:1px solid var(--border);
+    background:var(--surface); color:var(--muted); font-weight:600;
+    font-size:.8rem; cursor:pointer; font-family:inherit;
+    transition:color .2s, border-color .2s;
+  }
+  .quiz-reset:hover{ color:var(--brand); border-color:var(--brand); }
+  .progress{ height:8px; background:var(--border); border-radius:999px; overflow:hidden; }
+  .progress-fill{
+    height:100%; width:0;
+    background:linear-gradient(90deg, var(--brand), var(--brand-2));
+    border-radius:999px; transition:width .35s ease;
+  }
+
+  .quiz-item{
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:16px; padding:1.15rem 1.25rem; box-shadow:var(--shadow);
+  }
+  .quiz-item + .quiz-item{ margin-top:.9rem; }
+  .quiz-q{ margin:0 0 .9rem; font-weight:600; font-size:.98rem; line-height:1.55; }
+  .quiz-num{
+    display:inline-grid; place-items:center;
+    min-width:28px; height:24px; padding:0 .35rem; border-radius:6px;
+    background:var(--brand-soft); color:var(--brand);
+    font-size:.76rem; font-weight:800; margin-right:.45rem; vertical-align:1px;
+  }
+  .quiz-opts{ display:grid; gap:.55rem; grid-template-columns:1fr 1fr; }
+  .opt{
+    display:flex; align-items:center; gap:.6rem;
+    padding:.65rem .8rem; border-radius:11px;
+    border:1px solid var(--border); background:var(--surface); color:var(--text);
+    font-size:.87rem; text-align:left; cursor:pointer;
+    font-family:inherit; line-height:1.4;
+    transition:border-color .2s, background-color .2s, transform .15s;
+  }
+  .opt:hover:not(.disabled){ border-color:var(--brand); background:var(--brand-soft); transform:translateY(-1px); }
+  .opt-letter{
+    display:inline-grid; place-items:center;
+    width:24px; height:24px; border-radius:7px;
+    background:var(--brand-soft); color:var(--brand);
+    font-weight:800; font-size:.75rem; flex:0 0 auto;
+  }
+  .opt.disabled{ cursor:default; }
+  .opt.correct{ border-color:#22c55e; background:rgba(34,197,94,.12); }
+  .opt.correct .opt-letter{ background:#22c55e; color:#fff; }
+  .opt.wrong{ border-color:#ef4444; background:rgba(239,68,68,.10); }
+  .opt.wrong .opt-letter{ background:#ef4444; color:#fff; }
+  .explanation{
+    display:none; margin:.9rem 0 0;
+    padding:.7rem .9rem; border-radius:10px;
+    background:var(--brand-soft); border-left:3px solid var(--brand);
+    font-size:.85rem; color:var(--text);
+  }
+  .explanation.show{ display:block; }
+  @media (max-width:720px){ .quiz-opts{ grid-template-columns:1fr; } }
+
+  /* footer */
+  .footer{ margin-top:2rem; border-top:1px solid var(--border); padding:1.8rem 0 2.4rem; color:var(--muted); font-size:.86rem; }
+  .footer-inner{ display:flex; flex-wrap:wrap; gap:.6rem 1.5rem; align-items:center; justify-content:space-between; }
+
+  /* animação */
+  .js .reveal{ opacity:0; transform:translateY(16px); }
+  .js .reveal.in{ opacity:1; transform:none; transition:opacity .55s ease, transform .55s cubic-bezier(.22,.75,.35,1); }
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior:auto; }
+    .js .reveal{ opacity:1 !important; transform:none !important; transition:none !important; }
+    *{ animation:none !important; }
+  }
+
+  /* responsivo */
+  @media (max-width:1140px){ .nav{ display:none; } }
+  @media (max-width:900px){ .action-btn span{ display:none; } .action-btn{ padding:.55rem .7rem; } }
+  @media (max-width:560px){
+    .brand-text{ display:none; }
+    .hero-actions .btn{ flex:1 1 100%; justify-content:center; }
+    .quiz-bar{ top:64px; }
+  }
+</style>
+</head>
+
+<body id="top">
+
+<!-- ===================== TOPBAR ===================== -->
+<nav class="topbar">
+  <div class="container topbar-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">J</span>
+      <span class="brand-text">OO · Encapsulamento</span>
+    </a>
+
+    <div class="topbar-actions">
+      <div class="nav">
+        <a href="#conceito">Conceito</a>
+        <a href="#modificadores">Modificadores</a>
+        <a href="#getters">Getters/Setters</a>
+        <a href="#exemplo">Exemplo</a>
+        <a href="#diagrama">Diagrama</a>
+        <a href="#questionario">Questionário</a>
+      </div>
+
+      <button id="fs-btn" class="theme-toggle" type="button" aria-label="Tela cheia" title="Tela cheia">
+        <svg class="icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/>
+        </svg>
+        <svg class="icon-collapse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M8 3v3a2 2 0 0 1-2 2H3M16 3v3a2 2 0 0 0 2 2h3M8 21v-3a2 2 0 0 0-2-2H3M16 21v-3a2 2 0 0 1 2-2h3"/>
+        </svg>
+      </button>
+
+      <button id="pdf-btn" class="action-btn" type="button" title="Gerar slides em PDF">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <path d="M14 2v6h6M9 15h6M9 11h3"/>
+        </svg>
+        <span>Slides PDF</span>
+      </button>
+
+      <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Alternar tema claro/escuro">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>
+        </svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- ===================== HERO ===================== -->
+<header class="hero">
+  <div class="container">
+    <span class="eyebrow">Aula · Pilares da POO</span>
+    <h1><span class="grad">Encapsulamento</span></h1>
+    <p class="lead">
+      O pilar da orientação a objetos que protege o estado interno dos objetos: como esconder
+      os atributos, expor apenas o necessário por meio de uma interface pública, validar dados
+      e garantir que o objeto permaneça sempre consistente.
+    </p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#conceito">
+        Começar pelo conceito
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+      <a class="btn btn-ghost" href="#diagrama">Ver o diagrama</a>
+    </div>
+    <div class="chips">
+      <span class="chip">Java 17 LTS</span>
+      <span class="chip">private · public · protected</span>
+      <span class="chip">Getters e setters</span>
+      <span class="chip">25 questões objetivas</span>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <!-- ===================== CONCEITO ===================== -->
+  <section class="section" id="conceito">
+    <div class="container">
+      <div class="section-head">
+        <h2>O que é encapsulamento?</h2>
+        <p>Encapsular significa <strong>esconder o estado interno</strong> de um objeto e permitir acesso apenas por meio de métodos públicos. O objeto se torna uma “caixa-preta”: quem o usa não precisa (nem deve) conhecer seus detalhes internos.</p>
+      </div>
+
+      <div class="doc-grid">
+        <div class="panel reveal">
+          <h3>Por que encapsular?</h3>
+          <ul class="clean">
+            <li><strong>Proteção do estado:</strong> atributos só podem ser alterados por métodos que validam os valores.</li>
+            <li><strong>Consistência:</strong> garante que o objeto nunca fique em estado inválido (ex.: saldo negativo, idade negativa).</li>
+            <li><strong>Acoplamento reduzido:</strong> o código cliente depende do comportamento, não da estrutura interna.</li>
+            <li><strong>Evolução segura:</strong> você pode mudar a implementação sem quebrar quem usa a classe.</li>
+            <li><strong>Segurança:</strong> impede alterações acidentais ou maliciosas em dados sensíveis.</li>
+          </ul>
+
+          <div class="note" style="margin-top:1rem">
+            <strong>Analogia:</strong> um controle remoto de TV. Você aperta o botão “aumentar volume” sem saber como o circuito interno funciona. A “interface” (botões) esconde a “implementação” (eletrônica).
+          </div>
+        </div>
+
+        <div class="panel reveal">
+          <h3>Encapsulamento em Java</h3>
+<pre class="code"><code><span class="c">// ❌ Sem encapsulamento</span>
+<span class="k">public class</span> <span class="t">Conta</span> {
+    <span class="k">public double</span> saldo;   <span class="c">// qualquer um altera!</span>
+}
+
+<span class="c">// uso externo perigoso:</span>
+conta.saldo = -<span class="n">9999.00</span>;  <span class="c">// estado inválido</span>
+
+<span class="c">// ✅ Com encapsulamento</span>
+<span class="k">public class</span> <span class="t">Conta</span> {
+    <span class="k">private double</span> saldo;  <span class="c">// protegido</span>
+
+    <span class="k">public void</span> <span class="m">depositar</span>(<span class="k">double</span> valor) {
+        <span class="k">if</span> (valor &gt; <span class="n">0</span>) saldo += valor;
+    }
+
+    <span class="k">public double</span> <span class="m">getSaldo</span>() {
+        <span class="k">return</span> saldo;
+    }
+}</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== MODIFICADORES ===================== -->
+  <section class="section" id="modificadores">
+    <div class="container">
+      <div class="section-head">
+        <h2>Modificadores de acesso</h2>
+        <p>Em Java, o encapsulamento é implementado por meio de quatro níveis de visibilidade. Do <strong>mais restritivo</strong> ao <strong>mais aberto</strong>: <code>private</code> → <em>default</em> → <code>protected</code> → <code>public</code>.</p>
+      </div>
+
+      <div class="panel reveal">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Modificador</th>
+                <th>Símbolo UML</th>
+                <th>Quem acessa</th>
+                <th>Uso típico</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>private</code></td>
+                <td style="font-family:monospace;font-weight:700;">-</td>
+                <td>Apenas a própria classe</td>
+                <td>Atributos e métodos auxiliares</td>
+              </tr>
+              <tr>
+                <td><em>default</em> (sem modificador)</td>
+                <td style="font-family:monospace;font-weight:700;">~</td>
+                <td>Classes do mesmo pacote</td>
+                <td>Uso restrito ao pacote</td>
+              </tr>
+              <tr>
+                <td><code>protected</code></td>
+                <td style="font-family:monospace;font-weight:700;">#</td>
+                <td>Mesmo pacote + subclasses</td>
+                <td>Herança controlada</td>
+              </tr>
+              <tr>
+                <td><code>public</code></td>
+                <td style="font-family:monospace;font-weight:700;">+</td>
+                <td>Qualquer classe, em qualquer pacote</td>
+                <td>Interface pública (API)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="note" style="margin-top:1rem">
+          <strong>Regra prática:</strong> comece pelos atributos como <code>private</code> e vá abrindo o acesso só quando necessário. Prefira sempre o menor nível de visibilidade que satisfaça o requisito.
+        </div>
+      </div>
+
+      <div class="doc-grid" style="margin-top:1.1rem">
+        <div class="panel reveal">
+          <h3>Aplicação nas classes</h3>
+          <ul class="clean">
+            <li><strong>Atributos:</strong> sempre <code>private</code> (ou no máximo <code>protected</code> em hierarquias específicas).</li>
+            <li><strong>Métodos de leitura e alteração:</strong> <code>public</code> — formam a interface da classe.</li>
+            <li><strong>Métodos auxiliares:</strong> <code>private</code> — só fazem sentido internamente.</li>
+            <li><strong>Constantes:</strong> <code>public static final</code> quando representam valores de domínio.</li>
+            <li><strong>Construtores:</strong> geralmente <code>public</code>; <code>private</code> em padrões como <em>Singleton</em>.</li>
+          </ul>
+        </div>
+
+        <div class="panel reveal">
+          <h3>Aplicação no código</h3>
+<pre class="code"><code><span class="k">public class</span> <span class="t">Conta</span> {
+
+    <span class="c">// atributos: private</span>
+    <span class="k">private</span> <span class="t">String</span> titular;
+    <span class="k">private double</span> saldo;
+
+    <span class="c">// constante pública</span>
+    <span class="k">public static final double</span> TAXA = <span class="n">0.02</span>;
+
+    <span class="c">// método auxiliar: private</span>
+    <span class="k">private boolean</span> <span class="m">temSaldo</span>(<span class="k">double</span> v) {
+        <span class="k">return</span> v &lt;= saldo;
+    }
+
+    <span class="c">// métodos públicos: interface</span>
+    <span class="k">public boolean</span> <span class="m">sacar</span>(<span class="k">double</span> v) {
+        <span class="k">if</span> (v &gt; <span class="n">0</span> &amp;&amp; <span class="m">temSaldo</span>(v)) {
+            saldo -= v;
+            <span class="k">return true</span>;
+        }
+        <span class="k">return false</span>;
+    }
+}</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== GETTERS E SETTERS ===================== -->
+  <section class="section" id="getters">
+    <div class="container">
+      <div class="section-head">
+        <h2>Getters e setters</h2>
+        <p>São os métodos públicos que dão acesso controlado aos atributos privados. <strong>Getters</strong> leem o valor; <strong>setters</strong> o alteram com validação.</p>
+      </div>
+
+      <div class="doc-grid">
+        <div class="panel reveal">
+          <h3>Boas práticas</h3>
+          <ul class="clean">
+            <li><strong>Getter:</strong> apenas retorna o valor; nomes no padrão <code>getNome()</code> / <code>isAtivo()</code> para booleanos.</li>
+            <li><strong>Setter:</strong> valida o valor antes de atribuir — nunca aceite dados inválidos.</li>
+            <li><strong>Nem todo atributo precisa de setter:</strong> <code>id</code>, <code>cpf</code> e <code>dataNascimento</code> costumam ser imutáveis após a criação.</li>
+            <li><strong>Getters de coleções:</strong> retorne uma cópia (<code>List.copyOf</code>) ou visão não modificável — nunca a lista interna.</li>
+            <li><strong>Prefira imutabilidade:</strong> se possível, use <code>final</code> nos atributos e forneça apenas getters.</li>
+            <li><strong>Evite setters que não fazem sentido:</strong> um método como <code>setSaldo(double)</code> quebra o encapsulamento da regra de negócio.</li>
+          </ul>
+        </div>
+
+        <div class="panel reveal">
+          <h3>Exemplo de getter e setter</h3>
+<pre class="code"><code><span class="k">public class</span> <span class="t">Aluno</span> {
+
+    <span class="k">private</span> <span class="t">String</span> nome;
+    <span class="k">private double</span> nota;
+    <span class="k">private boolean</span> ativo;
+
+    <span class="c">// getter simples</span>
+    <span class="k">public</span> <span class="t">String</span> <span class="m">getNome</span>() {
+        <span class="k">return</span> nome;
+    }
+
+    <span class="c">// setter com validação</span>
+    <span class="k">public void</span> <span class="m">setNome</span>(<span class="t">String</span> nome) {
+        <span class="k">if</span> (nome == <span class="k">null</span> || nome.<span class="m">isBlank</span>()) {
+            <span class="k">throw new</span> <span class="t">IllegalArgumentException</span>(
+                <span class="s">"Nome não pode ser vazio"</span>);
+        }
+        <span class="k">this</span>.nome = nome.<span class="m">trim</span>();
+    }
+
+    <span class="c">// getter / setter de nota (0 a 10)</span>
+    <span class="k">public double</span> <span class="m">getNota</span>() { <span class="k">return</span> nota; }
+
+    <span class="k">public void</span> <span class="m">setNota</span>(<span class="k">double</span> nota) {
+        <span class="k">if</span> (nota &lt; <span class="n">0</span> || nota &gt; <span class="n">10</span>) {
+            <span class="k">throw new</span> <span class="t">IllegalArgumentException</span>(
+                <span class="s">"Nota deve estar entre 0 e 10"</span>);
+        }
+        <span class="k">this</span>.nota = nota;
+    }
+
+    <span class="c">// getter para boolean: prefixo "is"</span>
+    <span class="k">public boolean</span> <span class="m">isAtivo</span>() { <span class="k">return</span> ativo; }
+}</code></pre>
+        </div>
+      </div>
+
+      <div class="panel reveal" style="margin-top:1.1rem">
+        <h3>Quando <em>não</em> gerar setter</h3>
+        <ul class="clean">
+          <li><strong>Identificadores imutáveis:</strong> <code>id</code>, <code>cpf</code>, <code>matricula</code> não deveriam mudar depois da criação.</li>
+          <li><strong>Datas de criação/registro:</strong> <code>dataCadastro</code> deve ficar registrada uma única vez.</li>
+          <li><strong>Estado derivado:</strong> atributos como <code>media</code> ou <code>total</code> devem ser <em>calculados</em> por métodos, não “setados” de fora.</li>
+          <li><strong>Coleções internas:</strong> exponha <code>adicionarAluno()</code> / <code>listarAlunos()</code> em vez de <code>setAlunos(List)</code> — isso permite validar cada operação.</li>
+        </ul>
+        <div class="note" style="margin-top:1rem">
+          <strong>Lembre-se:</strong> gerar getters e setters automaticamente para tudo não é encapsular — é apenas <em>abrir a porta com outro nome</em>. O encapsulamento verdadeiro está na <strong>validação e nas regras de negócio</strong> dentro dos métodos.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== EXEMPLO COMPLETO ===================== -->
+  <section class="section" id="exemplo">
+    <div class="container">
+      <div class="section-head">
+        <h2>Exemplo completo — ContaBancária</h2>
+        <p>Compare as duas versões: uma classe <strong>sem</strong> encapsulamento e a mesma classe <strong>com</strong> encapsulamento aplicado. Note como a segunda protege o saldo e centraliza as regras de negócio.</p>
+      </div>
+
+      <div class="doc-grid">
+        <div class="panel reveal">
+          <h3>❌ Sem encapsulamento</h3>
+<pre class="code"><code><span class="k">public class</span> <span class="t">Conta</span> {
+
+    <span class="c">// atributos públicos: qualquer um mexe</span>
+    <span class="k">public</span> <span class="t">String</span> titular;
+    <span class="k">public double</span> saldo;
+
+    <span class="c">// sem regra de negócio</span>
+    <span class="c">// o saldo pode ficar negativo</span>
+}
+
+<span class="c">// Uso externo (fora da classe):</span>
+<span class="t">Conta</span> c = <span class="k">new</span> <span class="t">Conta</span>();
+c.saldo = <span class="n">1000</span>;
+c.saldo = -<span class="n">500</span>;   <span class="c">// estado inválido!</span>
+
+<span class="c">// Também pode ser alterado acidentalmente</span>
+<span class="c">// por qualquer parte do sistema.</span></code></pre>
+          <div class="note warn" style="margin-top:1rem">
+            <strong>Problemas:</strong> estado inconsistente, regras de negócio espalhadas, impossível evoluir a classe sem quebrar o código cliente.
+          </div>
+        </div>
+
+        <div class="panel reveal">
+          <h3>✅ Com encapsulamento</h3>
+<pre class="code"><code><span class="k">public class</span> <span class="t">Conta</span> {
+
+    <span class="k">private final</span> <span class="t">String</span> titular;
+    <span class="k">private double</span> saldo;
+
+    <span class="k">public</span> <span class="m">Conta</span>(<span class="t">String</span> titular) {
+        <span class="k">if</span> (titular == <span class="k">null</span> || titular.<span class="m">isBlank</span>())
+            <span class="k">throw new</span> <span class="t">IllegalArgumentException</span>(<span class="s">"Titular inválido"</span>);
+        <span class="k">this</span>.titular = titular;
+        <span class="k">this</span>.saldo = <span class="n">0.0</span>;
+    }
+
+    <span class="k">public void</span> <span class="m">depositar</span>(<span class="k">double</span> valor) {
+        <span class="k">if</span> (valor &lt;= <span class="n">0</span>)
+            <span class="k">throw new</span> <span class="t">IllegalArgumentException</span>(<span class="s">"Valor inválido"</span>);
+        saldo += valor;
+    }
+
+    <span class="k">public boolean</span> <span class="m">sacar</span>(<span class="k">double</span> valor) {
+        <span class="k">if</span> (valor &lt;= <span class="n">0</span> || valor &gt; saldo) <span class="k">return false</span>;
+        saldo -= valor;
+        <span class="k">return true</span>;
+    }
+
+    <span class="k">public double</span> <span class="m">getSaldo</span>() { <span class="k">return</span> saldo; }
+    <span class="k">public</span> <span class="t">String</span> <span class="m">getTitular</span>() { <span class="k">return</span> titular; }
+    <span class="c">// Não há setSaldo(): regra de negócio!</span>
+}</code></pre>
+          <div class="note good" style="margin-top:1rem">
+            <strong>Ganhos:</strong> saldo nunca fica negativo, validações centralizadas, o titular não muda e a classe pode evoluir sem afetar quem a usa.
+          </div>
+        </div>
+      </div>
+
+      <div class="panel reveal" style="margin-top:1.1rem">
+        <h3>Uso da classe encapsulada</h3>
+<pre class="code"><code><span class="t">Conta</span> c = <span class="k">new</span> <span class="t">Conta</span>(<span class="s">"Ana"</span>);
+
+c.<span class="m">depositar</span>(<span class="n">1000.00</span>);            <span class="c">// ok</span>
+c.<span class="m">sacar</span>(<span class="n">150.00</span>);                 <span class="c">// true</span>
+c.<span class="m">sacar</span>(<span class="n">5000.00</span>);                <span class="c">// false (saldo insuficiente)</span>
+
+<span class="t">System</span>.out.<span class="m">println</span>(c.<span class="m">getSaldo</span>());   <span class="c">// 850.00</span>
+<span class="t">System</span>.out.<span class="m">println</span>(c.<span class="m">getTitular</span>()); <span class="c">// Ana</span>
+
+<span class="c">// c.setSaldo(-9999); // ERRO: não existe</span>
+<span class="c">// c.saldo = -9999;   // ERRO: campo private</span></code></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== DIAGRAMA ===================== -->
+  <section class="section" id="diagrama">
+    <div class="container">
+      <div class="section-head">
+        <h2>Diagrama de encapsulamento</h2>
+        <p>Representação visual dos modificadores de acesso na notação UML e da diferença entre uma classe <strong>sem</strong> e <strong>com</strong> encapsulamento.</p>
+      </div>
+
+      <div class="panel reveal">
+        <h3>Como ler a notação UML</h3>
+        <ul class="clean">
+          <li>Cada membro (atributo ou método) traz um <strong>símbolo de visibilidade</strong> antes do nome.</li>
+          <li><strong>-</strong> (menos): <code>private</code> — visível apenas dentro da classe.</li>
+          <li><strong>~</strong> (til): <em>default</em> (pacote) — visível no mesmo pacote.</li>
+          <li><strong>#</strong> (cerquilha): <code>protected</code> — pacote + subclasses.</li>
+          <li><strong>+</strong> (mais): <code>public</code> — visível para qualquer classe.</li>
+          <li>Atributos costumam ser <strong>-</strong> e métodos públicos <strong>+</strong>: é a marca visual do encapsulamento.</li>
+        </ul>
+      </div>
+
+      <!-- Figura 1: classe encapsulada -->
+      <figure class="diagram reveal" style="margin-top:1.1rem">
+        <svg viewBox="0 0 860 360" role="img" aria-labelledby="fig1Title fig1Desc">
+          <title id="fig1Title">Classe ContaBancaria encapsulada em UML</title>
+          <desc id="fig1Desc">Caixa da classe ContaBancaria com atributos private e métodos public, mais uma legenda de visibilidade.</desc>
+          <defs>
+            <style>
+              .e-box{ fill:var(--surface); stroke:var(--border); stroke-width:1.6; }
+              .e-head{ fill:var(--brand-soft); }
+              .e-title{ fill:var(--brand); font:700 15px "Segoe UI", system-ui, sans-serif; }
+              .e-txt{ fill:var(--text); font:12px "Consolas", ui-monospace, monospace; }
+              .e-line{ stroke:var(--border); stroke-width:1.2; }
+              .e-anno{ fill:var(--muted); font:italic 11.5px "Segoe UI", system-ui, sans-serif; }
+              .e-lead{ stroke:var(--brand); stroke-width:1.2; stroke-dasharray:3 3; fill:none; }
+              .e-leg{ fill:var(--muted); font:11.5px "Segoe UI", system-ui, sans-serif; }
+              .e-sym{ font-weight:800; font-size:13px; fill:var(--brand); }
+            </style>
+          </defs>
+
+          <!-- legenda à esquerda -->
+          <text class="e-anno" x="40" y="34">Símbolos de visibilidade</text>
+          <text class="e-sym" x="40" y="66">-</text>
+          <text class="e-leg" x="62" y="66">private (só a classe)</text>
+          <text class="e-sym" x="40" y="90">~</text>
+          <text class="e-leg" x="62" y="90">default (pacote)</text>
+          <text class="e-sym" x="40" y="114">#</text>
+          <text class="e-leg" x="62" y="114">protected (pacote + subclasses)</text>
+          <text class="e-sym" x="40" y="138">+</text>
+          <text class="e-leg" x="62" y="138">public (todos)</text>
+
+          <!-- caixa da classe -->
+          <rect class="e-box" x="400" y="30" width="330" height="290" rx="8"/>
+          <rect class="e-head" x="400" y="30" width="330" height="48" rx="8"/>
+          <rect class="e-head" x="400" y="64" width="330" height="14"/>
+          <text class="e-title" x="565" y="60" text-anchor="middle">ContaBancaria</text>
+
+          <!-- atributos -->
+          <text class="e-txt" x="416" y="106">- titular: String</text>
+          <text class="e-txt" x="416" y="128">- numero: int</text>
+          <text class="e-txt" x="416" y="150">- saldo: double</text>
+          <line class="e-line" x1="400" y1="164" x2="730" y2="164"/>
+
+          <!-- métodos -->
+          <text class="e-txt" x="416" y="188">+ depositar(valor: double): void</text>
+          <text class="e-txt" x="416" y="210">+ sacar(valor: double): boolean</text>
+          <text class="e-txt" x="416" y="232">+ getSaldo(): double</text>
+          <text class="e-txt" x="416" y="254">+ getTitular(): String</text>
+          <text class="e-txt" x="416" y="276">- validarValor(v: double): boolean</text>
+
+          <!-- anotações -->
+          <text class="e-anno" x="40" y="200" text-anchor="start">Atributos protegidos</text>
+          <line class="e-lead" x1="168" y1="198" x2="396" y2="140"/>
+
+          <text class="e-anno" x="40" y="290" text-anchor="start">Interface pública</text>
+          <line class="e-lead" x1="148" y1="288" x2="396" y2="240"/>
+
+          <text class="e-anno" x="760" y="200" text-anchor="end">Método auxiliar</text>
+          <text class="e-anno" x="760" y="216" text-anchor="end">(só uso interno)</text>
+          <line class="e-lead" x1="654" y1="200" x2="734" y2="278"/>
+        </svg>
+        <figcaption><strong>Figura 1 — Classe encapsulada em UML.</strong> Atributos com <code>-</code> (private) e a interface pública com <code>+</code>. Métodos auxiliares permanecem <code>private</code>.</figcaption>
+      </figure>
+
+      <!-- Figura 2: antes x depois -->
+      <figure class="diagram reveal" style="margin-top:1.1rem">
+        <svg viewBox="0 0 860 420" role="img" aria-labelledby="fig2Title fig2Desc">
+          <title id="fig2Title">Comparação entre classe sem e com encapsulamento</title>
+          <desc id="fig2Desc">À esquerda, classe Aluno com atributos públicos acessados diretamente. À direita, classe Aluno com atributos privados acessados via getters e setters.</desc>
+          <defs>
+            <style>
+              .c-box{ fill:var(--surface); stroke:var(--border); stroke-width:1.6; }
+              .c-head-bad{ fill:rgba(239,68,68,.12); }
+              .c-head-good{ fill:rgba(34,197,94,.12); }
+              .c-title-bad{ fill:#dc2626; font:700 13px "Segoe UI", system-ui, sans-serif; }
+              .c-title-good{ fill:#16a34a; font:700 13px "Segoe UI", system-ui, sans-serif; }
+              .c-txt{ fill:var(--text); font:11.5px "Consolas", ui-monospace, monospace; }
+              .c-line{ stroke:var(--border); stroke-width:1.2; }
+              .c-arrow{ stroke:#dc2626; stroke-width:1.4; fill:none; }
+              .c-arrow-g{ stroke:#16a34a; stroke-width:1.4; fill:none; }
+              .c-lbl-bad{ fill:#dc2626; font:600 11px "Segoe UI", system-ui, sans-serif; }
+              .c-lbl-good{ fill:#16a34a; font:600 11px "Segoe UI", system-ui, sans-serif; }
+              .c-client{ fill:var(--surface); stroke:var(--border); stroke-width:1.4; }
+              .c-client-txt{ fill:var(--text); font:11.5px "Segoe UI", system-ui, sans-serif; font-weight:600; }
+            </style>
+            <marker id="arrBad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/>
+            </marker>
+            <marker id="arrGood" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="#16a34a"/>
+            </marker>
+          </defs>
+
+          <!-- ===== Lado esquerdo: sem encapsulamento ===== -->
+          <text class="c-title-bad" x="30" y="28" font-size="14">❌ Sem encapsulamento</text>
+
+          <!-- cliente -->
+          <rect class="c-client" x="30" y="60" width="150" height="52" rx="8"/>
+          <text class="c-client-txt" x="105" y="82" text-anchor="middle">Código cliente</text>
+          <text class="c-client-txt" x="105" y="100" text-anchor="middle" font-family="monospace" font-size="10.5">conta.saldo = -500;</text>
+
+          <line class="c-arrow" x1="180" y1="86" x2="248" y2="86" marker-end="url(#arrBad)"/>
+          <text class="c-lbl-bad" x="214" y="80" text-anchor="middle">acesso</text>
+          <text class="c-lbl-bad" x="214" y="106" text-anchor="middle">direto</text>
+
+          <!-- classe -->
+          <rect class="c-box" x="250" y="34" width="150" height="290" rx="8"/>
+          <rect class="c-head-bad" x="250" y="34" width="150" height="40" rx="8"/>
+          <rect class="c-head-bad" x="250" y="62" width="150" height="12"/>
+          <text class="c-title-bad" x="325" y="58" text-anchor="middle">Aluno</text>
+
+          <line class="c-line" x1="250" y1="74" x2="400" y2="74"/>
+          <text class="c-txt" x="260" y="96">+ nome: String</text>
+          <text class="c-txt" x="260" y="116">+ nota1: double</text>
+          <text class="c-txt" x="260" y="136">+ nota2: double</text>
+          <text class="c-txt" x="260" y="156">+ faltas: int</text>
+
+          <line class="c-line" x1="250" y1="172" x2="400" y2="172"/>
+          <text class="c-txt" x="260" y="194">+ calcularMedia(): double</text>
+
+          <!-- aviso -->
+          <text class="c-lbl-bad" x="325" y="350" text-anchor="middle" font-size="10.5">⚠ estado pode ficar inválido</text>
+
+          <!-- divisória -->
+          <line x1="430" y1="30" x2="430" y2="396" stroke="var(--border)" stroke-width="1.5" stroke-dasharray="4 4"/>
+
+          <!-- ===== Lado direito: com encapsulamento ===== -->
+          <text class="c-title-good" x="460" y="28" font-size="14">✅ Com encapsulamento</text>
+
+          <!-- cliente -->
+          <rect class="c-client" x="460" y="60" width="150" height="52" rx="8"/>
+          <text class="c-client-txt" x="535" y="82" text-anchor="middle">Código cliente</text>
+          <text class="c-client-txt" x="535" y="100" text-anchor="middle" font-family="monospace" font-size="10.5">aluno.setNota1(8.5);</text>
+
+          <line class="c-arrow-g" x1="610" y1="86" x2="678" y2="86" marker-end="url(#arrGood)"/>
+          <text class="c-lbl-good" x="644" y="80" text-anchor="middle">chama</text>
+          <text class="c-lbl-good" x="644" y="106" text-anchor="middle">método</text>
+
+          <!-- classe -->
+          <rect class="c-box" x="680" y="34" width="160" height="290" rx="8"/>
+          <rect class="c-head-good" x="680" y="34" width="160" height="40" rx="8"/>
+          <rect class="c-head-good" x="680" y="62" width="160" height="12"/>
+          <text class="c-title-good" x="760" y="58" text-anchor="middle">Aluno</text>
+
+          <line class="c-line" x1="680" y1="74" x2="840" y2="74"/>
+          <text class="c-txt" x="690" y="96">- nome: String</text>
+          <text class="c-txt" x="690" y="116">- nota1: double</text>
+          <text class="c-txt" x="690" y="136">- nota2: double</text>
+          <text class="c-txt" x="690" y="156">- faltas: int</text>
+
+          <line class="c-line" x1="680" y1="172" x2="840" y2="172"/>
+          <text class="c-txt" x="690" y="192">+ getNome(): String</text>
+          <text class="c-txt" x="690" y="212">+ setNota1(n: double): void</text>
+          <text class="c-txt" x="690" y="232">+ setNota2(n: double): void</text>
+          <text class="c-txt" x="690" y="252">+ calcularMedia(): double</text>
+
+          <text class="c-lbl-good" x="760" y="350" text-anchor="middle" font-size="10.5">✔ setter valida e mantém o estado</text>
+        </svg>
+        <figcaption><strong>Figura 2 — Sem × Com encapsulamento.</strong> À esquerda, atributos públicos permitem qualquer alteração. À direita, atributos privados só podem ser modificados pelos setters, que validam os valores.</figcaption>
+      </figure>
+
+      <div class="panel reveal" style="margin-top:1.1rem">
+        <h3>Leitura do diagrama</h3>
+        <ul class="clean">
+          <li><strong>Símbolos:</strong> <code>-</code> = private, <code>~</code> = pacote, <code>#</code> = protected, <code>+</code> = public.</li>
+          <li><strong>Atributos sempre <code>-</code>:</strong> é a marca do bom encapsulamento — o estado interno não é exposto.</li>
+          <li><strong>Interface pública (<code>+</code>):</strong> apenas os métodos que fazem sentido para o “mundo externo”.</li>
+          <li><strong>Métodos auxiliares <code>-</code>:</strong> apoiam a lógica interna e não devem ser visíveis de fora.</li>
+          <li><strong>Cliente → método:</strong> o código externo interage apenas por métodos. Atributos públicos seriam uma porta aberta ao estado inválido.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== QUESTIONÁRIO ===================== -->
+  <section class="section" id="questionario">
+    <div class="container">
+      <div class="section-head">
+        <h2>Questionário</h2>
+        <p>25 questões objetivas para revisar encapsulamento, modificadores de acesso, getters/setters e boas práticas em Java. Clique em uma alternativa para ver a resposta correta e a explicação.</p>
+      </div>
+
+      <div class="quiz-bar">
+        <div class="quiz-bar-info">
+          <span><strong id="quiz-score">0</strong> / <span id="quiz-total">25</span> corretas</span>
+          <button id="quiz-reset" class="quiz-reset" type="button">Reiniciar</button>
+        </div>
+        <div class="progress"><div id="quiz-progress" class="progress-fill"></div></div>
+      </div>
+
+      <!-- Q01 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">01</span> Em orientação a objetos, <strong>encapsulamento</strong> consiste em:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Herdar atributos e métodos de outra classe</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Esconder o estado interno e expor apenas uma interface pública controlada</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Sobrescrever métodos da superclasse</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Criar várias formas do mesmo método</button>
+        </div>
+        <p class="explanation">Encapsular é proteger o estado interno do objeto, permitindo acesso apenas por métodos públicos que validam e controlam as alterações.</p>
+      </div>
+
+      <!-- Q02 -->
+      <div class="quiz-item" data-correct="2">
+        <p class="quiz-q"><span class="quiz-num">02</span> Qual modificador de acesso é o <strong>mais restritivo</strong> em Java?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> public</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> protected</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> private</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> default (pacote)</button>
+        </div>
+        <p class="explanation"><code>private</code> limita o acesso à própria classe. Depois vêm <em>default</em> (pacote), <code>protected</code> (pacote + subclasses) e <code>public</code> (todos).</p>
+      </div>
+
+      <!-- Q03 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">03</span> Um atributo <strong>private</strong> pode ser acessado:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Por qualquer classe do projeto</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Apenas dentro da própria classe</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Por subclasses em outros pacotes</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Pelo método main</button>
+        </div>
+        <p class="explanation">Membros <code>private</code> ficam visíveis apenas dentro da própria classe. Externamente, o acesso é feito pelos getters/setters públicos.</p>
+      </div>
+
+      <!-- Q04 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">04</span> Os métodos <strong>getters</strong> têm como função:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Alterar atributos privados com validação</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Retornar o valor de um atributo privado</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Criar novos objetos</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Destruir objetos</button>
+        </div>
+        <p class="explanation">Getters apenas <em>leem</em> o valor de um atributo privado, mantendo o encapsulamento ao expor a informação por meio de um método público.</p>
+      </div>
+
+      <!-- Q05 -->
+      <div class="quiz-item" data-correct="2">
+        <p class="quiz-q"><span class="quiz-num">05</span> Os métodos <strong>setters</strong> devem:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Sempre aceitar qualquer valor recebido</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Ser gerados para todos os atributos sem exceção</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Validar o valor antes de atribuí-lo ao atributo</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Retornar o valor do atributo</button>
+        </div>
+        <p class="explanation">Setters aplicam validação e mantêm o objeto em estado consistente. Nem todo atributo precisa de setter — alguns devem ser imutáveis.</p>
+      </div>
+
+      <!-- Q06 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">06</span> O modificador <strong>protected</strong> permite acesso:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Apenas pela própria classe</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Pelo mesmo pacote e por subclasses</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Por qualquer classe do projeto</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Apenas por interfaces</button>
+        </div>
+        <p class="explanation"><code>protected</code> fica entre <em>default</em> e <code>public</code>: libera acesso ao mesmo pacote e às subclasses (mesmo em pacotes diferentes).</p>
+      </div>
+
+      <!-- Q07 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">07</span> Quando <strong>nenhum modificador</strong> é declarado em um membro, o acesso é:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Público, para qualquer classe</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Restrito ao mesmo pacote (<em>default</em> / package-private)</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Privado, só a classe</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Apenas para subclasses</button>
+        </div>
+        <p class="explanation">Sem modificador, o membro é acessível apenas por classes do <strong>mesmo pacote</strong>. Esse é o nível <em>default</em> (ou <em>package-private</em>).</p>
+      </div>
+
+      <!-- Q08 -->
+      <div class="quiz-item" data-correct="2">
+        <p class="quiz-q"><span class="quiz-num">08</span> Na notação UML, o símbolo <strong>-</strong> antes de um membro indica:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> public</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> protected</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> private</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> default</button>
+        </div>
+        <p class="explanation">Em UML: <code>-</code> = private, <code>~</code> = default, <code>#</code> = protected e <code>+</code> = public.</p>
+      </div>
+
+      <!-- Q09 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">09</span> Qual é o principal benefício do encapsulamento?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Deixar o código mais curto</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Proteger o estado do objeto e permitir evolução segura da classe</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Eliminar a necessidade de construtores</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Impedir o uso de herança</button>
+        </div>
+        <p class="explanation">Encapsular protege o estado interno, mantém regras de negócio centralizadas e permite alterar a implementação sem quebrar o código cliente.</p>
+      </div>
+
+      <!-- Q10 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">10</span> Em geral, como devem ser declarados os <strong>atributos</strong> de uma classe?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Como <code>public</code>, para facilitar o acesso</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Como <code>private</code>, com getters/setters quando necessário</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Sempre como <code>static</code></button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Sempre como <code>final</code></button>
+        </div>
+        <p class="explanation">A prática recomendada é declarar atributos como <code>private</code> e fornecer acesso controlado pelos métodos públicos da classe.</p>
+      </div>
+
+      <!-- Q11 -->
+      <div class="quiz-item" data-correct="2">
+        <p class="quiz-q"><span class="quiz-num">11</span> Por que, em geral, <strong>não se cria setter</strong> para atributos como <code>id</code> ou <code>cpf</code>?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Porque o Java não permite setters para tipos String</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Porque ocupam memória desnecessária</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Porque são identificadores que não devem mudar após a criação</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Porque setters são proibidos em atributos final</button>
+        </div>
+        <p class="explanation">Identificadores como <code>id</code>, <code>cpf</code> e <code>matricula</code> são imutáveis por natureza — devem ser definidos no construtor e não ter setter.</p>
+      </div>
+
+      <!-- Q12 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">12</span> Um setter que recebe <code>nota</code> e não faz nenhuma validação:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> É uma boa prática de encapsulamento</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Quebra o encapsulamento, pois permite estado inválido</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Torna a classe imutável</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Substitui o construtor</button>
+        </div>
+        <p class="explanation">Encapsular de verdade significa proteger as regras de negócio. Um setter sem validação apenas “esconde” o atributo, mas não o protege.</p>
+      </div>
+
+      <!-- Q13 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">13</span> Ao expor uma <strong>coleção interna</strong> por meio de getter, a prática recomendada é:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Retornar a referência direta da lista interna</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Retornar uma cópia ou uma visão não modificável</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Declarar a lista como public</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Não usar coleções em Java</button>
+        </div>
+        <p class="explanation">Retornar a lista interna permite que o cliente altere o estado do objeto sem passar pelos métodos. Use <code>List.copyOf(...)</code> ou <code>Collections.unmodifiableList(...)</code>.</p>
+      </div>
+
+      <!-- Q14 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">14</span> A convenção Java para <strong>getters de atributos booleanos</strong> costuma ser:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> <code>getAtivo()</code></button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> <code>isAtivo()</code></button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> <code>ativo()</code></button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> <code>haveAtivo()</code></button>
+        </div>
+        <p class="explanation">Para atributos booleanos, a convenção JavaBeans recomenda o prefixo <code>is</code>: <code>isAtivo()</code>, <code>isAprovado()</code>.</p>
+      </div>
+
+      <!-- Q15 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">15</span> Um atributo declarado como <strong>public</strong> em uma classe:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Está corretamente encapsulado</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Pode ser lido e alterado diretamente por qualquer classe</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Só pode ser acessado por subclasses</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Não pode ser modificado após a criação</button>
+        </div>
+        <p class="explanation">Atributos <code>public</code> quebram o encapsulamento: qualquer parte do código pode alterar o estado sem passar por validação.</p>
+      </div>
+
+      <!-- Q16 -->
+      <div class="quiz-item" data-correct="2">
+        <p class="quiz-q"><span class="quiz-num">16</span> Qual das opções a seguir <strong>quebra</strong> o encapsulamento?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Declarar atributo como <code>private</code></button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Fornecer getters e setters validados</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Declarar atributo como <code>public</code></button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Usar <code>final</code> em atributos que não mudam</button>
+        </div>
+        <p class="explanation">Atributos públicos são acessados diretamente, sem validação nem controle. É a forma mais clara de quebrar o encapsulamento.</p>
+      </div>
+
+      <!-- Q17 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">17</span> Encapsulamento e <strong>imutabilidade</strong> se relacionam da seguinte forma:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> São conceitos opostos e não podem coexistir</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Uma classe imutável é o nível máximo de encapsulamento: atributos <code>final</code>, sem setters</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Imutabilidade exige atributos públicos</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Imutabilidade impede o uso de getters</button>
+        </div>
+        <p class="explanation">Uma classe imutável protege totalmente o estado: atributos <code>private final</code> e sem setters. É o grau máximo de encapsulamento.</p>
+      </div>
+
+      <!-- Q18 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">18</span> Um <strong>método auxiliar</strong> usado somente dentro da classe deve ser declarado como:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> public</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> private</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> static sempre</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> abstract</button>
+        </div>
+        <p class="explanation">Métodos que só fazem sentido internamente devem ser <code>private</code> — escondem detalhes de implementação e mantêm a interface pública enxuta.</p>
+      </div>
+
+      <!-- Q19 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">19</span> A prática de gerar getters e setters <strong>automaticamente para todos os atributos</strong> é:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Sempre uma boa prática de encapsulamento</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Questionável: pode expor estado que deveria ser protegido</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Obrigatória em Java</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Proibida pela especificação</button>
+        </div>
+        <p class="explanation">Gerar setters para tudo equivale a expor o estado por outro nome. Encapsular exige <strong>selecionar</strong> o que realmente deve ser acessível ou modificável.</p>
+      </div>
+
+      <!-- Q20 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">20</span> Qual palavra-chave, combinada com <code>private</code>, torna um atributo <strong>constante</strong> após a inicialização?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> static</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> final</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> const</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> sealed</button>
+        </div>
+        <p class="explanation"><code>final</code> impede reatribuição após a inicialização. Uma classe totalmente imutável combina atributos <code>private final</code> e ausência de setters.</p>
+      </div>
+
+      <!-- Q21 -->
+      <div class="quiz-item" data-correct="2">
+        <p class="quiz-q"><span class="quiz-num">21</span> Em uma classe bem encapsulada, a <strong>interface pública</strong> deve conter:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Todos os atributos internos</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Somente atributos estáticos</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Apenas os métodos que o “mundo externo” precisa conhecer</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Todos os métodos auxiliares privados</button>
+        </div>
+        <p class="explanation">A interface pública é o contrato da classe. Ela deve expor apenas o necessário — o resto permanece privado, ocultando detalhes de implementação.</p>
+      </div>
+
+      <!-- Q22 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">22</span> Um construtor privado é útil principalmente para:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Permitir instanciação livre</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Controlar a criação de objetos (ex.: padrão Singleton ou fábricas)</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Criar getters automaticamente</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Impedir o uso de <code>new</code></button>
+        </div>
+        <p class="explanation">Construtor privado impede que outras classes instanciem o objeto diretamente. Padrões como <em>Singleton</em> e <em>Factory</em> usam isso para controlar a criação.</p>
+      </div>
+
+      <!-- Q23 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">23</span> Um dos benefícios do encapsulamento é permitir que a classe:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Deixe de ter métodos</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Evolua sua implementação interna sem quebrar o código cliente</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Seja usada sem instância</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Dispense construtores</button>
+        </div>
+        <p class="explanation">Como o cliente depende apenas da interface pública, a implementação interna pode mudar livremente — desde que o contrato se mantenha.</p>
+      </div>
+
+      <!-- Q24 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">24</span> Em relação a atributos <strong>estáticos</strong>, é correto dizer:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Não podem ser privados</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Também devem respeitar o encapsulamento: normalmente são <code>private</code>, com métodos estáticos de acesso</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Sempre devem ser públicos</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Não precisam de visibilidade</button>
+        </div>
+        <p class="explanation">Atributos estáticos guardam estado compartilhado e também precisam ser protegidos. O padrão é <code>private static</code> com métodos <code>public static</code> de acesso.</p>
+      </div>
+
+      <!-- Q25 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">25</span> Qual frase resume melhor o <strong>encapsulamento</strong>?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> É o mesmo que herança</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> É esconder o estado interno e expor apenas o comportamento necessário</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> É criar muitos objetos iguais</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> É trocar private por public</button>
+        </div>
+        <p class="explanation">Encapsular = proteger o estado + expor apenas a interface pública. É a base da consistência, segurança e evolução das classes em orientação a objetos.</p>
+      </div>
+
+    </div>
+  </section>
+
+</main>
+
+<!-- ===================== FOOTER ===================== -->
+<footer class="footer">
+  <div class="container footer-inner">
+    <span>IFMS · Professor Junior — Encapsulamento</span>
+    <a href="index.html">← Voltar para Orientação a Objetos</a>
+  </div>
+</footer>
+
+<!-- ===================== jsPDF ===================== -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<script>
+  document.documentElement.classList.add('js');
+
+  /* ---------- Tema claro / escuro ---------- */
+  (function () {
+    var root = document.documentElement;
+    var btn  = document.getElementById('theme-toggle');
+    var saved = null;
+    try { saved = localStorage.getItem('oo-theme'); } catch (e) {}
+    if (saved) root.setAttribute('data-theme', saved);
+    else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)
+      root.setAttribute('data-theme', 'dark');
+
+    btn.addEventListener('click', function () {
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('oo-theme', next); } catch (e) {}
+    });
+  })();
+
+  /* ---------- Botão tela cheia ---------- */
+  (function () {
+    var btn = document.getElementById('fs-btn');
+    function fsElement(){
+      return document.fullscreenElement || document.webkitFullscreenElement || null;
+    }
+    btn.addEventListener('click', function () {
+      try {
+        if (!fsElement()) {
+          var el = document.documentElement;
+          var req = el.requestFullscreen || el.webkitRequestFullscreen;
+          if (req) { var p = req.call(el); if (p && p.catch) p.catch(function(){}); }
+        } else {
+          var exit = document.exitFullscreen || document.webkitExitFullscreen;
+          if (exit) { var q = exit.call(document); if (q && q.catch) q.catch(function(){}); }
+        }
+      } catch (e) { console.warn('Fullscreen indisponível:', e); }
+    });
+    function sync(){
+      var on = !!fsElement();
+      btn.classList.toggle('is-fs', on);
+      btn.setAttribute('aria-label', on ? 'Sair da tela cheia' : 'Tela cheia');
+      btn.setAttribute('title', on ? 'Sair da tela cheia' : 'Tela cheia');
+    }
+    document.addEventListener('fullscreenchange', sync);
+    document.addEventListener('webkitfullscreenchange', sync);
+  })();
+
+  /* ---------- Revelação ao rolar ---------- */
+  (function () {
+    var items = document.querySelectorAll('.reveal');
+    if (!('IntersectionObserver' in window)) {
+      items.forEach(function (el) { el.classList.add('in'); });
+      return;
+    }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
+
+    items.forEach(function (el, i) {
+      el.style.transitionDelay = (i % 2) * 70 + 'ms';
+      io.observe(el);
+    });
+  })();
+
+  /* =========================================================
+     QUESTIONÁRIO INTERATIVO
+     ========================================================= */
+  (function () {
+    var items   = document.querySelectorAll('.quiz-item');
+    var total   = items.length;
+    var scoreEl = document.getElementById('quiz-score');
+    var totalEl = document.getElementById('quiz-total');
+    var barEl   = document.getElementById('quiz-progress');
+    var resetBtn= document.getElementById('quiz-reset');
+
+    var answered = 0;
+    var correct  = 0;
+
+    totalEl.textContent = total;
+
+    function updateUI() {
+      scoreEl.textContent = correct;
+      barEl.style.width = (total ? (answered / total) * 100 : 0) + '%';
+    }
+
+    items.forEach(function (item) {
+      var correctIndex = parseInt(item.getAttribute('data-correct'), 10);
+      var opts = item.querySelectorAll('.opt');
+      var exp  = item.querySelector('.explanation');
+
+      opts.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          if (item.dataset.solved === '1') return;
+          item.dataset.solved = '1';
+
+          var i = parseInt(btn.getAttribute('data-i'), 10);
+          opts.forEach(function (b) { b.classList.add('disabled'); });
+
+          if (i === correctIndex) {
+            btn.classList.add('correct');
+            correct++;
+          } else {
+            btn.classList.add('wrong');
+            if (opts[correctIndex]) opts[correctIndex].classList.add('correct');
+          }
+
+          answered++;
+          if (exp) exp.classList.add('show');
+          updateUI();
+        });
+      });
+    });
+
+    resetBtn.addEventListener('click', function () {
+      items.forEach(function (item) {
+        delete item.dataset.solved;
+        item.querySelectorAll('.opt').forEach(function (b) {
+          b.classList.remove('correct', 'wrong', 'disabled');
+        });
+        var exp = item.querySelector('.explanation');
+        if (exp) exp.classList.remove('show');
+      });
+      answered = 0;
+      correct  = 0;
+      updateUI();
+    });
+
+    updateUI();
+  })();
+
+  /* =========================================================
+     GERAÇÃO DOS SLIDES EM PDF · CAPA "Java" · TEMA VERDE
+     Cabeçalho: IFMS - Professor Junior
+     ========================================================= */
+  (function () {
+
+    function slidesData() {
+      return [
+        {
+          title: 'Encapsulamento',
+          items: [
+            { t:'p', v:'O pilar da orientação a objetos que protege o estado interno dos objetos e expõe apenas o comportamento necessário.' },
+            { t:'h', v:'Agenda' },
+            { t:'b', v:[
+              'O que é encapsulamento',
+              'Por que encapsular',
+              'Modificadores de acesso',
+              'Getters e setters',
+              'Sem × Com encapsulamento',
+              'Exemplo completo (ContaBancaria)',
+              'Diagrama UML',
+              'Boas práticas'
+            ]}
+          ]
+        },
+        {
+          title: 'O que é encapsulamento?',
+          items: [
+            { t:'b', v:[
+              'É esconder o estado interno do objeto e expor apenas uma interface pública.',
+              'O objeto se torna uma "caixa-preta": quem o usa não conhece seus detalhes.',
+              'Atributos são private; o acesso acontece por métodos públicos.',
+              'Permite validar dados e manter o objeto sempre em estado consistente.',
+              'Reduz o acoplamento e facilita a evolução da classe.'
+            ]},
+            { t:'code', v:'// ❌ Sem encapsulamento\npublic class Conta {\n    public double saldo;   // qualquer um altera!\n}\n\n// ✅ Com encapsulamento\npublic class Conta {\n    private double saldo;\n\n    public void depositar(double v) {\n        if (v > 0) saldo += v;\n    }\n\n    public double getSaldo() {\n        return saldo;\n    }\n}' }
+          ]
+        },
+        {
+          title: 'Por que encapsular?',
+          items: [
+            { t:'b', v:[
+              'Proteção do estado: só métodos validados alteram os atributos.',
+              'Consistência: impede estados inválidos (saldo negativo, idade negativa).',
+              'Acoplamento reduzido: o cliente depende do comportamento, não da estrutura.',
+              'Evolução segura: a implementação interna pode mudar sem quebrar quem usa.',
+              'Segurança: evita alterações acidentais ou maliciosas.'
+            ]}
+          ]
+        },
+        {
+          title: 'Modificadores de acesso',
+          items: [
+            { t:'b', v:[
+              'private (-): visível apenas dentro da própria classe.',
+              'default (~): visível no mesmo pacote.',
+              'protected (#): pacote + subclasses.',
+              'public (+): visível para qualquer classe.',
+              'Regra prática: atributos private; métodos públicos só o necessário.'
+            ]},
+            { t:'code', v:'public class Conta {\n    private String titular;\n    private double saldo;\n\n    public static final double TAXA = 0.02;\n\n    private boolean temSaldo(double v) {\n        return v <= saldo;\n    }\n\n    public boolean sacar(double v) {\n        if (v > 0 && temSaldo(v)) {\n            saldo -= v;\n            return true;\n        }\n        return false;\n    }\n}' }
+          ]
+        },
+        {
+          title: 'Getters e setters',
+          items: [
+            { t:'b', v:[
+              'Getters leem o valor; setters alteram com validação.',
+              'Nem todo atributo precisa de setter (id, cpf, dataCadastro).',
+              'Getters de coleções devem retornar cópia ou visão não modificável.',
+              'Prefira imutabilidade quando possível: atributos final + sem setters.',
+              'Convenção: isAtivo() para booleanos.'
+            ]},
+            { t:'code', v:'public class Aluno {\n    private String nome;\n    private double nota;\n\n    public double getNota() {\n        return nota;\n    }\n\n    public void setNota(double nota) {\n        if (nota < 0 || nota > 10)\n            throw new IllegalArgumentException("Nota inválida");\n        this.nota = nota;\n    }\n\n    public boolean isAprovado() {\n        return nota >= 7.0;\n    }\n}' }
+          ]
+        },
+        {
+          title: 'Sem × Com encapsulamento',
+          items: [
+            { t:'h', v:'❌ Sem encapsulamento' },
+            { t:'b', v:[
+              'Atributos public: qualquer parte do código altera.',
+              'Regras de negócio espalhadas pelo sistema.',
+              'Difícil evoluir a classe sem quebrar o código cliente.'
+            ]},
+            { t:'h', v:'✅ Com encapsulamento' },
+            { t:'b', v:[
+              'Atributos private + getters/setters validados.',
+              'Regras de negócio centralizadas dentro da própria classe.',
+              'Estado sempre consistente; evolução segura.'
+            ]}
+          ]
+        },
+        {
+          title: 'Exemplo completo — ContaBancaria',
+          items: [
+            { t:'code', v:'public class Conta {\n    private final String titular;\n    private double saldo;\n\n    public Conta(String titular) {\n        if (titular == null || titular.isBlank())\n            throw new IllegalArgumentException("Titular inválido");\n        this.titular = titular;\n        this.saldo = 0.0;\n    }\n\n    public void depositar(double valor) {\n        if (valor <= 0)\n            throw new IllegalArgumentException("Valor inválido");\n        saldo += valor;\n    }\n\n    public boolean sacar(double valor) {\n        if (valor <= 0 || valor > saldo) return false;\n        saldo -= valor;\n        return true;\n    }\n\n    public double getSaldo() { return saldo; }\n    public String getTitular() { return titular; }\n    // Não há setSaldo(): regra de negócio!\n}' }
+          ]
+        },
+        {
+          title: 'Diagrama UML — Visibilidade',
+          items: [
+            { t:'p', v:'Símbolos UML: - private, ~ default, # protected, + public. Atributos private, métodos de interface public.' },
+            { t:'diagram' }
+          ]
+        },
+        {
+          title: 'Boas práticas',
+          items: [
+            { t:'b', v:[
+              'Sempre declare atributos como private.',
+              'Valide tudo nos setters e no construtor.',
+              'Não gere setters para atributos que não devem mudar (id, cpf).',
+              'Exponha coleções por cópia ou visão não modificável.',
+              'Use final para constantes e atributos imutáveis.',
+              'Métodos auxiliares permanecem private.',
+              'Prefira métodos com nomes de regra de negócio (depositar, sacar) a setters genéricos.'
+            ]}
+          ]
+        },
+        {
+          title: 'Referências',
+          items: [
+            { t:'h', v:'Bibliografia básica' },
+            { t:'b', v:[
+              'BARNES, D. J.; KÖLLING, M. Programação Orientada a Objetos com Java. São Paulo: Pearson, 2004.',
+              'FELIZ, R. Programação Orientada a Objetos. São Paulo: Pearson, 2017.',
+              'SINTES, A. Aprenda Programação Orientada a Objetos em 21 Dias. São Paulo: Pearson, 2002.'
+            ]},
+            { t:'h', v:'Bibliografia complementar' },
+            { t:'b', v:[
+              'BARNES, D. J.; KÖLLING, M.; GOSLING, J. Programação Orientada a Objetos com Java. 4ª Ed., Pearson-Prentice Hall, 2007.',
+              'FURGERI, S. Java 7: Ensino Didático. 2ª Ed., São Paulo: Érica, 2012.',
+              'SIERRA, K.; BATES, B. Use a Cabeça! Java. Rio de Janeiro: Alta Books, 2010.',
+              'SARAIVA JR., O. Introdução à Orientação a Objetos com C++ e Python. São Paulo: Novatec, 2019.'
+            ]}
+          ]
+        }
+      ];
+    }
+
+    function gerarSlides() {
+      var jsPDF = window.jspdf.jsPDF;
+      var doc = new jsPDF({ orientation:'landscape', unit:'mm', format:'a4' });
+      var W = doc.internal.pageSize.getWidth();
+      var H = doc.internal.pageSize.getHeight();
+      var MX = 14;
+      var CW = W - MX * 2;
+
+      var y = 0, iniciado = false, pagina = 0, tituloAtual = '';
+
+      /* ---------- Rodapé ---------- */
+      function rodape() {
+        doc.setDrawColor(220, 230, 220);
+        doc.setLineWidth(0.3);
+        doc.line(MX, H - 13, W - MX, H - 13);
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(8);
+        doc.setTextColor(120, 140, 130);
+        doc.text('IFMS - Professor Junior', MX, H - 8.5);
+        doc.text(String(pagina), W - MX, H - 8.5, { align: 'right' });
+      }
+
+      /* ---------- Capa verde com título Java ---------- */
+      function capa() {
+        iniciado = true;
+        pagina = 1;
+
+        doc.setFillColor(21, 128, 61);
+        doc.rect(0, 0, W, H, 'F');
+
+        doc.setFillColor(34, 197, 94);
+        doc.circle(W - 22, 18, 38, 'F');
+        doc.setFillColor(22, 101, 52);
+        doc.circle(24, H - 18, 46, 'F');
+
+        doc.setTextColor(255, 255, 255);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(62);
+        doc.text('Java', W / 2, H / 2 - 8, { align: 'center' });
+
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(20);
+        doc.text('Encapsulamento', W / 2, H / 2 + 12, { align: 'center' });
+
+        doc.setFontSize(12);
+        doc.text('IFMS - Professor Junior', W / 2, H / 2 + 28, { align: 'center' });
+
+        doc.setFontSize(9);
+        doc.text('Slides de apresentação', W / 2, H / 2 + 37, { align: 'center' });
+      }
+
+      /* ---------- Nova página ---------- */
+      function novaPagina(titulo, continuacao) {
+        if (iniciado) {
+          if (pagina > 1) rodape();
+          doc.addPage();
+        }
+        iniciado = true;
+        pagina++;
+        tituloAtual = titulo;
+
+        doc.setFillColor(255, 255, 255);
+        doc.rect(0, 0, W, H, 'F');
+
+        doc.setFillColor(21, 128, 61);
+        doc.rect(0, 0, W, 14, 'F');
+        doc.setFillColor(34, 197, 94);
+        doc.rect(0, 14, W, 1.2, 'F');
+
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(10);
+        doc.setTextColor(255, 255, 255);
+        doc.text('IFMS - Professor Junior', MX, 9.2);
+
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(8.5);
+        doc.text('Encapsulamento em Java', W - MX, 9.2, { align: 'right' });
+
+        doc.setTextColor(17, 26, 43);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(20);
+        var linhasTitulo = doc.splitTextToSize(titulo, CW);
+        doc.text(linhasTitulo[0] || '', MX, 33);
+        if (linhasTitulo[1]) {
+          doc.setFontSize(15);
+          doc.text(linhasTitulo[1], MX, 40);
+          doc.setFillColor(21, 128, 61);
+          doc.rect(MX, 44, 26, 1.4, 'F');
+          y = 54;
+        } else {
+          doc.setFillColor(21, 128, 61);
+          doc.rect(MX, 37.5, 26, 1.4, 'F');
+          y = 48;
+        }
+
+        if (continuacao) {
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(9);
+          doc.setTextColor(120, 135, 160);
+          doc.text('(continuação)', W - MX, 33, { align: 'right' });
+        }
+      }
+
+      /* ---------- Texto ---------- */
+      function texto(t, opts) {
+        opts = opts || {};
+        var size  = opts.size  || 11;
+        var font  = opts.font  || 'helvetica';
+        var style = opts.style || 'normal';
+        var color = opts.color || [40, 52, 72];
+        var indent = opts.indent || 0;
+        var width = opts.width || (CW - indent);
+        var lh = size * 0.3528 * (opts.lh || 1.45);
+
+        doc.setFont(font, style);
+        doc.setFontSize(size);
+        doc.setTextColor(color[0], color[1], color[2]);
+
+        var linhas = doc.splitTextToSize(t, width);
+        linhas.forEach(function (linha) {
+          if (y + lh > H - 18) {
+            novaPagina(tituloAtual, true);
+            doc.setFont(font, style);
+            doc.setFontSize(size);
+            doc.setTextColor(color[0], color[1], color[2]);
+          }
+          doc.text(linha, MX + indent, y);
+          y += lh;
+        });
+
+        y += (opts.gap === undefined ? 2.5 : opts.gap);
+      }
+
+      /* ---------- Bullet ---------- */
+      function bullet(t) {
+        if (y + 6 > H - 18) novaPagina(tituloAtual, true);
+        doc.setFillColor(21, 128, 61);
+        doc.circle(MX + 1.6, y - 1.2, 0.95, 'F');
+        texto(t, { indent: 5.5, width: CW - 5.5, gap: 2.4 });
+      }
+
+      /* ---------- Código ---------- */
+      function codigo(src) {
+        var linhas = src.replace(/\t/g, '    ').split('\n');
+        var size = 8.4;
+        var lh = size * 0.3528 * 1.5;
+        var pad = 4;
+        var altura = linhas.length * lh + pad * 2;
+
+        if (y + altura > H - 18) novaPagina(tituloAtual, true);
+
+        var topo = y - 2;
+        doc.setFillColor(240, 253, 244);
+        doc.roundedRect(MX, topo, CW, altura, 2.2, 2.2, 'F');
+
+        doc.setFillColor(34, 197, 94);
+        doc.rect(MX, topo + 1, 1.6, altura - 2, 'F');
+
+        doc.setFont('courier', 'normal');
+        doc.setFontSize(size);
+        doc.setTextColor(15, 23, 42);
+
+        var ly = topo + pad + size * 0.3528 * 0.9;
+        linhas.forEach(function (l) {
+          doc.text(l, MX + 4, ly);
+          ly += lh;
+        });
+
+        y = topo + altura + 4;
+      }
+
+      /* ---------- Diagrama: visibilidade UML ---------- */
+      function diagramaEncapsulamento() {
+        // caixa da classe
+        var cx = MX, cy = 60, cw = 110, ch = 78;
+        doc.setFillColor(255, 255, 255);
+        doc.roundedRect(cx, cy, cw, ch, 2, 2, 'F');
+        doc.setDrawColor(34, 197, 94);
+        doc.setLineWidth(0.4);
+        doc.roundedRect(cx, cy, cw, ch, 2, 2, 'S');
+
+        doc.setFillColor(21, 128, 61);
+        doc.roundedRect(cx, cy, cw, 9, 2, 2, 'F');
+        doc.rect(cx, cy + 6, cw, 3, 'F');
+
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(8.5);
+        doc.setTextColor(255, 255, 255);
+        doc.text('ContaBancaria', cx + cw / 2, cy + 6.1, { align: 'center' });
+
+        doc.setFont('courier', 'normal');
+        doc.setFontSize(6.3);
+        doc.setTextColor(30, 41, 59);
+
+        var attrs = ['- titular: String', '- numero: int', '- saldo: double'];
+        var meths = ['+ depositar(v): void', '+ sacar(v): boolean', '+ getSaldo(): double', '+ getTitular(): String', '- validarValor(v): bool'];
+        var ay = cy + 13;
+        attrs.forEach(function (a) { doc.text(a, cx + 2.2, ay); ay += 3.6; });
+        doc.setDrawColor(200, 220, 205);
+        doc.setLineWidth(0.3);
+        doc.line(cx + 1.2, ay, cx + cw - 1.2, ay);
+        var my = ay + 4;
+        meths.forEach(function (m) { doc.text(m, cx + 2.2, my); my += 3.6; });
+
+        // legenda
+        var lx = MX + cw + 12;
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(9);
+        doc.setTextColor(17, 26, 43);
+        doc.text('Símbolos UML', lx, cy + 4);
+
+        doc.setFont('courier', 'bold');
+        doc.setFontSize(9);
+        doc.setTextColor(21, 128, 61);
+
+        var itens = [
+          { s:'-', t:'private (só a classe)' },
+          { s:'~', t:'default (pacote)' },
+          { s:'#', t:'protected (pacote + subclasses)' },
+          { s:'+', t:'public (todos)' }
+        ];
+        var ly = cy + 14;
+        itens.forEach(function (it) {
+          doc.setFont('courier', 'bold');
+          doc.setTextColor(21, 128, 61);
+          doc.text(it.s, lx, ly);
+          doc.setFont('helvetica', 'normal');
+          doc.setTextColor(60, 75, 100);
+          doc.setFontSize(8.5);
+          doc.text(it.t, lx + 4, ly);
+          ly += 7;
+        });
+
+        // cliente chamando método público
+        var clientX = MX, clientY = 152;
+        doc.setFillColor(245, 250, 246);
+        doc.roundedRect(clientX, clientY, 90, 18, 2, 2, 'F');
+        doc.setDrawColor(180, 200, 185);
+        doc.setLineWidth(0.3);
+        doc.roundedRect(clientX, clientY, 90, 18, 2, 2, 'S');
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(7.5);
+        doc.setTextColor(30, 41, 59);
+        doc.text('Código cliente', clientX + 45, clientY + 7, { align: 'center' });
+        doc.setFont('courier', 'normal');
+        doc.setFontSize(6.3);
+        doc.text('conta.depositar(100);', clientX + 45, clientY + 14, { align: 'center' });
+
+        // seta
+        var ax1 = clientX + 90, ay1 = clientY + 9;
+        var ax2 = cx + 20, ay2 = cy + ch - 20;
+        doc.setDrawColor(22, 163, 74);
+        doc.setLineWidth(0.4);
+        doc.line(ax1, ay1, ax2, ay2);
+        // ponta
+        var ang = Math.atan2(ay2 - ay1, ax2 - ax1);
+        var len = 2.2;
+        doc.setFillColor(22, 163, 74);
+        doc.triangle(
+          ax2, ay2,
+          ax2 + Math.cos(ang + Math.PI - 0.4) * len, ay2 + Math.sin(ang + Math.PI - 0.4) * len,
+          ax2 + Math.cos(ang + Math.PI + 0.4) * len, ay2 + Math.sin(ang + Math.PI + 0.4) * len,
+          'F'
+        );
+
+        doc.setFont('helvetica', 'italic');
+        doc.setFontSize(7);
+        doc.setTextColor(120, 135, 160);
+        doc.text('O cliente só interage com métodos públicos. Atributos privados ficam protegidos.', MX, 182);
+      }
+
+      /* ---------- Montagem ---------- */
+      capa();
+
+      slidesData().forEach(function (slide) {
+        novaPagina(slide.title, false);
+
+        (slide.items || []).forEach(function (it) {
+          if (it.t === 'p') {
+            texto(it.v, { size: 11.5, color: [70, 85, 110], lh: 1.5 });
+          } else if (it.t === 'h') {
+            y += 1.5;
+            texto(it.v, { size: 12.5, style: 'bold', color: [30, 41, 59], gap: 2 });
+          } else if (it.t === 'b') {
+            it.v.forEach(bullet);
+          } else if (it.t === 'code') {
+            codigo(it.v);
+          } else if (it.t === 'diagram') {
+            diagramaEncapsulamento();
+            y = H - 20;
+          }
+        });
+      });
+
+      rodape();
+      doc.save('encapsulamento-ifms-professor-junior.pdf');
+    }
+
+    /* ---------- Botão PDF ---------- */
+    var btn = document.getElementById('pdf-btn');
+    btn.addEventListener('click', function () {
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        alert('A biblioteca de PDF não foi carregada. Verifique a conexão com a internet e recarregue a página.');
+        return;
+      }
+      var original = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span><span>Gerando...</span>';
+      window.setTimeout(function () {
+        try {
+          gerarSlides();
+        } catch (e) {
+          console.error(e);
+          alert('Não foi possível gerar o PDF: ' + (e && e.message ? e.message : e));
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = original;
+        }
+      }, 80);
+    });
+  })();
+</script>
+</body>
+</html>

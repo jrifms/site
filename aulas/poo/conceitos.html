@@ -1,0 +1,1799 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Objetos, Classes, Atributos e Métodos — IFMS · Professor Junior</title>
+<meta name="description" content="Conceitos de objetos, classes, atributos e métodos em Java, com exemplos, diagrama UML e questionário interativo de 25 questões.">
+<style>
+  /* ===================== TOKENS ===================== */
+  :root{
+    --bg:            #f4f6fb;
+    --surface:       #ffffff;
+    --text:          #111a2b;
+    --muted:         #5b6b82;
+    --border:        #e2e8f2;
+    --brand:         #4f46e5;
+    --brand-2:       #0ea5e9;
+    --brand-soft:    rgba(79,70,229,.10);
+    --shadow:        0 1px 2px rgba(16,24,40,.04), 0 8px 24px rgba(16,24,40,.06);
+    --shadow-hover:  0 2px 4px rgba(16,24,40,.06), 0 18px 40px rgba(79,70,229,.18);
+    --radius:        18px;
+    --code-bg:       #0f172a;
+    --code-text:     #e2e8f0;
+  }
+  html[data-theme="dark"]{
+    --bg:            #0b1020;
+    --surface:       #141c33;
+    --text:          #e8edf9;
+    --muted:         #9aa9c4;
+    --border:        #26314f;
+    --brand:         #8b8cf7;
+    --brand-2:       #38bdf8;
+    --brand-soft:    rgba(139,140,247,.16);
+    --shadow:        0 1px 2px rgba(0,0,0,.45), 0 8px 24px rgba(0,0,0,.35);
+    --shadow-hover:  0 2px 6px rgba(0,0,0,.5), 0 18px 40px rgba(56,189,248,.20);
+    --code-bg:       #0a1124;
+    --code-text:     #dbe4f5;
+  }
+
+  /* ===================== BASE ===================== */
+  *,*::before,*::after{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  body{
+    margin:0;
+    font-family:"Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    color:var(--text);
+    background:
+      radial-gradient(900px 520px at 88% -10%, var(--brand-soft), transparent 60%),
+      radial-gradient(700px 420px at -10% 8%, rgba(14,165,233,.12), transparent 60%),
+      var(--bg);
+    background-attachment:fixed;
+    line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+    transition:background-color .3s ease, color .3s ease;
+  }
+  .container{ width:min(1120px, 100% - 2.5rem); margin-inline:auto; }
+  a{ color:inherit; text-decoration:none; }
+  section[id]{ scroll-margin-top:100px; }
+  h2,h3{ letter-spacing:-.02em; }
+
+  /* ===================== TOPBAR ===================== */
+  .topbar{
+    position:sticky; top:0; z-index:60;
+    background:color-mix(in srgb, var(--bg) 82%, transparent);
+    backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--border);
+  }
+  .topbar-inner{ display:flex; align-items:center; justify-content:space-between; gap:.75rem; padding:.65rem 0; }
+  .brand{ display:inline-flex; align-items:center; gap:.6rem; font-weight:700; font-size:.96rem; white-space:nowrap; }
+  .brand-mark{
+    display:grid; place-items:center; width:38px; height:38px; border-radius:12px;
+    background:linear-gradient(135deg, var(--brand), var(--brand-2));
+    color:#fff; font-size:.9rem; font-weight:800;
+    box-shadow:0 8px 20px rgba(79,70,229,.35);
+    flex:0 0 auto;
+  }
+  .topbar-actions{ display:flex; align-items:center; gap:.5rem; }
+  .nav{ display:flex; gap:.05rem; margin-right:.35rem; }
+  .nav a{
+    padding:.42rem .55rem; border-radius:10px; font-size:.8rem; font-weight:600;
+    color:var(--muted); transition:background-color .2s, color .2s; white-space:nowrap;
+  }
+  .nav a:hover{ background:var(--brand-soft); color:var(--brand); }
+
+  .theme-toggle{
+    display:grid; place-items:center;
+    width:40px; height:40px; border-radius:12px; flex:0 0 auto;
+    border:1px solid var(--border); background:var(--surface); color:var(--muted);
+    cursor:pointer; transition:border-color .2s, color .2s, transform .2s;
+  }
+  .theme-toggle:hover{ color:var(--brand); border-color:var(--brand); transform:translateY(-1px); }
+  .theme-toggle svg{ width:19px; height:19px; }
+  .icon-moon{ display:none; }
+  html[data-theme="dark"] .icon-moon{ display:block; }
+  html[data-theme="dark"] .icon-sun{ display:none; }
+  #fs-btn .icon-collapse{ display:none; }
+  #fs-btn.is-fs .icon-collapse{ display:block; }
+  #fs-btn.is-fs .icon-expand{ display:none; }
+
+  .action-btn{
+    display:inline-flex; align-items:center; gap:.45rem;
+    padding:.55rem .95rem; border-radius:12px; border:0;
+    background:linear-gradient(135deg, #15803d, #22c55e);
+    color:#fff; font-weight:700; font-size:.85rem; font-family:inherit;
+    cursor:pointer; box-shadow:0 8px 18px rgba(21,128,61,.30);
+    transition:transform .2s, box-shadow .2s;
+    white-space:nowrap;
+  }
+  .action-btn:hover{ transform:translateY(-1px); box-shadow:0 12px 24px rgba(21,128,61,.40); }
+  .action-btn:disabled{ opacity:.8; cursor:progress; transform:none; }
+  .action-btn svg{ width:16px; height:16px; }
+  .spinner{
+    width:14px; height:14px; border-radius:50%; display:inline-block;
+    border:2px solid rgba(255,255,255,.35); border-top-color:#fff;
+    animation:spin .7s linear infinite; vertical-align:-2px;
+  }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+
+  /* ===================== HERO ===================== */
+  .hero{ padding:clamp(2.6rem, 6.5vw, 4.8rem) 0 clamp(1.6rem, 3.5vw, 2.6rem); }
+  .eyebrow{
+    display:inline-block; padding:.4rem .85rem; border-radius:999px;
+    background:var(--brand-soft); color:var(--brand);
+    font-size:.76rem; font-weight:700; letter-spacing:.09em; text-transform:uppercase;
+  }
+  .hero h1{
+    margin:1rem 0 .9rem; font-size:clamp(2rem, 5.2vw, 3.3rem);
+    line-height:1.12; letter-spacing:-.035em; font-weight:800;
+  }
+  .grad{ background:linear-gradient(115deg, var(--brand), var(--brand-2)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .lead{ max-width:66ch; margin:0 0 1.7rem; font-size:clamp(1rem, 1.5vw, 1.1rem); color:var(--muted); }
+  .hero-actions{ display:flex; flex-wrap:wrap; gap:.7rem; }
+
+  .btn{
+    display:inline-flex; align-items:center; gap:.5rem;
+    padding:.75rem 1.25rem; border-radius:12px; font-weight:700; font-size:.92rem;
+    transition:transform .2s, box-shadow .2s, border-color .2s, color .2s;
+  }
+  .btn svg{ width:16px; height:16px; }
+  .btn-primary{ background:linear-gradient(135deg, var(--brand), var(--brand-2)); color:#fff; box-shadow:0 10px 24px rgba(79,70,229,.32); }
+  .btn-primary:hover{ transform:translateY(-2px); box-shadow:0 14px 30px rgba(79,70,229,.42); }
+  .btn-ghost{ background:var(--surface); color:var(--text); border:1px solid var(--border); }
+  .btn-ghost:hover{ transform:translateY(-2px); border-color:var(--brand); color:var(--brand); }
+
+  .chips{ display:flex; flex-wrap:wrap; gap:.5rem; margin-top:1.6rem; }
+  .chip{
+    padding:.34rem .75rem; border-radius:999px;
+    background:var(--surface); border:1px solid var(--border);
+    font-size:.79rem; font-weight:600; color:var(--muted);
+  }
+
+  /* ===================== SEÇÕES ===================== */
+  .section{ padding:clamp(1.8rem, 4vw, 2.8rem) 0; }
+  .section-head{ margin-bottom:1.5rem; }
+  .section-head h2{ margin:0 0 .4rem; font-size:clamp(1.45rem, 2.8vw, 1.95rem); font-weight:800; }
+  .section-head h2::after{
+    content:""; display:block; width:52px; height:4px; margin-top:.7rem; border-radius:999px;
+    background:linear-gradient(90deg, var(--brand), var(--brand-2));
+  }
+  .section-head p{ margin:.85rem 0 0; color:var(--muted); max-width:72ch; }
+
+  .panel{
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--radius); box-shadow:var(--shadow);
+    padding:1.45rem 1.5rem 1.3rem;
+  }
+  .panel + .panel{ margin-top:1.1rem; }
+  .panel h3{ margin:0 0 .8rem; font-size:1.05rem; font-weight:750; }
+
+  .doc-grid{ display:grid; gap:1.1rem; grid-template-columns:1.05fr .95fr; align-items:start; }
+  @media (max-width:900px){ .doc-grid{ grid-template-columns:1fr; } }
+
+  /* listas */
+  .clean{ margin:0; padding:0; list-style:none; display:grid; gap:.7rem; }
+  .clean li{ position:relative; padding-left:1.15rem; color:var(--muted); font-size:.94rem; }
+  .clean li::before{
+    content:""; position:absolute; left:0; top:.6em;
+    width:6px; height:6px; border-radius:50%;
+    background:var(--brand); opacity:.6;
+  }
+  .clean strong{ color:var(--text); }
+
+  /* tabela */
+  .table-wrap{ overflow-x:auto; border-radius:12px; border:1px solid var(--border); }
+  table{ width:100%; border-collapse:collapse; font-size:.88rem; min-width:520px; }
+  th,td{ padding:.65rem .85rem; text-align:left; border-bottom:1px solid var(--border); vertical-align:top; }
+  th{ background:var(--brand-soft); color:var(--brand); font-size:.78rem; text-transform:uppercase; letter-spacing:.06em; }
+  tbody tr:last-child td{ border-bottom:0; }
+  td code{ font-family:"Consolas",monospace; font-size:.85em; color:var(--brand); }
+
+  /* código */
+  pre.code{
+    margin:0; padding:1.1rem 1.15rem; border-radius:14px;
+    background:var(--code-bg); color:var(--code-text);
+    font-family:"Consolas","Fira Code",ui-monospace,Menlo,monospace;
+    font-size:.82rem; line-height:1.62; overflow-x:auto;
+    border:1px solid rgba(148,163,184,.16);
+    tab-size:4;
+  }
+  pre.code code{ font-family:inherit; }
+  .k{ color:#c084fc; }
+  .s{ color:#86efac; }
+  .c{ color:#94a3b8; font-style:italic; }
+  .t{ color:#7dd3fc; }
+  .n{ color:#fcd34d; }
+  .m{ color:#f0abfc; }
+
+  .note{
+    border-left:4px solid var(--brand);
+    background:var(--brand-soft);
+    padding:.85rem 1rem; border-radius:0 12px 12px 0;
+    font-size:.9rem; color:var(--text);
+  }
+  .note strong{ color:var(--brand); }
+
+  /* ===================== DIAGRAMA ===================== */
+  .diagram{
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--radius); box-shadow:var(--shadow);
+    padding:1rem; margin:0; overflow-x:auto;
+  }
+  .diagram svg{ display:block; width:100%; height:auto; min-width:660px; }
+  .diagram figcaption{ margin-top:.7rem; font-size:.82rem; color:var(--muted); }
+  .diagram figcaption strong{ color:var(--text); }
+
+  /* ===================== QUIZ ===================== */
+  .quiz-bar{
+    position:sticky; top:70px; z-index:30;
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:14px; padding:.85rem 1rem; margin-bottom:1.2rem;
+    box-shadow:var(--shadow);
+  }
+  .quiz-bar-info{ display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-bottom:.6rem; font-size:.9rem; color:var(--muted); }
+  .quiz-bar-info strong{ color:var(--brand); font-size:1.05rem; }
+  .quiz-reset{
+    padding:.4rem .85rem; border-radius:9px; border:1px solid var(--border);
+    background:var(--surface); color:var(--muted); font-weight:600;
+    font-size:.8rem; cursor:pointer; font-family:inherit;
+    transition:color .2s, border-color .2s;
+  }
+  .quiz-reset:hover{ color:var(--brand); border-color:var(--brand); }
+  .progress{ height:8px; background:var(--border); border-radius:999px; overflow:hidden; }
+  .progress-fill{
+    height:100%; width:0;
+    background:linear-gradient(90deg, var(--brand), var(--brand-2));
+    border-radius:999px; transition:width .35s ease;
+  }
+
+  .quiz-item{
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:16px; padding:1.15rem 1.25rem; box-shadow:var(--shadow);
+  }
+  .quiz-item + .quiz-item{ margin-top:.9rem; }
+  .quiz-q{ margin:0 0 .9rem; font-weight:600; font-size:.98rem; line-height:1.55; }
+  .quiz-num{
+    display:inline-grid; place-items:center;
+    min-width:28px; height:24px; padding:0 .35rem; border-radius:6px;
+    background:var(--brand-soft); color:var(--brand);
+    font-size:.76rem; font-weight:800; margin-right:.45rem; vertical-align:1px;
+  }
+  .quiz-opts{ display:grid; gap:.55rem; grid-template-columns:1fr 1fr; }
+  .opt{
+    display:flex; align-items:center; gap:.6rem;
+    padding:.65rem .8rem; border-radius:11px;
+    border:1px solid var(--border); background:var(--surface); color:var(--text);
+    font-size:.87rem; text-align:left; cursor:pointer;
+    font-family:inherit; line-height:1.4;
+    transition:border-color .2s, background-color .2s, transform .15s;
+  }
+  .opt:hover:not(.disabled){ border-color:var(--brand); background:var(--brand-soft); transform:translateY(-1px); }
+  .opt-letter{
+    display:inline-grid; place-items:center;
+    width:24px; height:24px; border-radius:7px;
+    background:var(--brand-soft); color:var(--brand);
+    font-weight:800; font-size:.75rem; flex:0 0 auto;
+  }
+  .opt.disabled{ cursor:default; }
+  .opt.correct{ border-color:#22c55e; background:rgba(34,197,94,.12); }
+  .opt.correct .opt-letter{ background:#22c55e; color:#fff; }
+  .opt.wrong{ border-color:#ef4444; background:rgba(239,68,68,.10); }
+  .opt.wrong .opt-letter{ background:#ef4444; color:#fff; }
+  .explanation{
+    display:none; margin:.9rem 0 0;
+    padding:.7rem .9rem; border-radius:10px;
+    background:var(--brand-soft); border-left:3px solid var(--brand);
+    font-size:.85rem; color:var(--text);
+  }
+  .explanation.show{ display:block; }
+  @media (max-width:720px){ .quiz-opts{ grid-template-columns:1fr; } }
+
+  /* footer */
+  .footer{ margin-top:2rem; border-top:1px solid var(--border); padding:1.8rem 0 2.4rem; color:var(--muted); font-size:.86rem; }
+  .footer-inner{ display:flex; flex-wrap:wrap; gap:.6rem 1.5rem; align-items:center; justify-content:space-between; }
+
+  /* animação */
+  .js .reveal{ opacity:0; transform:translateY(16px); }
+  .js .reveal.in{ opacity:1; transform:none; transition:opacity .55s ease, transform .55s cubic-bezier(.22,.75,.35,1); }
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior:auto; }
+    .js .reveal{ opacity:1 !important; transform:none !important; transition:none !important; }
+    *{ animation:none !important; }
+  }
+
+  /* responsivo */
+  @media (max-width:1140px){ .nav{ display:none; } }
+  @media (max-width:900px){ .action-btn span{ display:none; } .action-btn{ padding:.55rem .7rem; } }
+  @media (max-width:560px){
+    .brand-text{ display:none; }
+    .hero-actions .btn{ flex:1 1 100%; justify-content:center; }
+    .quiz-bar{ top:64px; }
+  }
+</style>
+</head>
+
+<body id="top">
+
+<!-- ===================== TOPBAR ===================== -->
+<nav class="topbar">
+  <div class="container topbar-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">J</span>
+      <span class="brand-text">OO · Conceitos</span>
+    </a>
+
+    <div class="topbar-actions">
+      <div class="nav">
+        <a href="#objetos">Objetos</a>
+        <a href="#classes">Classes</a>
+        <a href="#atributos">Atributos</a>
+        <a href="#metodos">Métodos</a>
+        <a href="#exemplo">Exemplo</a>
+        <a href="#diagrama">Diagrama</a>
+        <a href="#questionario">Questionário</a>
+      </div>
+
+      <button id="fs-btn" class="theme-toggle" type="button" aria-label="Tela cheia" title="Tela cheia">
+        <svg class="icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/>
+        </svg>
+        <svg class="icon-collapse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M8 3v3a2 2 0 0 1-2 2H3M16 3v3a2 2 0 0 0 2 2h3M8 21v-3a2 2 0 0 0-2-2H3M16 21v-3a2 2 0 0 1 2-2h3"/>
+        </svg>
+      </button>
+
+      <button id="pdf-btn" class="action-btn" type="button" title="Gerar slides em PDF">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <path d="M14 2v6h6M9 15h6M9 11h3"/>
+        </svg>
+        <span>Slides PDF</span>
+      </button>
+
+      <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Alternar tema claro/escuro">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>
+        </svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- ===================== HERO ===================== -->
+<header class="hero">
+  <div class="container">
+    <span class="eyebrow">Aula · Fundamentos da POO</span>
+    <h1>Conceitos de <span class="grad">Objetos, Classes, Atributos e Métodos</span></h1>
+    <p class="lead">
+      Os quatro pilares conceituais da orientação a objetos na linguagem Java: o que é um
+      objeto, como a classe funciona como molde, o que são atributos (estado) e métodos
+      (comportamento) — com exemplos de código, diagrama UML e um questionário interativo.
+    </p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#objetos">
+        Começar pelos conceitos
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+      <a class="btn btn-ghost" href="#diagrama">Ver o diagrama</a>
+    </div>
+    <div class="chips">
+      <span class="chip">Java 17 LTS</span>
+      <span class="chip">Classe · Objeto · Atributo · Método</span>
+      <span class="chip">Diagrama UML</span>
+      <span class="chip">25 questões objetivas</span>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <!-- ===================== OBJETOS ===================== -->
+  <section class="section" id="objetos">
+    <div class="container">
+      <div class="section-head">
+        <h2>O que é um objeto?</h2>
+        <p>Em orientação a objetos, um <strong>objeto</strong> é uma entidade concreta que existe em memória durante a execução do programa. Ele representa algo do mundo real ou do domínio do sistema.</p>
+      </div>
+
+      <div class="doc-grid">
+        <div class="panel reveal">
+          <h3>Características de um objeto</h3>
+          <ul class="clean">
+            <li><strong>Identidade:</strong> cada objeto é único, mesmo que tenha os mesmos valores de atributos que outro.</li>
+            <li><strong>Estado:</strong> conjunto de valores dos seus atributos em um dado momento (ex.: nome = "Ana", nota = 8.5).</li>
+            <li><strong>Comportamento:</strong> conjunto de operações (métodos) que o objeto pode executar.</li>
+            <li><strong>Ciclo de vida:</strong> nasce com <code>new</code>, vive enquanto houver referência e é coletado pelo <em>Garbage Collector</em> quando não é mais usado.</li>
+          </ul>
+          <div class="note" style="margin-top:1rem">
+            <strong>Analogia:</strong> a <em>classe</em> é a planta de uma casa; o <em>objeto</em> é a casa construída. A mesma planta pode gerar várias casas diferentes.
+          </div>
+        </div>
+
+        <div class="panel reveal">
+          <h3>Objetos em Java</h3>
+<pre class="code"><code><span class="c">// Dois objetos da mesma classe</span>
+<span class="t">Aluno</span> a1 = <span class="k">new</span> <span class="t">Aluno</span>(<span class="s">"Ana"</span>,   <span class="s">"2024001"</span>);
+<span class="t">Aluno</span> a2 = <span class="k">new</span> <span class="t">Aluno</span>(<span class="s">"Bruno"</span>, <span class="s">"2024002"</span>);
+
+a1.<span class="m">setNota1</span>(<span class="n">8.5</span>);
+a2.<span class="m">setNota1</span>(<span class="n">6.0</span>);
+
+<span class="t">System</span>.out.<span class="m">println</span>(a1.<span class="m">getNome</span>());  <span class="c">// Ana</span>
+<span class="t">System</span>.out.<span class="m">println</span>(a2.<span class="m">getNome</span>());  <span class="c">// Bruno</span></code></pre>
+          <p style="margin:.9rem 0 0;font-size:.9rem;color:var(--muted)">
+            <code>a1</code> e <code>a2</code> são <strong>referências</strong> para objetos distintos. Cada um possui seu próprio estado.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== CLASSES ===================== -->
+  <section class="section" id="classes">
+    <div class="container">
+      <div class="section-head">
+        <h2>O que é uma classe?</h2>
+        <p>A <strong>classe</strong> é a definição, o molde, a "planta" a partir da qual objetos são criados. Ela descreve os atributos que os objetos terão e os métodos que poderão executar.</p>
+      </div>
+
+      <div class="doc-grid">
+        <div class="panel reveal">
+          <h3>Características de uma classe</h3>
+          <ul class="clean">
+            <li>Declarada com a palavra-chave <code>class</code>.</li>
+            <li>O nome da classe deve seguir o padrão <strong>PascalCase</strong> (ex.: <code>ContaBancaria</code>).</li>
+            <li>Uma classe pode gerar <strong>vários objetos</strong> diferentes.</li>
+            <li>Agrupa atributos (estado) e métodos (comportamento).</li>
+            <li>Pode conter construtores, blocos de inicialização e classes internas.</li>
+            <li>Em Java, todo código precisa estar dentro de uma classe.</li>
+          </ul>
+
+          <div class="table-wrap" style="margin-top:1.1rem">
+            <table>
+              <thead>
+                <tr><th>Aspecto</th><th>Classe</th><th>Objeto</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Natureza</td><td>Definição / molde</td><td>Instância concreta</td></tr>
+                <tr><td>Onde vive</td><td>Código-fonte (.java)</td><td>Memória (heap) em execução</td></tr>
+                <tr><td>Criado com</td><td><code>class Nome { }</code></td><td><code>new Nome()</code></td></tr>
+                <tr><td>Quantidade</td><td>Uma por definição</td><td>Várias por classe</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel reveal">
+          <h3>Declaração de uma classe</h3>
+<pre class="code"><code><span class="c">// Arquivo: Aluno.java</span>
+<span class="k">public class</span> <span class="t">Aluno</span> {
+
+    <span class="c">// atributos (estado)</span>
+    <span class="k">private</span> <span class="t">String</span> nome;
+    <span class="k">private</span> <span class="t">String</span> matricula;
+
+    <span class="c">// construtor</span>
+    <span class="k">public</span> <span class="m">Aluno</span>(<span class="t">String</span> nome, <span class="t">String</span> matricula) {
+        <span class="k">this</span>.nome = nome;
+        <span class="k">this</span>.matricula = matricula;
+    }
+
+    <span class="c">// método (comportamento)</span>
+    <span class="k">public</span> <span class="t">String</span> <span class="m">getNome</span>() {
+        <span class="k">return</span> nome;
+    }
+}</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== ATRIBUTOS ===================== -->
+  <section class="section" id="atributos">
+    <div class="container">
+      <div class="section-head">
+        <h2>O que são atributos?</h2>
+        <p><strong>Atributos</strong> são as características dos objetos — as variáveis declaradas dentro da classe que guardam o <em>estado</em> de cada instância.</p>
+      </div>
+
+      <div class="doc-grid">
+        <div class="panel reveal">
+          <h3>Tipos de atributos</h3>
+          <ul class="clean">
+            <li><strong>De instância:</strong> cada objeto tem a sua própria cópia (ex.: <code>nome</code>, <code>nota1</code>).</li>
+            <li><strong>Estáticos (<code>static</code>):</strong> pertencem à classe e são compartilhados por todas as instâncias (ex.: contador de objetos criados).</li>
+            <li><strong>Constantes (<code>final</code>):</strong> valor não pode ser alterado após a inicialização.</li>
+            <li><strong>Modificadores de acesso:</strong> <code>private</code> (mais restritivo), <code>protected</code>, <em>default</em> (pacote) e <code>public</code>.</li>
+            <li>Convenção: <code>camelCase</code>, começando com letra minúscula (ex.: <code>notaFinal</code>).</li>
+            <li>Por padrão, atributos de objeto vêm com valores <em>default</em> (<code>null</code>, <code>0</code>, <code>false</code>).</li>
+          </ul>
+        </div>
+
+        <div class="panel reveal">
+          <h3>Declaração de atributos</h3>
+<pre class="code"><code><span class="k">public class</span> <span class="t">Aluno</span> {
+
+    <span class="c">// atributos de instância</span>
+    <span class="k">private</span> <span class="t">String</span> nome;
+    <span class="k">private</span> <span class="k">double</span> nota1;
+    <span class="k">private</span> <span class="k">double</span> nota2;
+
+    <span class="c">// atributo estático: compartilhado</span>
+    <span class="k">private static int</span> totalAlunos = <span class="n">0</span>;
+
+    <span class="c">// constante de classe</span>
+    <span class="k">public static final int</span> ANO_LETIVO = <span class="n">2024</span>;
+}</code></pre>
+          <div class="note" style="margin-top:1rem">
+            <strong>Boa prática:</strong> prefira atributos <code>private</code> e exponha o acesso por métodos públicos (<em>encapsulamento</em>). Isso protege o estado do objeto contra alterações indevidas.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== MÉTODOS ===================== -->
+  <section class="section" id="metodos">
+    <div class="container">
+      <div class="section-head">
+        <h2>O que são métodos?</h2>
+        <p><strong>Métodos</strong> são as operações que os objetos podem executar — definem o <em>comportamento</em> da classe. Podem receber parâmetros e devolver (ou não) um valor.</p>
+      </div>
+
+      <div class="doc-grid">
+        <div class="panel reveal">
+          <h3>Estrutura de um método</h3>
+          <ul class="clean">
+            <li><strong>Modificador</strong> de acesso: <code>public</code>, <code>private</code>, <code>protected</code>.</li>
+            <li><strong>Tipo de retorno:</strong> um tipo primitivo, uma classe ou <code>void</code> (sem retorno).</li>
+            <li><strong>Nome:</strong> verbo no infinitivo em <code>camelCase</code> (ex.: <code>calcularMedia</code>, <code>exibirDados</code>).</li>
+            <li><strong>Parâmetros:</strong> valores de entrada entre parênteses.</li>
+            <li><strong>Corpo:</strong> o bloco <code>{ ... }</code> com a lógica.</li>
+            <li><strong>Sobrecarga (<em>overload</em>):</strong> vários métodos com o mesmo nome e assinaturas diferentes na mesma classe.</li>
+            <li>Métodos <code>static</code> pertencem à classe e não dependem de uma instância.</li>
+          </ul>
+        </div>
+
+        <div class="panel reveal">
+          <h3>Exemplo de métodos</h3>
+<pre class="code"><code><span class="k">public class</span> <span class="t">Calculadora</span> {
+
+    <span class="c">// retorna int</span>
+    <span class="k">public int</span> <span class="m">somar</span>(<span class="k">int</span> a, <span class="k">int</span> b) {
+        <span class="k">return</span> a + b;
+    }
+
+    <span class="c">// sobrecarga: mesmo nome, parâmetros diferentes</span>
+    <span class="k">public double</span> <span class="m">somar</span>(<span class="k">double</span> a, <span class="k">double</span> b) {
+        <span class="k">return</span> a + b;
+    }
+
+    <span class="c">// sem retorno (void)</span>
+    <span class="k">public void</span> <span class="m">imprimir</span>(<span class="t">String</span> msg) {
+        <span class="t">System</span>.out.<span class="m">println</span>(msg);
+    }
+}</code></pre>
+        </div>
+      </div>
+
+      <div class="panel reveal" style="margin-top:1.1rem">
+        <h3>Construtores</h3>
+        <p style="margin:0 0 .8rem;color:var(--muted);font-size:.93rem">
+          Um <strong>construtor</strong> é um método especial chamado automaticamente quando um objeto é criado com <code>new</code>. Ele inicializa o estado do objeto.
+        </p>
+        <ul class="clean">
+          <li>Tem o <strong>mesmo nome</strong> da classe e <strong>não declara tipo de retorno</strong>.</li>
+          <li>Pode haver <strong>vários construtores</strong> sobrecarregados (com parâmetros diferentes).</li>
+          <li>Se nenhum for declarado, o Java fornece um <strong>construtor padrão</strong> sem parâmetros.</li>
+          <li>Construtores <code>private</code> impedem a criação direta de objetos (usados em padrões como <em>Singleton</em>).</li>
+          <li>Usa-se <code>this(...)</code> para chamar outro construtor da mesma classe e <code>super(...)</code> para o da superclasse.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== EXEMPLO COMPLETO ===================== -->
+  <section class="section" id="exemplo">
+    <div class="container">
+      <div class="section-head">
+        <h2>Exemplo completo</h2>
+        <p>Uma classe <code>Aluno</code> com atributos, construtor, métodos e acesso controlado, seguida de uma classe <code>Main</code> que cria e usa os objetos.</p>
+      </div>
+
+      <div class="doc-grid">
+        <div class="panel reveal">
+          <h3>Classe Aluno</h3>
+<pre class="code"><code><span class="k">public class</span> <span class="t">Aluno</span> {
+
+    <span class="c">// 1. Atributos (estado)</span>
+    <span class="k">private</span> <span class="t">String</span> nome;
+    <span class="k">private</span> <span class="t">String</span> matricula;
+    <span class="k">private</span> <span class="k">double</span> nota1;
+    <span class="k">private</span> <span class="k">double</span> nota2;
+
+    <span class="c">// 2. Construtor</span>
+    <span class="k">public</span> <span class="m">Aluno</span>(<span class="t">String</span> nome, <span class="t">String</span> matricula) {
+        <span class="k">this</span>.nome = nome;
+        <span class="k">this</span>.matricula = matricula;
+    }
+
+    <span class="c">// 3. Métodos de comportamento</span>
+    <span class="k">public double</span> <span class="m">calcularMedia</span>() {
+        <span class="k">return</span> (nota1 + nota2) / <span class="n">2.0</span>;
+    }
+
+    <span class="k">public boolean</span> <span class="m">estaAprovado</span>() {
+        <span class="k">return</span> <span class="m">calcularMedia</span>() &gt;= <span class="n">7.0</span>;
+    }
+
+    <span class="c">// 4. Getters e setters</span>
+    <span class="k">public</span> <span class="t">String</span> <span class="m">getNome</span>() { <span class="k">return</span> nome; }
+
+    <span class="k">public void</span> <span class="m">setNota1</span>(<span class="k">double</span> nota1) {
+        <span class="k">if</span> (nota1 &gt;= <span class="n">0</span> &amp;&amp; nota1 &lt;= <span class="n">10</span>) <span class="k">this</span>.nota1 = nota1;
+    }
+
+    <span class="k">public void</span> <span class="m">setNota2</span>(<span class="k">double</span> nota2) {
+        <span class="k">if</span> (nota2 &gt;= <span class="n">0</span> &amp;&amp; nota2 &lt;= <span class="n">10</span>) <span class="k">this</span>.nota2 = nota2;
+    }
+}</code></pre>
+        </div>
+
+        <div class="panel reveal">
+          <h3>Classe Main (uso dos objetos)</h3>
+<pre class="code"><code><span class="k">public class</span> <span class="t">Main</span> {
+
+    <span class="k">public static void</span> <span class="m">main</span>(<span class="t">String</span>[] args) {
+
+        <span class="c">// Instanciação com o construtor</span>
+        <span class="t">Aluno</span> a1 = <span class="k">new</span> <span class="t">Aluno</span>(<span class="s">"Ana"</span>,   <span class="s">"2024001"</span>);
+        <span class="t">Aluno</span> a2 = <span class="k">new</span> <span class="t">Aluno</span>(<span class="s">"Bruno"</span>, <span class="s">"2024002"</span>);
+
+        a1.<span class="m">setNota1</span>(<span class="n">8.5</span>);
+        a1.<span class="m">setNota2</span>(<span class="n">9.0</span>);
+
+        a2.<span class="m">setNota1</span>(<span class="n">6.0</span>);
+        a2.<span class="m">setNota2</span>(<span class="n">7.5</span>);
+
+        <span class="t">System</span>.out.<span class="m">println</span>(a1.<span class="m">getNome</span>()
+            + <span class="s">" → média "</span> + a1.<span class="m">calcularMedia</span>());
+        <span class="t">System</span>.out.<span class="m">println</span>(a2.<span class="m">getNome</span>()
+            + <span class="s">" → média "</span> + a2.<span class="m">calcularMedia</span>());
+
+        <span class="t">System</span>.out.<span class="m">println</span>(a1.<span class="m">getNome</span>()
+            + <span class="s">" aprovado? "</span> + a1.<span class="m">estaAprovado</span>());
+        <span class="t">System</span>.out.<span class="m">println</span>(a2.<span class="m">getNome</span>()
+            + <span class="s">" aprovado? "</span> + a2.<span class="m">estaAprovado</span>());
+    }
+}</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== DIAGRAMA ===================== -->
+  <section class="section" id="diagrama">
+    <div class="container">
+      <div class="section-head">
+        <h2>Diagrama de classes e objetos</h2>
+        <p>Representação visual dos conceitos: a <strong>classe</strong> como molde (notação UML) e os <strong>objetos</strong> como instâncias criadas a partir dela com o operador <code>new</code>.</p>
+      </div>
+
+      <div class="panel reveal">
+        <h3>Como ler a notação UML</h3>
+        <ul class="clean">
+          <li>A caixa da classe é dividida em <strong>três compartimentos</strong>: nome, atributos e métodos.</li>
+          <li>Visibilidade: <strong>+</strong> público · <strong>-</strong> privado · <strong>#</strong> protegido · <strong>~</strong> pacote (default).</li>
+          <li>Atributos seguem o formato <code>visibilidade nome: Tipo</code>.</li>
+          <li>Métodos seguem o formato <code>visibilidade nome(parâmetros): TipoRetorno</code>.</li>
+          <li>Um <strong>objeto</strong> é representado como <code>nomeDaVariável: Classe</code>, sublinhado, com seus valores de estado.</li>
+        </ul>
+      </div>
+
+      <!-- Figura 1: estrutura da classe -->
+      <figure class="diagram reveal" style="margin-top:1.1rem">
+        <svg viewBox="0 0 860 340" role="img" aria-labelledby="fig1Title fig1Desc">
+          <title id="fig1Title">Estrutura de uma classe em UML</title>
+          <desc id="fig1Desc">Caixa da classe Aluno com três compartimentos: nome, atributos e métodos.</desc>
+          <defs>
+            <style>
+              .c-box{ fill:var(--surface); stroke:var(--border); stroke-width:1.6; }
+              .c-head{ fill:var(--brand-soft); }
+              .c-title{ fill:var(--brand); font:700 15px "Segoe UI", system-ui, sans-serif; }
+              .c-txt{ fill:var(--text); font:12px "Consolas", ui-monospace, monospace; }
+              .c-line{ stroke:var(--border); stroke-width:1.2; }
+              .c-anno{ fill:var(--muted); font:italic 11.5px "Segoe UI", system-ui, sans-serif; }
+              .c-lead{ stroke:var(--brand); stroke-width:1.2; stroke-dasharray:3 3; fill:none; }
+              .c-leg{ fill:var(--muted); font:11.5px "Segoe UI", system-ui, sans-serif; }
+            </style>
+          </defs>
+
+          <rect class="c-box" x="330" y="30" width="320" height="265" rx="8"/>
+          <rect class="c-head" x="330" y="30" width="320" height="48" rx="8"/>
+          <rect class="c-head" x="330" y="64" width="320" height="14"/>
+          <text class="c-title" x="490" y="60" text-anchor="middle">Aluno</text>
+
+          <text class="c-txt" x="346" y="106">- nome: String</text>
+          <text class="c-txt" x="346" y="128">- matricula: String</text>
+          <text class="c-txt" x="346" y="150">- nota1: double</text>
+          <text class="c-txt" x="346" y="172">- nota2: double</text>
+          <line class="c-line" x1="330" y1="186" x2="650" y2="186"/>
+
+          <text class="c-txt" x="346" y="210">+ calcularMedia(): double</text>
+          <text class="c-txt" x="346" y="232">+ estaAprovado(): boolean</text>
+          <text class="c-txt" x="346" y="254">+ getNome(): String</text>
+          <text class="c-txt" x="346" y="276">+ setNota1(nota1: double): void</text>
+
+          <!-- anotações à esquerda -->
+          <text class="c-anno" x="40" y="58">Nome da classe</text>
+          <line class="c-lead" x1="152" y1="56" x2="326" y2="58"/>
+
+          <text class="c-anno" x="40" y="140">Atributos (estado)</text>
+          <line class="c-lead" x1="168" y1="138" x2="326" y2="140"/>
+
+          <text class="c-anno" x="40" y="240">Métodos (comportamento)</text>
+          <line class="c-lead" x1="198" y1="238" x2="326" y2="240"/>
+
+          <!-- legenda de visibilidade -->
+          <text x="676" y="106" fill="var(--brand)" font-weight="700" font-size="12">+</text>
+          <text class="c-leg" x="690" y="106">público</text>
+          <text x="676" y="128" fill="var(--brand)" font-weight="700" font-size="12">-</text>
+          <text class="c-leg" x="690" y="128">privado</text>
+          <text x="676" y="150" fill="var(--brand)" font-weight="700" font-size="12">#</text>
+          <text class="c-leg" x="690" y="150">protegido</text>
+          <text x="676" y="172" fill="var(--brand)" font-weight="700" font-size="12">~</text>
+          <text class="c-leg" x="690" y="172">pacote</text>
+        </svg>
+        <figcaption><strong>Figura 1 — Estrutura de uma classe em UML.</strong> A classe <code>Aluno</code> com seus atributos privados (estado) e métodos públicos (comportamento).</figcaption>
+      </figure>
+
+      <!-- Figura 2: classe → objetos -->
+      <figure class="diagram reveal" style="margin-top:1.1rem">
+        <svg viewBox="0 0 820 420" role="img" aria-labelledby="fig2Title fig2Desc">
+          <title id="fig2Title">Da classe aos objetos</title>
+          <desc id="fig2Desc">A classe Aluno no topo; abaixo, dois objetos a1 e a2 criados com new, com estados diferentes.</desc>
+          <defs>
+            <style>
+              .o-box{ fill:var(--surface); stroke:var(--border); stroke-width:1.6; }
+              .o-head{ fill:var(--brand-soft); }
+              .o-title{ fill:var(--brand); font:700 14px "Segoe UI", system-ui, sans-serif; }
+              .o-txt{ fill:var(--text); font:11.5px "Consolas", ui-monospace, monospace; }
+              .o-line{ stroke:var(--border); stroke-width:1.2; }
+              .o-rel{ stroke:var(--muted); stroke-width:1.4; fill:none; stroke-dasharray:4 4; }
+              .o-lbl{ fill:var(--muted); font:600 11px "Segoe UI", system-ui, sans-serif; }
+              .o-cap{ fill:var(--muted); font:italic 11px "Segoe UI", system-ui, sans-serif; }
+            </style>
+            <marker id="arrowHead" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/>
+            </marker>
+          </defs>
+
+          <!-- classe -->
+          <rect class="o-box" x="290" y="20" width="240" height="110" rx="8"/>
+          <rect class="o-head" x="290" y="20" width="240" height="38" rx="8"/>
+          <rect class="o-head" x="290" y="44" width="240" height="14"/>
+          <text class="o-title" x="410" y="44" text-anchor="middle">Aluno</text>
+
+          <text class="o-txt" x="302" y="76">- nome: String</text>
+          <text class="o-txt" x="302" y="94">- nota1: double</text>
+          <text class="o-txt" x="302" y="112">- nota2: double</text>
+
+          <!-- setas new -->
+          <line class="o-rel" x1="360" y1="130" x2="200" y2="238" marker-end="url(#arrowHead)"/>
+          <line class="o-rel" x1="460" y1="130" x2="620" y2="238" marker-end="url(#arrowHead)"/>
+          <text class="o-lbl" x="270" y="178" text-anchor="middle">new</text>
+          <text class="o-lbl" x="548" y="178" text-anchor="middle">new</text>
+
+          <!-- objeto a1 -->
+          <rect class="o-box" x="40" y="240" width="280" height="120" rx="8"/>
+          <rect class="o-head" x="40" y="240" width="280" height="34" rx="8"/>
+          <rect class="o-head" x="40" y="262" width="280" height="12"/>
+          <text class="o-title" x="180" y="262" text-anchor="middle" text-decoration="underline">a1: Aluno</text>
+          <line class="o-line" x1="40" y1="274" x2="320" y2="274"/>
+          <text class="o-txt" x="52" y="296">nome   = "Ana"</text>
+          <text class="o-txt" x="52" y="314">nota1  = 8.5</text>
+          <text class="o-txt" x="52" y="332">nota2  = 9.0</text>
+
+          <!-- objeto a2 -->
+          <rect class="o-box" x="500" y="240" width="280" height="120" rx="8"/>
+          <rect class="o-head" x="500" y="240" width="280" height="34" rx="8"/>
+          <rect class="o-head" x="500" y="262" width="280" height="12"/>
+          <text class="o-title" x="640" y="262" text-anchor="middle" text-decoration="underline">a2: Aluno</text>
+          <line class="o-line" x1="500" y1="274" x2="780" y2="274"/>
+          <text class="o-txt" x="512" y="296">nome   = "Bruno"</text>
+          <text class="o-txt" x="512" y="314">nota1  = 6.0</text>
+          <text class="o-txt" x="512" y="332">nota2  = 7.5</text>
+
+          <text class="o-cap" x="410" y="398" text-anchor="middle">Cada objeto tem seu próprio estado; ambos compartilham a estrutura definida pela classe Aluno.</text>
+        </svg>
+        <figcaption><strong>Figura 2 — Da classe aos objetos.</strong> O operador <code>new</code> cria instâncias independentes. <code>a1</code> e <code>a2</code> compartilham a mesma estrutura, mas têm estados diferentes.</figcaption>
+      </figure>
+
+      <div class="panel reveal" style="margin-top:1.1rem">
+        <h3>Leitura do diagrama</h3>
+        <ul class="clean">
+          <li><strong>Classe × objeto:</strong> a classe define a estrutura (uma vez); cada <code>new</code> produz um objeto com seus próprios valores.</li>
+          <li><strong>Estado independente:</strong> alterar <code>a1.nota1</code> não afeta <code>a2.nota1</code>.</li>
+          <li><strong>Mesma estrutura:</strong> ambos respondem aos mesmos métodos (<code>calcularMedia()</code>, <code>estaAprovado()</code>).</li>
+          <li><strong>Referências:</strong> <code>a1</code> e <code>a2</code> são variáveis que guardam o endereço do objeto na memória.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== QUESTIONÁRIO ===================== -->
+  <section class="section" id="questionario">
+    <div class="container">
+      <div class="section-head">
+        <h2>Questionário</h2>
+        <p>25 questões objetivas para revisar objetos, classes, atributos, métodos e construtores em Java. Clique em uma alternativa para ver a resposta correta e a explicação.</p>
+      </div>
+
+      <div class="quiz-bar">
+        <div class="quiz-bar-info">
+          <span><strong id="quiz-score">0</strong> / <span id="quiz-total">25</span> corretas</span>
+          <button id="quiz-reset" class="quiz-reset" type="button">Reiniciar</button>
+        </div>
+        <div class="progress"><div id="quiz-progress" class="progress-fill"></div></div>
+      </div>
+
+      <!-- Q01 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">01</span> Em Java, o que melhor define uma <strong>classe</strong>?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Um objeto já instanciado na memória</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Um molde/definição que descreve atributos e métodos dos objetos</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Um método que retorna void</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Uma variável do tipo int</button>
+        </div>
+        <p class="explanation">A classe é o molde; o objeto é a instância criada a partir dela. Ela descreve os atributos (estado) e métodos (comportamento) que os objetos terão.</p>
+      </div>
+
+      <!-- Q02 -->
+      <div class="quiz-item" data-correct="2">
+        <p class="quiz-q"><span class="quiz-num">02</span> Um <strong>objeto</strong> em Java é:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Um arquivo .java</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Uma classe abstrata</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Uma instância concreta de uma classe, criada com <code>new</code></button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Um pacote de classes</button>
+        </div>
+        <p class="explanation">O objeto é a materialização da classe em memória. É criado com o operador <code>new</code>, que chama o construtor da classe.</p>
+      </div>
+
+      <!-- Q03 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">03</span> Os <strong>atributos</strong> de uma classe representam:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Os comportamentos dos objetos</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> As características/estado dos objetos</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Os construtores da classe</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Os pacotes do projeto</button>
+        </div>
+        <p class="explanation">Atributos armazenam o estado: nome, matrícula, notas etc. São as variáveis declaradas na classe.</p>
+      </div>
+
+      <!-- Q04 -->
+      <div class="quiz-item" data-correct="2">
+        <p class="quiz-q"><span class="quiz-num">04</span> Os <strong>métodos</strong> de uma classe representam:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> O estado do objeto</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> O endereço de memória do objeto</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Os comportamentos/ações que os objetos podem executar</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Os tipos primitivos da linguagem</button>
+        </div>
+        <p class="explanation">Métodos definem o comportamento: o que o objeto sabe fazer. Exemplos: <code>calcularMedia()</code>, <code>exibirDados()</code>.</p>
+      </div>
+
+      <!-- Q05 -->
+      <div class="quiz-item" data-correct="2">
+        <p class="quiz-q"><span class="quiz-num">05</span> Qual palavra-chave é usada para <strong>criar um novo objeto</strong> em Java?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> create</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> instance</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> new</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> object</button>
+        </div>
+        <p class="explanation"><code>new</code> é o operador que aloca o objeto no heap e chama o construtor correspondente.</p>
+      </div>
+
+      <!-- Q06 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">06</span> Um <strong>construtor</strong> em Java tem como principal finalidade:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Retornar um valor inteiro</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Inicializar os atributos do objeto no momento da criação</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Encerrar o programa</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Definir o tipo de retorno da classe</button>
+        </div>
+        <p class="explanation">O construtor é chamado automaticamente pelo <code>new</code> e prepara o objeto, normalmente atribuindo valores iniciais aos atributos.</p>
+      </div>
+
+      <!-- Q07 -->
+      <div class="quiz-item" data-correct="2">
+        <p class="quiz-q"><span class="quiz-num">07</span> O nome de um construtor em Java deve ser:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Sempre <code>main</code></button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Diferente do nome da classe</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Igual ao nome da classe</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Igual ao nome do pacote</button>
+        </div>
+        <p class="explanation">O construtor precisa ter exatamente o mesmo nome da classe e não declara tipo de retorno (nem mesmo <code>void</code>).</p>
+      </div>
+
+      <!-- Q08 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">08</span> Qual palavra-chave faz referência ao <strong>próprio objeto</strong> dentro de um método ou construtor?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> self</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> this</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> super</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> me</button>
+        </div>
+        <p class="explanation"><code>this</code> é a referência implícita ao objeto atual. É usado para diferenciar atributos de parâmetros com o mesmo nome.</p>
+      </div>
+
+      <!-- Q09 -->
+      <div class="quiz-item" data-correct="2">
+        <p class="quiz-q"><span class="quiz-num">09</span> Qual modificador de acesso é o <strong>mais restritivo</strong> em Java?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> public</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> protected</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> private</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> default (package-private)</button>
+        </div>
+        <p class="explanation"><code>private</code> restringe o acesso à própria classe. Depois vêm <em>default</em> (pacote), <code>protected</code> (pacote + subclasses) e <code>public</code> (global).</p>
+      </div>
+
+      <!-- Q10 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">10</span> Atributos <strong>de instância</strong> (não estáticos) são:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Compartilhados entre todos os objetos da classe</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Únicos para cada objeto criado</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Sempre constantes</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Acessíveis apenas pelo método main</button>
+        </div>
+        <p class="explanation">Cada instância possui a sua própria cópia dos atributos de instância. Alterar o atributo de um objeto não afeta os demais.</p>
+      </div>
+
+      <!-- Q11 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">11</span> Atributos marcados como <code>static</code> em Java:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Pertencem a cada objeto individualmente</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> São compartilhados por todas as instâncias da classe</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Só podem ser do tipo <code>String</code></button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Não existem em Java</button>
+        </div>
+        <p class="explanation">Atributos estáticos pertencem à classe, não ao objeto. Um contador <code>static int total</code> é único para toda a classe.</p>
+      </div>
+
+      <!-- Q12 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">12</span> O <strong>estado</strong> de um objeto é determinado por:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Seus métodos</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Os valores dos seus atributos em um dado momento</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Seu nome de classe</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Apenas o seu endereço de memória</button>
+        </div>
+        <p class="explanation">Estado = conjunto de valores atuais dos atributos. Por isso dois objetos da mesma classe podem ter estados completamente diferentes.</p>
+      </div>
+
+      <!-- Q13 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">13</span> O <strong>comportamento</strong> de um objeto é determinado por:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Seus atributos</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Seus métodos</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Seu construtor apenas</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Seu pacote</button>
+        </div>
+        <p class="explanation">Os métodos definem o que o objeto pode fazer. Atributos definem o estado; métodos definem o comportamento.</p>
+      </div>
+
+      <!-- Q14 -->
+      <div class="quiz-item" data-correct="2">
+        <p class="quiz-q"><span class="quiz-num">14</span> Sobre <strong>classe e objeto</strong>, é correto afirmar:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> São sinônimos em Java</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Um objeto é o molde e uma classe é a instância</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Uma classe pode gerar muitos objetos diferentes</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Só existe um objeto por classe no programa</button>
+        </div>
+        <p class="explanation">A classe é a definição (molde). A partir dela podemos instanciar quantos objetos forem necessários, cada um com estado próprio.</p>
+      </div>
+
+      <!-- Q15 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">15</span> Qual convenção de nomenclatura é recomendada para <strong>nomes de classes</strong> em Java?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> camelCase iniciando com minúscula</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> PascalCase (iniciando com maiúscula)</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> snake_case</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> kebab-case</button>
+        </div>
+        <p class="explanation">Classes em Java usam <strong>PascalCase</strong>: primeira letra maiúscula e, se houver palavras compostas, cada uma com inicial maiúscula (ex.: <code>ContaBancaria</code>).</p>
+      </div>
+
+      <!-- Q16 -->
+      <div class="quiz-item" data-correct="2">
+        <p class="quiz-q"><span class="quiz-num">16</span> Qual convenção é recomendada para <strong>nomes de métodos e variáveis</strong> em Java?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> PascalCase</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> CONSTANT_CASE</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> camelCase iniciando com minúscula</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> snake_case</button>
+        </div>
+        <p class="explanation">Métodos e variáveis usam <strong>camelCase</strong>: primeira letra minúscula e iniciais maiúsculas nas palavras seguintes (ex.: <code>calcularMedia</code>).</p>
+      </div>
+
+      <!-- Q17 -->
+      <div class="quiz-item" data-correct="2">
+        <p class="quiz-q"><span class="quiz-num">17</span> Métodos que <strong>não retornam valor algum</strong> devem ser declarados com qual tipo de retorno?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> int</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> null</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> void</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Object</button>
+        </div>
+        <p class="explanation"><code>void</code> indica que o método executa uma ação e não devolve valor. <code>null</code> é valor de referência, não tipo de retorno.</p>
+      </div>
+
+      <!-- Q18 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">18</span> O método <code>main</code> em Java é o:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Construtor padrão da classe</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Ponto de entrada do programa</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Destrutor do objeto</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Método que cria classes</button>
+        </div>
+        <p class="explanation">A execução de um programa Java começa pelo método <code>public static void main(String[] args)</code>.</p>
+      </div>
+
+      <!-- Q19 -->
+      <div class="quiz-item" data-correct="2">
+        <p class="quiz-q"><span class="quiz-num">19</span> O processo de criar um objeto a partir de uma classe é chamado de:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Herança</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Encapsulamento</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Instanciação</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Polimorfismo</button>
+        </div>
+        <p class="explanation">Instanciar é criar uma instância (objeto) a partir da classe, normalmente com o operador <code>new</code>.</p>
+      </div>
+
+      <!-- Q20 -->
+      <div class="quiz-item" data-correct="0">
+        <p class="quiz-q"><span class="quiz-num">20</span> Sobre <strong>sobrecarga de métodos</strong> (<em>overloading</em>), é correto afirmar:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> É ter métodos com o mesmo nome e assinaturas diferentes na mesma classe</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> É ter métodos com nomes diferentes e o mesmo corpo</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Só funciona com construtores</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Não é permitida em Java</button>
+        </div>
+        <p class="explanation">Sobrecarga = mesmo nome, parâmetros diferentes (quantidade e/ou tipos). Exemplo: <code>somar(int,int)</code> e <code>somar(double,double)</code>.</p>
+      </div>
+
+      <!-- Q21 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">21</span> Uma classe em Java pode ter:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Apenas um construtor</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Nenhum construtor, um ou vários (sobrecarregados)</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> No máximo dois construtores</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Apenas construtores públicos</button>
+        </div>
+        <p class="explanation">Podemos sobrecarregar construtores como qualquer outro método. Cada um inicializa o objeto de uma forma diferente.</p>
+      </div>
+
+      <!-- Q22 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">22</span> Se nenhum construtor for declarado na classe, o Java:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Gera erro de compilação</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Fornece um construtor padrão sem parâmetros</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Usa obrigatoriamente o construtor da superclasse com parâmetros</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Torna a classe abstrata</button>
+        </div>
+        <p class="explanation">O compilador gera um construtor padrão (sem parâmetros) que simplesmente chama o construtor da superclasse. Se declararmos qualquer construtor, esse padrão deixa de existir.</p>
+      </div>
+
+      <!-- Q23 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">23</span> Atributos declarados como <code>private</code> podem ser acessados:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Por qualquer classe do projeto</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Somente dentro da própria classe (ou via getters/setters públicos)</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Somente pelo método <code>main</code></button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Apenas por subclasses</button>
+        </div>
+        <p class="explanation">Membros <code>private</code> ficam visíveis apenas dentro da própria classe. Para acesso externo, expõem-se métodos públicos (getters/setters), garantindo encapsulamento.</p>
+      </div>
+
+      <!-- Q24 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">24</span> Qual palavra-chave define um atributo cujo valor <strong>não pode ser alterado</strong> após a inicialização?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> const</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> final</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> static</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> readonly</button>
+        </div>
+        <p class="explanation"><code>final</code> torna o atributo constante. Combinado com <code>static</code>, cria uma constante de classe: <code>public static final int MAX = 10;</code>.</p>
+      </div>
+
+      <!-- Q25 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">25</span> Os métodos <strong>getters e setters</strong> são utilizados para:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Criar novos objetos</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Acessar e modificar atributos privados de forma controlada</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Definir construtores</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Importar pacotes</button>
+        </div>
+        <p class="explanation">Getters leem e setters alteram o atributo por meio de métodos públicos, permitindo validações e protegendo o estado interno (encapsulamento).</p>
+      </div>
+
+    </div>
+  </section>
+
+</main>
+
+<!-- ===================== FOOTER ===================== -->
+<footer class="footer">
+  <div class="container footer-inner">
+    <span>IFMS · Professor Junior — Objetos, Classes, Atributos e Métodos</span>
+    <a href="index.html">← Voltar para Orientação a Objetos</a>
+  </div>
+</footer>
+
+<!-- ===================== jsPDF ===================== -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<script>
+  document.documentElement.classList.add('js');
+
+  /* ---------- Tema claro / escuro ---------- */
+  (function () {
+    var root = document.documentElement;
+    var btn  = document.getElementById('theme-toggle');
+    var saved = null;
+    try { saved = localStorage.getItem('oo-theme'); } catch (e) {}
+    if (saved) root.setAttribute('data-theme', saved);
+    else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)
+      root.setAttribute('data-theme', 'dark');
+
+    btn.addEventListener('click', function () {
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('oo-theme', next); } catch (e) {}
+    });
+  })();
+
+  /* ---------- Botão tela cheia ---------- */
+  (function () {
+    var btn = document.getElementById('fs-btn');
+    function fsElement(){
+      return document.fullscreenElement || document.webkitFullscreenElement || null;
+    }
+    btn.addEventListener('click', function () {
+      try {
+        if (!fsElement()) {
+          var el = document.documentElement;
+          var req = el.requestFullscreen || el.webkitRequestFullscreen;
+          if (req) { var p = req.call(el); if (p && p.catch) p.catch(function(){}); }
+        } else {
+          var exit = document.exitFullscreen || document.webkitExitFullscreen;
+          if (exit) { var q = exit.call(document); if (q && q.catch) q.catch(function(){}); }
+        }
+      } catch (e) { console.warn('Fullscreen indisponível:', e); }
+    });
+    function sync(){
+      var on = !!fsElement();
+      btn.classList.toggle('is-fs', on);
+      btn.setAttribute('aria-label', on ? 'Sair da tela cheia' : 'Tela cheia');
+      btn.setAttribute('title', on ? 'Sair da tela cheia' : 'Tela cheia');
+    }
+    document.addEventListener('fullscreenchange', sync);
+    document.addEventListener('webkitfullscreenchange', sync);
+  })();
+
+  /* ---------- Revelação ao rolar ---------- */
+  (function () {
+    var items = document.querySelectorAll('.reveal');
+    if (!('IntersectionObserver' in window)) {
+      items.forEach(function (el) { el.classList.add('in'); });
+      return;
+    }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
+
+    items.forEach(function (el, i) {
+      el.style.transitionDelay = (i % 2) * 70 + 'ms';
+      io.observe(el);
+    });
+  })();
+
+  /* =========================================================
+     QUESTIONÁRIO INTERATIVO
+     ========================================================= */
+  (function () {
+    var items   = document.querySelectorAll('.quiz-item');
+    var total   = items.length;
+    var scoreEl = document.getElementById('quiz-score');
+    var totalEl = document.getElementById('quiz-total');
+    var barEl   = document.getElementById('quiz-progress');
+    var resetBtn= document.getElementById('quiz-reset');
+
+    var answered = 0;
+    var correct  = 0;
+
+    totalEl.textContent = total;
+
+    function updateUI() {
+      scoreEl.textContent = correct;
+      barEl.style.width = (total ? (answered / total) * 100 : 0) + '%';
+    }
+
+    items.forEach(function (item) {
+      var correctIndex = parseInt(item.getAttribute('data-correct'), 10);
+      var opts = item.querySelectorAll('.opt');
+      var exp  = item.querySelector('.explanation');
+
+      opts.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          if (item.dataset.solved === '1') return;
+          item.dataset.solved = '1';
+
+          var i = parseInt(btn.getAttribute('data-i'), 10);
+
+          opts.forEach(function (b) { b.classList.add('disabled'); });
+
+          if (i === correctIndex) {
+            btn.classList.add('correct');
+            correct++;
+          } else {
+            btn.classList.add('wrong');
+            if (opts[correctIndex]) opts[correctIndex].classList.add('correct');
+          }
+
+          answered++;
+          if (exp) exp.classList.add('show');
+          updateUI();
+        });
+      });
+    });
+
+    resetBtn.addEventListener('click', function () {
+      items.forEach(function (item) {
+        delete item.dataset.solved;
+        item.querySelectorAll('.opt').forEach(function (b) {
+          b.classList.remove('correct', 'wrong', 'disabled');
+        });
+        var exp = item.querySelector('.explanation');
+        if (exp) exp.classList.remove('show');
+      });
+      answered = 0;
+      correct  = 0;
+      updateUI();
+    });
+
+    updateUI();
+  })();
+
+  /* =========================================================
+     GERAÇÃO DOS SLIDES EM PDF · CAPA "Java" · TEMA VERDE
+     Cabeçalho: IFMS - Professor Junior
+     ========================================================= */
+  (function () {
+
+    function slidesData() {
+      return [
+        {
+          title: 'Conceitos de Objetos, Classes, Atributos e Métodos',
+          items: [
+            { t:'p', v:'Os fundamentos da orientação a objetos na linguagem Java, com exemplos de código, diagrama UML e boas práticas.' },
+            { t:'h', v:'Agenda' },
+            { t:'b', v:[
+              'O que é um objeto',
+              'O que é uma classe',
+              'Classe × objeto',
+              'Atributos: instância, estáticos e constantes',
+              'Métodos e construtores',
+              'Exemplo completo em Java',
+              'Diagrama de classes e objetos',
+              'Boas práticas'
+            ]}
+          ]
+        },
+        {
+          title: 'O que é um objeto?',
+          items: [
+            { t:'b', v:[
+              'Entidade concreta criada em memória durante a execução do programa.',
+              'Identidade: cada objeto é único, mesmo com atributos iguais.',
+              'Estado: valores atuais dos seus atributos (ex.: nome="Ana", nota=8.5).',
+              'Comportamento: métodos que o objeto pode executar.',
+              'Ciclo de vida: nasce com new e é coletado pelo Garbage Collector quando não é mais referenciado.'
+            ]},
+            { t:'code', v:'Aluno a1 = new Aluno("Ana", "2024001");\nAluno a2 = new Aluno("Bruno", "2024002");\n\na1.setNota1(8.5);\na2.setNota1(6.0);\n\nSystem.out.println(a1.getNome()); // Ana\nSystem.out.println(a2.getNome()); // Bruno' }
+          ]
+        },
+        {
+          title: 'O que é uma classe?',
+          items: [
+            { t:'b', v:[
+              'Definição/molde a partir do qual objetos são criados.',
+              'Agrupa atributos (estado) e métodos (comportamento).',
+              'Declarada com a palavra-chave class.',
+              'Convenção PascalCase (ex.: ContaBancaria).',
+              'Uma classe pode gerar muitos objetos diferentes.',
+              'Em Java, todo código precisa estar dentro de uma classe.'
+            ]},
+            { t:'code', v:'public class Aluno {\n    private String nome;\n    private String matricula;\n\n    public Aluno(String nome, String matricula) {\n        this.nome = nome;\n        this.matricula = matricula;\n    }\n\n    public String getNome() {\n        return nome;\n    }\n}' }
+          ]
+        },
+        {
+          title: 'Classe × Objeto',
+          items: [
+            { t:'b', v:[
+              'Classe: definição — vive no código-fonte (.java).',
+              'Objeto: instância — vive na memória (heap) em execução.',
+              'Classe é criada com class Nome { }.',
+              'Objeto é criado com new Nome().',
+              'Uma classe pode originar várias instâncias com estados independentes.',
+              'A mesma planta (classe) pode gerar casas diferentes (objetos).'
+            ]}
+          ]
+        },
+        {
+          title: 'Atributos',
+          items: [
+            { t:'b', v:[
+              'Representam as características/estado do objeto.',
+              'De instância: cada objeto tem sua própria cópia.',
+              'static: pertencem à classe e são compartilhados.',
+              'final: valor não pode ser alterado após a inicialização.',
+              'Modificadores: private, protected, default, public.',
+              'Convenção camelCase (ex.: notaFinal).'
+            ]},
+            { t:'code', v:'public class Aluno {\n    private String nome;\n    private double nota1;\n    private double nota2;\n\n    private static int totalAlunos = 0;\n    public static final int ANO_LETIVO = 2024;\n}' }
+          ]
+        },
+        {
+          title: 'Métodos',
+          items: [
+            { t:'b', v:[
+              'Definem o comportamento — o que o objeto sabe fazer.',
+              'Estrutura: modificador + tipo de retorno + nome + parâmetros + corpo.',
+              'void: método sem retorno.',
+              'Sobrecarga: mesmo nome, assinaturas diferentes.',
+              'Convenção: verbo em camelCase (calcularMedia, exibirDados).',
+              'Métodos static pertencem à classe e não dependem de uma instância.'
+            ]},
+            { t:'code', v:'public class Calculadora {\n\n    public int somar(int a, int b) {\n        return a + b;\n    }\n\n    public double somar(double a, double b) { // sobrecarga\n        return a + b;\n    }\n\n    public void imprimir(String msg) {\n        System.out.println(msg);\n    }\n}' }
+          ]
+        },
+        {
+          title: 'Construtores',
+          items: [
+            { t:'b', v:[
+              'Método especial chamado automaticamente pelo new.',
+              'Mesmo nome da classe; sem tipo de retorno.',
+              'Inicializa os atributos do objeto.',
+              'Pode haver vários construtores sobrecarregados.',
+              'Se nenhum for declarado, o Java fornece um construtor padrão (sem parâmetros).',
+              'this(...) chama outro construtor da classe; super(...) chama o da superclasse.'
+            ]},
+            { t:'code', v:'public class Aluno {\n    private String nome;\n\n    public Aluno() {\n        this("Sem nome");\n    }\n\n    public Aluno(String nome) {\n        this.nome = nome;\n    }\n}' }
+          ]
+        },
+        {
+          title: 'Exemplo completo',
+          items: [
+            { t:'h', v:'Classe Aluno' },
+            { t:'code', v:'public class Aluno {\n    private String nome;\n    private double nota1, nota2;\n\n    public Aluno(String nome) {\n        this.nome = nome;\n    }\n\n    public double calcularMedia() {\n        return (nota1 + nota2) / 2.0;\n    }\n\n    public boolean estaAprovado() {\n        return calcularMedia() >= 7.0;\n    }\n}' },
+            { t:'h', v:'Uso em main' },
+            { t:'code', v:'Aluno a1 = new Aluno("Ana");\na1.setNota1(8.5);\na1.setNota2(9.0);\n\nSystem.out.println(a1.calcularMedia());\nSystem.out.println(a1.estaAprovado());' }
+          ]
+        },
+        {
+          title: 'Diagrama de Classes e Objetos',
+          items: [
+            { t:'p', v:'A classe define a estrutura (molde); cada new cria um objeto com estado independente.' },
+            { t:'diagram' }
+          ]
+        },
+        {
+          title: 'Boas práticas',
+          items: [
+            { t:'b', v:[
+              'Mantenha atributos private — exponha getters/setters validados.',
+              'Siga as convenções: PascalCase (classes) e camelCase (métodos e variáveis).',
+              'Nomeie métodos com verbos (calcularMedia, exibirDados).',
+              'Inicialize atributos no construtor para garantir estado consistente.',
+              'Evite métodos muito longos; um método deve fazer uma coisa só.',
+              'Use final para constantes e para atributos que não mudam.'
+            ]}
+          ]
+        },
+        {
+          title: 'Referências',
+          items: [
+            { t:'h', v:'Bibliografia básica' },
+            { t:'b', v:[
+              'BARNES, D. J.; KÖLLING, M. Programação Orientada a Objetos com Java. São Paulo: Pearson, 2004.',
+              'FELIZ, R. Programação Orientada a Objetos. São Paulo: Pearson, 2017.',
+              'SINTES, A. Aprenda Programação Orientada a Objetos em 21 Dias. São Paulo: Pearson, 2002.'
+            ]},
+            { t:'h', v:'Bibliografia complementar' },
+            { t:'b', v:[
+              'BARNES, D. J.; KÖLLING, M.; GOSLING, J. Programação Orientada a Objetos com Java. 4ª Ed., Pearson-Prentice Hall, 2007.',
+              'FURGERI, S. Java 7: Ensino Didático. 2ª Ed., São Paulo: Érica, 2012.',
+              'SIERRA, K.; BATES, B. Use a Cabeça! Java. Rio de Janeiro: Alta Books, 2010.',
+              'SARAIVA JR., O. Introdução à Orientação a Objetos com C++ e Python. São Paulo: Novatec, 2019.'
+            ]}
+          ]
+        }
+      ];
+    }
+
+    function gerarSlides() {
+      var jsPDF = window.jspdf.jsPDF;
+      var doc = new jsPDF({ orientation:'landscape', unit:'mm', format:'a4' });
+      var W = doc.internal.pageSize.getWidth();
+      var H = doc.internal.pageSize.getHeight();
+      var MX = 14;
+      var CW = W - MX * 2;
+
+      var y = 0, iniciado = false, pagina = 0, tituloAtual = '';
+
+      /* ---------- Rodapé ---------- */
+      function rodape() {
+        doc.setDrawColor(220, 230, 220);
+        doc.setLineWidth(0.3);
+        doc.line(MX, H - 13, W - MX, H - 13);
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(8);
+        doc.setTextColor(120, 140, 130);
+        doc.text('IFMS - Professor Junior', MX, H - 8.5);
+        doc.text(String(pagina), W - MX, H - 8.5, { align: 'right' });
+      }
+
+      /* ---------- Capa verde com título Java ---------- */
+      function capa() {
+        iniciado = true;
+        pagina = 1;
+
+        doc.setFillColor(21, 128, 61);
+        doc.rect(0, 0, W, H, 'F');
+
+        doc.setFillColor(34, 197, 94);
+        doc.circle(W - 22, 18, 38, 'F');
+        doc.setFillColor(22, 101, 52);
+        doc.circle(24, H - 18, 46, 'F');
+
+        doc.setTextColor(255, 255, 255);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(62);
+        doc.text('Java', W / 2, H / 2 - 8, { align: 'center' });
+
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(17);
+        doc.text('Conceitos de Objetos, Classes, Atributos e Métodos', W / 2, H / 2 + 12, { align: 'center' });
+
+        doc.setFontSize(12);
+        doc.text('IFMS - Professor Junior', W / 2, H / 2 + 28, { align: 'center' });
+
+        doc.setFontSize(9);
+        doc.text('Slides de apresentação', W / 2, H / 2 + 37, { align: 'center' });
+      }
+
+      /* ---------- Nova página ---------- */
+      function novaPagina(titulo, continuacao) {
+        if (iniciado) {
+          if (pagina > 1) rodape();
+          doc.addPage();
+        }
+        iniciado = true;
+        pagina++;
+        tituloAtual = titulo;
+
+        doc.setFillColor(255, 255, 255);
+        doc.rect(0, 0, W, H, 'F');
+
+        doc.setFillColor(21, 128, 61);
+        doc.rect(0, 0, W, 14, 'F');
+        doc.setFillColor(34, 197, 94);
+        doc.rect(0, 14, W, 1.2, 'F');
+
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(10);
+        doc.setTextColor(255, 255, 255);
+        doc.text('IFMS - Professor Junior', MX, 9.2);
+
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(8.5);
+        doc.text('Conceitos de POO em Java', W - MX, 9.2, { align: 'right' });
+
+        doc.setTextColor(17, 26, 43);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(20);
+        var linhasTitulo = doc.splitTextToSize(titulo, CW);
+        doc.text(linhasTitulo[0] || '', MX, 33);
+        if (linhasTitulo[1]) {
+          doc.setFontSize(15);
+          doc.text(linhasTitulo[1], MX, 40);
+          doc.setFillColor(21, 128, 61);
+          doc.rect(MX, 44, 26, 1.4, 'F');
+          y = 54;
+        } else {
+          doc.setFillColor(21, 128, 61);
+          doc.rect(MX, 37.5, 26, 1.4, 'F');
+          y = 48;
+        }
+
+        if (continuacao) {
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(9);
+          doc.setTextColor(120, 135, 160);
+          doc.text('(continuação)', W - MX, 33, { align: 'right' });
+        }
+      }
+
+      /* ---------- Texto ---------- */
+      function texto(t, opts) {
+        opts = opts || {};
+        var size  = opts.size  || 11;
+        var font  = opts.font  || 'helvetica';
+        var style = opts.style || 'normal';
+        var color = opts.color || [40, 52, 72];
+        var indent = opts.indent || 0;
+        var width = opts.width || (CW - indent);
+        var lh = size * 0.3528 * (opts.lh || 1.45);
+
+        doc.setFont(font, style);
+        doc.setFontSize(size);
+        doc.setTextColor(color[0], color[1], color[2]);
+
+        var linhas = doc.splitTextToSize(t, width);
+        linhas.forEach(function (linha) {
+          if (y + lh > H - 18) {
+            novaPagina(tituloAtual, true);
+            doc.setFont(font, style);
+            doc.setFontSize(size);
+            doc.setTextColor(color[0], color[1], color[2]);
+          }
+          doc.text(linha, MX + indent, y);
+          y += lh;
+        });
+
+        y += (opts.gap === undefined ? 2.5 : opts.gap);
+      }
+
+      /* ---------- Bullet ---------- */
+      function bullet(t) {
+        if (y + 6 > H - 18) novaPagina(tituloAtual, true);
+        doc.setFillColor(21, 128, 61);
+        doc.circle(MX + 1.6, y - 1.2, 0.95, 'F');
+        texto(t, { indent: 5.5, width: CW - 5.5, gap: 2.4 });
+      }
+
+      /* ---------- Código ---------- */
+      function codigo(src) {
+        var linhas = src.replace(/\t/g, '    ').split('\n');
+        var size = 8.6;
+        var lh = size * 0.3528 * 1.5;
+        var pad = 4;
+        var altura = linhas.length * lh + pad * 2;
+
+        if (y + altura > H - 18) novaPagina(tituloAtual, true);
+
+        var topo = y - 2;
+        doc.setFillColor(240, 253, 244);
+        doc.roundedRect(MX, topo, CW, altura, 2.2, 2.2, 'F');
+
+        doc.setFillColor(34, 197, 94);
+        doc.rect(MX, topo + 1, 1.6, altura - 2, 'F');
+
+        doc.setFont('courier', 'normal');
+        doc.setFontSize(size);
+        doc.setTextColor(15, 23, 42);
+
+        var ly = topo + pad + size * 0.3528 * 0.9;
+        linhas.forEach(function (l) {
+          doc.text(l, MX + 4, ly);
+          ly += lh;
+        });
+
+        y = topo + altura + 4;
+      }
+
+      /* ---------- Diagrama: classe + objetos ---------- */
+      function caixaClasse(x, y0, w, h, titulo, attrs, meths) {
+        doc.setFillColor(255, 255, 255);
+        doc.roundedRect(x, y0, w, h, 2, 2, 'F');
+        doc.setDrawColor(34, 197, 94);
+        doc.setLineWidth(0.4);
+        doc.roundedRect(x, y0, w, h, 2, 2, 'S');
+
+        doc.setFillColor(21, 128, 61);
+        doc.roundedRect(x, y0, w, 9, 2, 2, 'F');
+        doc.rect(x, y0 + 6, w, 3, 'F');
+
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(8.5);
+        doc.setTextColor(255, 255, 255);
+        doc.text(titulo, x + w / 2, y0 + 6.1, { align: 'center' });
+
+        doc.setFont('courier', 'normal');
+        doc.setFontSize(6.3);
+        doc.setTextColor(30, 41, 59);
+
+        var ay = y0 + 13.5;
+        attrs.forEach(function (a) { doc.text(a, x + 2.2, ay); ay += 3.6; });
+
+        var sepY = ay + 0.6;
+        doc.setDrawColor(200, 220, 205);
+        doc.setLineWidth(0.3);
+        doc.line(x + 1.2, sepY, x + w - 1.2, sepY);
+
+        var my = sepY + 4;
+        meths.forEach(function (m) { doc.text(m, x + 2.2, my); my += 3.6; });
+      }
+
+      function caixaObjeto(x, y0, w, h, titulo, estado) {
+        doc.setFillColor(255, 255, 255);
+        doc.roundedRect(x, y0, w, h, 2, 2, 'F');
+        doc.setDrawColor(34, 197, 94);
+        doc.setLineWidth(0.4);
+        doc.roundedRect(x, y0, w, h, 2, 2, 'S');
+
+        doc.setFillColor(240, 253, 244);
+        doc.roundedRect(x, y0, w, 9, 2, 2, 'F');
+        doc.rect(x, y0 + 6, w, 3, 'F');
+
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(7.5);
+        doc.setTextColor(21, 128, 61);
+        doc.text(titulo, x + w / 2, y0 + 6.1, { align: 'center' });
+
+        var tw = doc.getTextWidth(titulo);
+        doc.setDrawColor(21, 128, 61);
+        doc.setLineWidth(0.3);
+        doc.line(x + w / 2 - tw / 2, y0 + 7.2, x + w / 2 + tw / 2, y0 + 7.2);
+
+        doc.setDrawColor(220, 230, 220);
+        doc.line(x + 1, y0 + 10, x + w - 1, y0 + 10);
+
+        doc.setFont('courier', 'normal');
+        doc.setFontSize(6.3);
+        doc.setTextColor(30, 41, 59);
+        var ey = y0 + 16;
+        estado.forEach(function (e) { doc.text(e, x + 2.5, ey); ey += 4; });
+      }
+
+      function seta(x1, y1, x2, y2) {
+        var ang = Math.atan2(y2 - y1, x2 - x1);
+        var len = 2.2;
+        var back = ang + Math.PI;
+        var a1 = back - 0.4;
+        var a2 = back + 0.4;
+        doc.setFillColor(100, 116, 139);
+        doc.triangle(
+          x2, y2,
+          x2 + Math.cos(a1) * len, y2 + Math.sin(a1) * len,
+          x2 + Math.cos(a2) * len, y2 + Math.sin(a2) * len,
+          'F'
+        );
+      }
+
+      function diagramaPOO() {
+        // classe
+        var cx = 93, cy = 50, cw = 110, ch = 44;
+        caixaClasse(cx, cy, cw, ch, 'Aluno',
+          ['- nome: String', '- matricula: String', '- nota1: double', '- nota2: double'],
+          ['+ calcularMedia(): double', '+ estaAprovado(): boolean', '+ getNome(): String']
+        );
+
+        // objetos
+        var oy = 142, ow = 110, oh = 42;
+        caixaObjeto(35, oy, ow, oh, 'a1: Aluno',
+          ['nome  = "Ana"', 'nota1 = 8.5', 'nota2 = 9.0']);
+        caixaObjeto(152, oy, ow, oh, 'a2: Aluno',
+          ['nome  = "Bruno"', 'nota1 = 6.0', 'nota2 = 7.5']);
+
+        // setas new
+        doc.setDrawColor(100, 116, 139);
+        doc.setLineWidth(0.4);
+        doc.setLineDashPattern([1, 1], 0);
+        var x1a = cx + 35, y1a = cy + ch;
+        var x1b = 35 + ow / 2, y1b = oy;
+        var x2a = cx + cw - 35, y2a = cy + ch;
+        var x2b = 152 + ow / 2, y2b = oy;
+        doc.line(x1a, y1a, x1b, y1b);
+        doc.line(x2a, y2a, x2b, y2b);
+        doc.setLineDashPattern([], 0);
+        seta(x1a, y1a, x1b, y1b);
+        seta(x2a, y2a, x2b, y2b);
+
+        // rótulos new
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(7);
+        doc.setTextColor(100, 116, 139);
+        doc.text('new', (x1a + x1b) / 2 - 3, (y1a + y1b) / 2 - 1.5);
+        doc.text('new', (x2a + x2b) / 2 - 3, (y2a + y2b) / 2 - 1.5);
+
+        // legenda
+        doc.setFont('helvetica', 'italic');
+        doc.setFontSize(7);
+        doc.setTextColor(120, 135, 160);
+        doc.text('Cada objeto tem seu próprio estado; ambos compartilham a estrutura definida pela classe Aluno.', MX, 196);
+      }
+
+      /* ---------- Montagem ---------- */
+      capa();
+
+      slidesData().forEach(function (slide) {
+        novaPagina(slide.title, false);
+
+        (slide.items || []).forEach(function (it) {
+          if (it.t === 'p') {
+            texto(it.v, { size: 11.5, color: [70, 85, 110], lh: 1.5 });
+          } else if (it.t === 'h') {
+            y += 1.5;
+            texto(it.v, { size: 12.5, style: 'bold', color: [30, 41, 59], gap: 2 });
+          } else if (it.t === 'b') {
+            it.v.forEach(bullet);
+          } else if (it.t === 'code') {
+            codigo(it.v);
+          } else if (it.t === 'diagram') {
+            diagramaPOO();
+            y = H - 20;
+          }
+        });
+      });
+
+      rodape();
+      doc.save('objetos-classes-atributos-metodos-ifms-professor-junior.pdf');
+    }
+
+    /* ---------- Botão PDF ---------- */
+    var btn = document.getElementById('pdf-btn');
+    btn.addEventListener('click', function () {
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        alert('A biblioteca de PDF não foi carregada. Verifique a conexão com a internet e recarregue a página.');
+        return;
+      }
+      var original = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span><span>Gerando...</span>';
+      window.setTimeout(function () {
+        try {
+          gerarSlides();
+        } catch (e) {
+          console.error(e);
+          alert('Não foi possível gerar o PDF: ' + (e && e.message ? e.message : e));
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = original;
+        }
+      }, 80);
+    });
+  })();
+</script>
+</body>
+</html>

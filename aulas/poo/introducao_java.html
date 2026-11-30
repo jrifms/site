@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Introdução à Linguagem Java — IFMS · Professor Junior</title>
+<meta name="description" content="Introdução à linguagem Java: histórico, estrutura, tipos, condicionais, laços de repetição e exercício de modelagem com 4 classes.">
+<style>
+  /* ===================== TOKENS ===================== */
+  :root{
+    --bg:            #f4f6fb;
+    --surface:       #ffffff;
+    --text:          #111a2b;
+    --muted:         #5b6b82;
+    --border:        #e2e8f2;
+    --brand:         #4f46e5;
+    --brand-2:       #0ea5e9;
+    --brand-soft:    rgba(79,70,229,.10);
+    --shadow:        0 1px 2px rgba(16,24,40,.04), 0 8px 24px rgba(16,24,40,.06);
+    --shadow-hover:  0 2px 4px rgba(16,24,40,.06), 0 18px 40px rgba(79,70,229,.18);
+    --radius:        18px;
+    --code-bg:       #0f172a;
+    --code-text:     #e2e8f0;
+  }
+  html[data-theme="dark"]{
+    --bg:            #0b1020;
+    --surface:       #141c33;
+    --text:          #e8edf9;
+    --muted:         #9aa9c4;
+    --border:        #26314f;
+    --brand:         #8b8cf7;
+    --brand-2:       #38bdf8;
+    --brand-soft:    rgba(139,140,247,.16);
+    --shadow:        0 1px 2px rgba(0,0,0,.45), 0 8px 24px rgba(0,0,0,.35);
+    --shadow-hover:  0 2px 6px rgba(0,0,0,.5), 0 18px 40px rgba(56,189,248,.20);
+    --code-bg:       #0a1124;
+    --code-text:     #dbe4f5;
+  }
+
+  /* ===================== BASE ===================== */
+  *,*::before,*::after{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  body{
+    margin:0;
+    font-family:"Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    color:var(--text);
+    background:
+      radial-gradient(900px 520px at 88% -10%, var(--brand-soft), transparent 60%),
+      radial-gradient(700px 420px at -10% 8%, rgba(14,165,233,.12), transparent 60%),
+      var(--bg);
+    background-attachment:fixed;
+    line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+    transition:background-color .3s ease, color .3s ease;
+  }
+  .container{ width:min(1120px, 100% - 2.5rem); margin-inline:auto; }
+  a{ color:inherit; text-decoration:none; }
+  section[id]{ scroll-margin-top:100px; }
+  h2,h3{ letter-spacing:-.02em; }
+
+  /* ===================== TOPBAR ===================== */
+  .topbar{
+    position:sticky; top:0; z-index:60;
+    background:color-mix(in srgb, var(--bg) 82%, transparent);
+    backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--border);
+  }
+  .topbar-inner{ display:flex; align-items:center; justify-content:space-between; gap:.75rem; padding:.65rem 0; }
+  .brand{ display:inline-flex; align-items:center; gap:.6rem; font-weight:700; font-size:.96rem; white-space:nowrap; }
+  .brand-mark{
+    display:grid; place-items:center; width:38px; height:38px; border-radius:12px;
+    background:linear-gradient(135deg, var(--brand), var(--brand-2));
+    color:#fff; font-size:.9rem; font-weight:800;
+    box-shadow:0 8px 20px rgba(79,70,229,.35);
+    flex:0 0 auto;
+  }
+  .topbar-actions{ display:flex; align-items:center; gap:.5rem; }
+  .nav{ display:flex; gap:.1rem; margin-right:.4rem; }
+  .nav a{
+    padding:.42rem .62rem; border-radius:10px; font-size:.83rem; font-weight:600;
+    color:var(--muted); transition:background-color .2s, color .2s; white-space:nowrap;
+  }
+  .nav a:hover{ background:var(--brand-soft); color:var(--brand); }
+
+  .theme-toggle{
+    display:grid; place-items:center;
+    width:40px; height:40px; border-radius:12px; flex:0 0 auto;
+    border:1px solid var(--border); background:var(--surface); color:var(--muted);
+    cursor:pointer; transition:border-color .2s, color .2s, transform .2s;
+  }
+  .theme-toggle:hover{ color:var(--brand); border-color:var(--brand); transform:translateY(-1px); }
+  .theme-toggle svg{ width:19px; height:19px; }
+  .icon-moon{ display:none; }
+  html[data-theme="dark"] .icon-moon{ display:block; }
+  html[data-theme="dark"] .icon-sun{ display:none; }
+  #fs-btn .icon-collapse{ display:none; }
+  #fs-btn.is-fs .icon-collapse{ display:block; }
+  #fs-btn.is-fs .icon-expand{ display:none; }
+
+  .action-btn{
+    display:inline-flex; align-items:center; gap:.45rem;
+    padding:.55rem .95rem; border-radius:12px; border:0;
+    background:linear-gradient(135deg, #15803d, #22c55e);
+    color:#fff; font-weight:700; font-size:.85rem; font-family:inherit;
+    cursor:pointer; box-shadow:0 8px 18px rgba(21,128,61,.30);
+    transition:transform .2s, box-shadow .2s;
+    white-space:nowrap;
+  }
+  .action-btn:hover{ transform:translateY(-1px); box-shadow:0 12px 24px rgba(21,128,61,.40); }
+  .action-btn:disabled{ opacity:.8; cursor:progress; transform:none; }
+  .action-btn svg{ width:16px; height:16px; }
+  .spinner{
+    width:14px; height:14px; border-radius:50%; display:inline-block;
+    border:2px solid rgba(255,255,255,.35); border-top-color:#fff;
+    animation:spin .7s linear infinite; vertical-align:-2px;
+  }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+
+  /* ===================== HERO ===================== */
+  .hero{ padding:clamp(2.6rem, 6.5vw, 4.8rem) 0 clamp(1.6rem, 3.5vw, 2.6rem); }
+  .eyebrow{
+    display:inline-block; padding:.4rem .85rem; border-radius:999px;
+    background:var(--brand-soft); color:var(--brand);
+    font-size:.76rem; font-weight:700; letter-spacing:.09em; text-transform:uppercase;
+  }
+  .hero h1{
+    margin:1rem 0 .9rem; font-size:clamp(2rem, 5.2vw, 3.4rem);
+    line-height:1.1; letter-spacing:-.035em; font-weight:800;
+  }
+  .grad{ background:linear-gradient(115deg, var(--brand), var(--brand-2)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .lead{ max-width:66ch; margin:0 0 1.7rem; font-size:clamp(1rem, 1.5vw, 1.1rem); color:var(--muted); }
+  .hero-actions{ display:flex; flex-wrap:wrap; gap:.7rem; }
+
+  .btn{
+    display:inline-flex; align-items:center; gap:.5rem;
+    padding:.75rem 1.25rem; border-radius:12px; font-weight:700; font-size:.92rem;
+    transition:transform .2s, box-shadow .2s, border-color .2s, color .2s;
+  }
+  .btn svg{ width:16px; height:16px; }
+  .btn-primary{ background:linear-gradient(135deg, var(--brand), var(--brand-2)); color:#fff; box-shadow:0 10px 24px rgba(79,70,229,.32); }
+  .btn-primary:hover{ transform:translateY(-2px); box-shadow:0 14px 30px rgba(79,70,229,.42); }
+  .btn-ghost{ background:var(--surface); color:var(--text); border:1px solid var(--border); }
+  .btn-ghost:hover{ transform:translateY(-2px); border-color:var(--brand); color:var(--brand); }
+
+  .chips{ display:flex; flex-wrap:wrap; gap:.5rem; margin-top:1.6rem; }
+  .chip{
+    padding:.34rem .75rem; border-radius:999px;
+    background:var(--surface); border:1px solid var(--border);
+    font-size:.79rem; font-weight:600; color:var(--muted);
+  }
+
+  /* ===================== SEÇÕES ===================== */
+  .section{ padding:clamp(1.8rem, 4vw, 2.8rem) 0; }
+  .section-head{ margin-bottom:1.5rem; }
+  .section-head h2{ margin:0 0 .4rem; font-size:clamp(1.45rem, 2.8vw, 1.95rem); font-weight:800; }
+  .section-head h2::after{
+    content:""; display:block; width:52px; height:4px; margin-top:.7rem; border-radius:999px;
+    background:linear-gradient(90deg, var(--brand), var(--brand-2));
+  }
+  .section-head p{ margin:.85rem 0 0; color:var(--muted); max-width:72ch; }
+
+  .panel{
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--radius); box-shadow:var(--shadow);
+    padding:1.45rem 1.5rem 1.3rem;
+  }
+  .panel + .panel{ margin-top:1.1rem; }
+  .panel h3{ margin:0 0 .8rem; font-size:1.05rem; font-weight:750; }
+
+  .doc-grid{ display:grid; gap:1.1rem; grid-template-columns:1.05fr .95fr; align-items:start; }
+  @media (max-width:900px){ .doc-grid{ grid-template-columns:1fr; } }
+
+  /* listas */
+  .clean{ margin:0; padding:0; list-style:none; display:grid; gap:.7rem; }
+  .clean li{ position:relative; padding-left:1.15rem; color:var(--muted); font-size:.94rem; }
+  .clean li::before{
+    content:""; position:absolute; left:0; top:.6em;
+    width:6px; height:6px; border-radius:50%;
+    background:var(--brand); opacity:.6;
+  }
+  .clean strong{ color:var(--text); }
+
+  .timeline{ margin:0; padding:0; list-style:none; display:grid; gap:.95rem; }
+  .timeline li{ position:relative; padding-left:1.9rem; font-size:.94rem; color:var(--muted); }
+  .timeline li::before{
+    content:""; position:absolute; left:0; top:.5rem;
+    width:10px; height:10px; border-radius:50%;
+    background:linear-gradient(135deg, var(--brand), var(--brand-2));
+    box-shadow:0 0 0 4px var(--brand-soft);
+  }
+  .timeline strong{ color:var(--brand); }
+
+  /* fluxo de compilação */
+  .flow{ display:flex; flex-wrap:wrap; gap:.45rem; align-items:center; margin:1rem 0 .4rem; }
+  .flow span{
+    padding:.3rem .65rem; border-radius:8px;
+    background:var(--brand-soft); color:var(--brand);
+    font-weight:700; font-size:.79rem;
+  }
+  .flow i{ font-style:normal; color:var(--muted); font-size:.8rem; }
+
+  /* código */
+  pre.code{
+    margin:0; padding:1.1rem 1.15rem; border-radius:14px;
+    background:var(--code-bg); color:var(--code-text);
+    font-family:"Consolas","Fira Code",ui-monospace,Menlo,monospace;
+    font-size:.82rem; line-height:1.62; overflow-x:auto;
+    border:1px solid rgba(148,163,184,.16);
+    tab-size:4;
+  }
+  pre.code code{ font-family:inherit; }
+  .k{ color:#c084fc; }   /* palavra-chave */
+  .s{ color:#86efac; }   /* string */
+  .c{ color:#94a3b8; font-style:italic; } /* comentário */
+  .t{ color:#7dd3fc; }   /* tipo */
+  .n{ color:#fcd34d; }   /* número */
+  .m{ color:#f0abfc; }   /* método */
+
+  /* tabela */
+  .table-wrap{ overflow-x:auto; border-radius:12px; border:1px solid var(--border); }
+  table{ width:100%; border-collapse:collapse; font-size:.88rem; min-width:520px; }
+  th,td{ padding:.6rem .8rem; text-align:left; border-bottom:1px solid var(--border); }
+  th{ background:var(--brand-soft); color:var(--brand); font-size:.78rem; text-transform:uppercase; letter-spacing:.06em; }
+  tbody tr:last-child td{ border-bottom:0; }
+  td code{ font-family:"Consolas",monospace; font-size:.85em; color:var(--brand); }
+
+  /* diagrama */
+  .diagram{ background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:1rem; overflow-x:auto; box-shadow:var(--shadow); }
+  .diagram svg{ display:block; width:100%; height:auto; min-width:660px; }
+  .diagram figcaption{ margin-top:.7rem; font-size:.82rem; color:var(--muted); }
+
+  .note{
+    border-left:4px solid var(--brand);
+    background:var(--brand-soft);
+    padding:.85rem 1rem; border-radius:0 12px 12px 0;
+    font-size:.9rem; color:var(--text);
+  }
+  .note strong{ color:var(--brand); }
+
+  /* footer */
+  .footer{ margin-top:2rem; border-top:1px solid var(--border); padding:1.8rem 0 2.4rem; color:var(--muted); font-size:.86rem; }
+  .footer-inner{ display:flex; flex-wrap:wrap; gap:.6rem 1.5rem; align-items:center; justify-content:space-between; }
+
+  /* animação */
+  .js .reveal{ opacity:0; transform:translateY(16px); }
+  .js .reveal.in{ opacity:1; transform:none; transition:opacity .55s ease, transform .55s cubic-bezier(.22,.75,.35,1); }
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior:auto; }
+    .js .reveal{ opacity:1 !important; transform:none !important; transition:none !important; }
+    *{ animation:none !important; }
+  }
+
+  /* responsivo */
+  @media (max-width:1080px){ .nav{ display:none; } }
+  @media (max-width:900px){ .action-btn span{ display:none; } .action-btn{ padding:.55rem .7rem; } }
+  @media (max-width:560px){
+    .brand-text{ display:none; }
+    .hero-actions .btn{ flex:1 1 100%; justify-content:center; }
+  }
+</style>
+</head>
+
+<body id="top">
+
+<!-- ===================== TOPBAR ===================== -->
+<nav class="topbar">
+  <div class="container topbar-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">J</span>
+      <span class="brand-text">Java · Introdução</span>
+    </a>
+
+    <div class="topbar-actions">
+      <div class="nav">
+        <a href="#historico">Histórico</a>
+        <a href="#estrutura">Estrutura</a>
+        <a href="#tipos">Tipos</a>
+        <a href="#condicionais">Condicionais</a>
+        <a href="#lacos">Laços</a>
+        <a href="#exercicio">Exercício</a>
+      </div>
+
+      <button id="fs-btn" class="theme-toggle" type="button" aria-label="Tela cheia" title="Tela cheia">
+        <svg class="icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/>
+        </svg>
+        <svg class="icon-collapse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M8 3v3a2 2 0 0 1-2 2H3M16 3v3a2 2 0 0 0 2 2h3M8 21v-3a2 2 0 0 0-2-2H3M16 21v-3a2 2 0 0 1 2-2h3"/>
+        </svg>
+      </button>
+
+      <button id="pdf-btn" class="action-btn" type="button" title="Gerar slides em PDF">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <path d="M14 2v6h6M9 15h6M9 11h3"/>
+        </svg>
+        <span>Slides PDF</span>
+      </button>
+
+      <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Alternar tema claro/escuro">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>
+        </svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- ===================== HERO ===================== -->
+<header class="hero">
+  <div class="container">
+    <span class="eyebrow">Aula · Linguagem Java</span>
+    <h1>Introdução à <span class="grad">Linguagem Java</span></h1>
+    <p class="lead">
+      Uma visão completa dos fundamentos da linguagem: de onde ela veio, como um programa
+      é estruturado e executado, quais tipos de dados existem, como controlar o fluxo com
+      condicionais e laços — e, ao final, um exercício de modelagem orientada a objetos
+      com diagrama de classes.
+    </p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#historico">
+        Começar pelo histórico
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+      <a class="btn btn-ghost" href="#exercicio">Ir para o exercício</a>
+    </div>
+    <div class="chips">
+      <span class="chip">JDK 21 LTS</span>
+      <span class="chip">JVM · Write Once, Run Anywhere</span>
+      <span class="chip">Orientada a objetos</span>
+      <span class="chip">Tipagem estática</span>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <!-- ===================== HISTÓRICO ===================== -->
+  <section class="section" id="historico">
+    <div class="container">
+      <div class="section-head">
+        <h2>Histórico</h2>
+        <p>Da linguagem Oak para dispositivos eletrônicos até a plataforma usada por milhões de desenvolvedores.</p>
+      </div>
+
+      <div class="panel reveal">
+        <ol class="timeline">
+          <li><strong>1991 — Projeto Green.</strong> Na Sun Microsystems, James Gosling e equipe criam a linguagem <em>Oak</em> para dispositivos eletrônicos embarcados.</li>
+          <li><strong>1995 — Nasce o Java.</strong> A linguagem é renomeada e lançada com o lema <em>“Write Once, Run Anywhere”</em> (WORA), possível graças à Máquina Virtual Java (JVM).</li>
+          <li><strong>1996 — JDK 1.0.</strong> Primeiro kit de desenvolvimento; a linguagem ganha espaço no desenvolvimento web (applets) e corporativo.</li>
+          <li><strong>2004 — Java 5.</strong> Generics, annotations, for-each, autoboxing e enum: um salto expressivo de produtividade.</li>
+          <li><strong>2010 — Oracle adquire a Sun Microsystems</strong> e assume a evolução da plataforma.</li>
+          <li><strong>2014 — Java 8.</strong> Expressões lambda, Stream API e a nova API de datas (<code>java.time</code>).</li>
+          <li><strong>2017 — Java 9.</strong> Sistema de módulos (JPMS). A partir daqui, releases a cada 6 meses e versões LTS (11, 17, 21).</li>
+          <li><strong>Hoje.</strong> Uma das linguagens mais usadas do mundo: base do Android, de sistemas corporativos, big data e serviços em nuvem.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== ESTRUTURA ===================== -->
+  <section class="section" id="estrutura">
+    <div class="container">
+      <div class="section-head">
+        <h2>Estrutura de um programa Java</h2>
+        <p>Como o código-fonte se transforma em execução: JDK, compilador, bytecode e JVM.</p>
+      </div>
+
+      <div class="doc-grid">
+        <div class="panel reveal">
+          <h3>Do código à execução</h3>
+          <div class="flow">
+            <span>Arquivo .java</span><i>→</i><span>javac</span><i>→</i><span>.class (bytecode)</span><i>→</i><span>JVM (JIT)</span><i>→</i><span>Execução</span>
+          </div>
+
+          <ul class="clean" style="margin-top:1rem">
+            <li><strong>JDK (Java Development Kit):</strong> compilador <code>javac</code>, JVM, ferramentas e biblioteca padrão.</li>
+            <li><strong>JRE / JVM:</strong> ambiente de execução. O bytecode é interpretado e otimizado em tempo real (JIT).</li>
+            <li><strong>Pacotes</strong> organizam as classes; <code>import</code> traz tipos de outros pacotes.</li>
+            <li><strong>Classe pública:</strong> o arquivo deve ter exatamente o mesmo nome da classe (<code>OlaMundo.java</code>).</li>
+            <li><strong>main:</strong> <code>public static void main(String[] args)</code> é o ponto de entrada do programa.</li>
+            <li><strong>Convenções:</strong> <code>PascalCase</code> para classes, <code>camelCase</code> para métodos e variáveis, <code>MAIÚSCULAS</code> para constantes.</li>
+          </ul>
+        </div>
+
+        <div class="panel reveal">
+          <h3>Primeiro programa</h3>
+<pre class="code"><code><span class="c">// Arquivo: OlaMundo.java</span>
+<span class="c">// O nome do arquivo deve ser igual ao da classe pública</span>
+<span class="k">package</span> br.ifms.intro;
+
+<span class="k">public class</span> <span class="t">OlaMundo</span> {
+
+    <span class="k">public static void</span> <span class="m">main</span>(<span class="t">String</span>[] args) {
+        <span class="t">System</span>.out.<span class="m">println</span>(<span class="s">"Olá, Java!"</span>);
+    }
+}</code></pre>
+          <div class="note" style="margin-top:1rem">
+            <strong>Compilar e executar:</strong> <code>javac OlaMundo.java</code> e depois <code>java OlaMundo</code>.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== TIPOS ===================== -->
+  <section class="section" id="tipos">
+    <div class="container">
+      <div class="section-head">
+        <h2>Tipos de dados</h2>
+        <p>Java é estaticamente tipada: toda variável tem um tipo definido em tempo de compilação.</p>
+      </div>
+
+      <div class="panel reveal">
+        <h3>Tipos primitivos</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Tipo</th><th>Tamanho</th><th>Faixa / uso</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>byte</code></td><td>8 bits</td><td>-128 a 127</td></tr>
+              <tr><td><code>short</code></td><td>16 bits</td><td>-32.768 a 32.767</td></tr>
+              <tr><td><code>int</code></td><td>32 bits</td><td>-2.147.483.648 a 2.147.483.647 (padrão para inteiros)</td></tr>
+              <tr><td><code>long</code></td><td>64 bits</td><td>Até ±9,2 quintilhões — sufixo <code>L</code></td></tr>
+              <tr><td><code>float</code></td><td>32 bits</td><td>Precisão simples — sufixo <code>f</code></td></tr>
+              <tr><td><code>double</code></td><td>64 bits</td><td>Precisão dupla — padrão para decimais</td></tr>
+              <tr><td><code>char</code></td><td>16 bits</td><td>Um caractere Unicode, entre aspas simples</td></tr>
+              <tr><td><code>boolean</code></td><td>lógico</td><td><code>true</code> ou <code>false</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <ul class="clean" style="margin-top:1.1rem">
+          <li><strong>Wrappers</strong> (<code>Integer</code>, <code>Long</code>, <code>Double</code>, <code>Boolean</code>…) permitem <code>null</code> e o uso em coleções genéricas.</li>
+          <li><strong>Tipos de referência:</strong> <code>String</code>, arrays, objetos e interfaces — a variável guarda uma referência ao objeto.</li>
+          <li><strong>final</strong> define uma constante; <strong>var</strong> (Java 10+) infere o tipo de variáveis locais — a linguagem continua estaticamente tipada.</li>
+          <li><strong>Casting:</strong> conversões explícitas como <code>(int) 3.9</code> resultam em <code>3</code> (truncamento).</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== CONDICIONAIS ===================== -->
+  <section class="section" id="condicionais">
+    <div class="container">
+      <div class="section-head">
+        <h2>Comandos condicionais</h2>
+        <p>Decisões no código: <code>if/else</code>, operador ternário e <code>switch</code>.</p>
+      </div>
+
+      <div class="doc-grid">
+        <div class="panel reveal">
+          <h3>Estruturas de decisão</h3>
+          <ul class="clean">
+            <li><strong>if / else if / else:</strong> executa o primeiro bloco cuja condição for verdadeira.</li>
+            <li><strong>Operadores relacionais:</strong> <code>==</code>, <code>!=</code>, <code>&gt;</code>, <code>&gt;=</code>, <code>&lt;</code>, <code>&lt;=</code>.</li>
+            <li><strong>Operadores lógicos:</strong> <code>&amp;&amp;</code> (e), <code>||</code> (ou), <code>!</code> (não) — com avaliação de curto-circuito.</li>
+            <li><strong>Operador ternário:</strong> <code>condicao ? valorSeVerdadeiro : valorSeFalso</code>.</li>
+            <li><strong>switch:</strong> seleciona entre múltiplos casos; desde o Java 14 há a forma <em>switch expression</em> com <code>-&gt;</code>.</li>
+            <li>Em <code>String</code>, compare com <code>equals()</code> — <code>==</code> compara referências.</li>
+          </ul>
+          <div class="note" style="margin-top:1rem">
+            <strong>Boa prática:</strong> prefira retornar cedo (<em>early return</em>) a aninhar muitos <code>if</code>.
+          </div>
+        </div>
+
+        <div class="panel reveal">
+          <h3>Exemplo</h3>
+<pre class="code"><code><span class="k">double</span> media = <span class="n">7.5</span>;
+
+<span class="k">if</span> (media &gt;= <span class="n">7.0</span>) {
+    <span class="t">System</span>.out.<span class="m">println</span>(<span class="s">"Aprovado"</span>);
+} <span class="k">else if</span> (media &gt;= <span class="n">5.0</span>) {
+    <span class="t">System</span>.out.<span class="m">println</span>(<span class="s">"Recuperação"</span>);
+} <span class="k">else</span> {
+    <span class="t">System</span>.out.<span class="m">println</span>(<span class="s">"Reprovado"</span>);
+}
+
+<span class="c">// Operador ternário</span>
+<span class="t">String</span> situacao =
+    media &gt;= <span class="n">7.0</span> ? <span class="s">"Aprovado"</span> : <span class="s">"Recuperação"</span>;
+
+<span class="c">// switch expression (Java 14+)</span>
+<span class="t">String</span> conceito = <span class="k">switch</span> ((<span class="k">int</span>) media) {
+    <span class="k">case</span> <span class="n">10</span>, <span class="n">9</span> -&gt; <span class="s">"A"</span>;
+    <span class="k">case</span> <span class="n">8</span>, <span class="n">7</span>   -&gt; <span class="s">"B"</span>;
+    <span class="k">case</span> <span class="n">6</span>, <span class="n">5</span>   -&gt; <span class="s">"C"</span>;
+    <span class="k">default</span>     -&gt; <span class="s">"D"</span>;
+};</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== LAÇOS ===================== -->
+  <section class="section" id="lacos">
+    <div class="container">
+      <div class="section-head">
+        <h2>Laços de repetição</h2>
+        <p><code>while</code>, <code>do-while</code>, <code>for</code> e <code>for-each</code>: quando usar cada um.</p>
+      </div>
+
+      <div class="doc-grid">
+        <div class="panel reveal">
+          <h3>Estruturas de repetição</h3>
+          <ul class="clean">
+            <li><strong>while:</strong> testa a condição <em>antes</em> de cada iteração — pode nunca executar.</li>
+            <li><strong>do-while:</strong> testa <em>depois</em> — executa ao menos uma vez (útil para menus).</li>
+            <li><strong>for:</strong> ideal quando se conhece o número de iterações (inicialização; condição; incremento).</li>
+            <li><strong>for-each:</strong> percorre arrays e coleções sem índice: <code>for (Tipo item : colecao)</code>.</li>
+            <li><strong>break</strong> interrompe o laço; <strong>continue</strong> salta para a próxima iteração.</li>
+            <li>Laços aninhados: cuidado com complexidade — muitas vezes um método auxiliar simplifica.</li>
+          </ul>
+        </div>
+
+        <div class="panel reveal">
+          <h3>Exemplo</h3>
+<pre class="code"><code><span class="c">// for com contador</span>
+<span class="k">for</span> (<span class="k">int</span> i = <span class="n">1</span>; i &lt;= <span class="n">10</span>; i++) {
+    <span class="t">System</span>.out.<span class="m">println</span>(<span class="s">"Aluno "</span> + i);
+}
+
+<span class="c">// for-each: percorre coleções</span>
+<span class="k">for</span> (<span class="t">Aluno</span> aluno : turma.<span class="m">getAlunos</span>()) {
+    <span class="t">System</span>.out.<span class="m">println</span>(aluno.<span class="m">getNome</span>());
+}
+
+<span class="c">// while: testa antes de executar</span>
+<span class="k">int</span> tentativas = <span class="n">0</span>;
+<span class="k">while</span> (tentativas &lt; <span class="n">3</span>) {
+    tentativas++;
+}
+
+<span class="c">// do-while: executa ao menos uma vez</span>
+<span class="k">int</span> opcao;
+<span class="k">do</span> {
+    opcao = menu.<span class="m">exibir</span>();
+} <span class="k">while</span> (opcao != <span class="n">0</span>);</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== EXERCÍCIO ===================== -->
+  <section class="section" id="exercicio">
+    <div class="container">
+      <div class="section-head">
+        <h2>Exercício de implementação — Sistema Acadêmico</h2>
+        <p>Modele e implemente um pequeno sistema acadêmico com <strong>4 classes independentes</strong>, aplicando encapsulamento e associações entre objetos.</p>
+      </div>
+
+      <div class="panel reveal">
+        <h3>Requisitos</h3>
+        <ol class="clean" style="counter-reset:req">
+          <li><strong>Curso</strong>: atributos <code>codigo</code>, <code>nome</code> e <code>cargaHorariaTotal</code>; lista de disciplinas; métodos <code>adicionarDisciplina(Disciplina)</code> e <code>listarDisciplinas()</code>.</li>
+          <li><strong>Disciplina</strong>: atributos <code>codigo</code>, <code>nome</code> e <code>cargaHoraria</code>; um professor responsável e a lista de alunos matriculados; métodos <code>adicionarAluno(Aluno)</code> e <code>listarAlunos()</code>.</li>
+          <li><strong>Aluno</strong>: atributos <code>nome</code>, <code>cpf</code>, <code>matricula</code> e uma lista de notas; métodos <code>adicionarNota(double)</code> e <code>calcularMedia()</code>.</li>
+          <li><strong>Professor</strong>: atributos <code>nome</code>, <code>cpf</code>, <code>siape</code>, <code>titulacao</code> e <code>salario</code>; método <code>calcularSalario()</code>.</li>
+        </ol>
+
+        <div class="note" style="margin-top:1rem">
+          <strong>Desafios:</strong> mantenha os atributos <code>private</code> com getters/setters validados; associe os objetos
+          (Curso–Disciplina, Disciplina–Professor, Disciplina–Aluno); crie um <code>main</code> que instancie os objetos e
+          demonstre as associações.
+        </div>
+      </div>
+
+      <!-- Diagrama de classes -->
+      <figure class="diagram reveal" style="margin:1.1rem 0 0">
+        <svg viewBox="0 0 820 430" role="img" aria-labelledby="diagTitle diagDesc">
+          <title id="diagTitle">Diagrama de classes UML do Sistema Acadêmico</title>
+          <desc id="diagDesc">Quatro classes independentes: Curso, Aluno, Professor e Disciplina, com associações entre elas.</desc>
+          <defs>
+            <style>
+              .cls{ fill:var(--surface); stroke:var(--border); stroke-width:1.5; }
+              .cls-title{ fill:var(--brand-soft); }
+              .t-title{ fill:var(--brand); font:700 13px "Segoe UI", system-ui, sans-serif; }
+              .t-member{ fill:var(--text); font:10.5px "Consolas", ui-monospace, monospace; }
+              .rel{ stroke:var(--muted); stroke-width:1.4; fill:none; }
+              .t-rel{ fill:var(--muted); font:10.5px "Segoe UI", system-ui, sans-serif; }
+            </style>
+          </defs>
+
+          <!-- ===== Associações ===== -->
+          <line class="rel" x1="135" y1="260" x2="135" y2="160"/>
+          <text class="t-rel" x="145" y="215">cursa</text>
+
+          <line class="rel" x1="250" y1="335" x2="295" y2="335"/>
+          <text class="t-rel" x="255" y="328">matricula</text>
+
+          <line class="rel" x1="250" y1="90" x2="295" y2="210"/>
+          <text class="t-rel" x="255" y="145">possui</text>
+
+          <line class="rel" x1="570" y1="90" x2="525" y2="210"/>
+          <text class="t-rel" x="520" y="145">ministra</text>
+
+          <!-- ===== Curso ===== -->
+          <g>
+            <rect class="cls" x="20" y="20" width="230" height="140" rx="8"/>
+            <path class="cls-title" d="M20 28a8 8 0 0 1 8-8h214a8 8 0 0 1 8 8v18H20z"/>
+            <text class="t-title" x="135" y="38" text-anchor="middle">Curso</text>
+            <text class="t-member" x="28" y="58">- codigo: String</text>
+            <text class="t-member" x="28" y="72">- nome: String</text>
+            <text class="t-member" x="28" y="86">- cargaHorariaTotal: int</text>
+            <line x1="20" y1="94" x2="250" y2="94" stroke="var(--border)" stroke-width="1"/>
+            <text class="t-member" x="28" y="107">+ adicionarDisciplina(d: Disciplina): void</text>
+            <text class="t-member" x="28" y="121">+ listarDisciplinas(): List&lt;Disciplina&gt;</text>
+          </g>
+
+          <!-- ===== Professor ===== -->
+          <g>
+            <rect class="cls" x="570" y="20" width="230" height="140" rx="8"/>
+            <path class="cls-title" d="M570 28a8 8 0 0 1 8-8h214a8 8 0 0 1 8 8v18H570z"/>
+            <text class="t-title" x="685" y="38" text-anchor="middle">Professor</text>
+            <text class="t-member" x="578" y="58">- nome: String</text>
+            <text class="t-member" x="578" y="72">- cpf: String</text>
+            <text class="t-member" x="578" y="86">- siape: String</text>
+            <text class="t-member" x="578" y="100">- titulacao: String</text>
+            <text class="t-member" x="578" y="114">- salario: double</text>
+            <line x1="570" y1="122" x2="800" y2="122" stroke="var(--border)" stroke-width="1"/>
+            <text class="t-member" x="578" y="135">+ calcularSalario(): double</text>
+          </g>
+
+          <!-- ===== Aluno ===== -->
+          <g>
+            <rect class="cls" x="20" y="260" width="230" height="150" rx="8"/>
+            <path class="cls-title" d="M20 268a8 8 0 0 1 8-8h214a8 8 0 0 1 8 8v18H20z"/>
+            <text class="t-title" x="135" y="278" text-anchor="middle">Aluno</text>
+            <text class="t-member" x="28" y="298">- nome: String</text>
+            <text class="t-member" x="28" y="312">- cpf: String</text>
+            <text class="t-member" x="28" y="326">- matricula: String</text>
+            <text class="t-member" x="28" y="340">- notas: List&lt;Double&gt;</text>
+            <line x1="20" y1="348" x2="250" y2="348" stroke="var(--border)" stroke-width="1"/>
+            <text class="t-member" x="28" y="361">+ adicionarNota(nota: double): void</text>
+            <text class="t-member" x="28" y="375">+ calcularMedia(): double</text>
+          </g>
+
+          <!-- ===== Disciplina ===== -->
+          <g>
+            <rect class="cls" x="295" y="210" width="230" height="150" rx="8"/>
+            <path class="cls-title" d="M295 218a8 8 0 0 1 8-8h214a8 8 0 0 1 8 8v18H295z"/>
+            <text class="t-title" x="410" y="228" text-anchor="middle">Disciplina</text>
+            <text class="t-member" x="303" y="248">- codigo: String</text>
+            <text class="t-member" x="303" y="262">- nome: String</text>
+            <text class="t-member" x="303" y="276">- cargaHoraria: int</text>
+            <text class="t-member" x="303" y="290">- professor: Professor</text>
+            <text class="t-member" x="303" y="304">- alunos: List&lt;Aluno&gt;</text>
+            <line x1="295" y1="312" x2="525" y2="312" stroke="var(--border)" stroke-width="1"/>
+            <text class="t-member" x="303" y="325">+ adicionarAluno(a: Aluno): void</text>
+            <text class="t-member" x="303" y="339">+ listarAlunos(): List&lt;Aluno&gt;</text>
+          </g>
+        </svg>
+        <figcaption>
+          <strong>Associações:</strong> um Curso possui várias Disciplinas; uma Disciplina é ministrada por um Professor
+          e possui vários Alunos; um Aluno cursa um Curso.
+        </figcaption>
+      </figure>
+
+      <!-- Esqueleto de código -->
+      <div class="doc-grid" style="margin-top:1.1rem">
+        <div class="panel reveal">
+          <h3>Aluno (encapsulamento)</h3>
+<pre class="code"><code><span class="k">import</span> java.util.ArrayList;
+<span class="k">import</span> java.util.List;
+
+<span class="k">public class</span> <span class="t">Aluno</span> {
+
+    <span class="k">private</span> <span class="t">String</span> nome;
+    <span class="k">private</span> <span class="t">String</span> cpf;
+    <span class="k">private</span> <span class="t">String</span> matricula;
+    <span class="k">private final</span> <span class="t">List</span>&lt;<span class="t">Double</span>&gt; notas = <span class="k">new</span> <span class="t">ArrayList</span>&lt;&gt;();
+
+    <span class="k">public</span> <span class="m">Aluno</span>(<span class="t">String</span> nome, <span class="t">String</span> cpf, <span class="t">String</span> matricula) {
+        <span class="k">this</span>.nome = nome;
+        <span class="k">this</span>.cpf = cpf;
+        <span class="k">this</span>.matricula = matricula;
+    }
+
+    <span class="k">public</span> <span class="t">String</span> <span class="m">getNome</span>() {
+        <span class="k">return</span> nome;
+    }
+
+    <span class="k">public void</span> <span class="m">adicionarNota</span>(<span class="k">double</span> nota) {
+        <span class="k">if</span> (nota &lt; <span class="n">0</span> || nota &gt; <span class="n">10</span>)
+            <span class="k">throw new</span> <span class="t">IllegalArgumentException</span>(<span class="s">"Nota inválida"</span>);
+        notas.<span class="m">add</span>(nota);
+    }
+
+    <span class="k">public double</span> <span class="m">calcularMedia</span>() {
+        <span class="k">return</span> notas.<span class="m">stream</span>()
+                    .<span class="m">mapToDouble</span>(<span class="t">Double</span>::doubleValue)
+                    .<span class="m">average</span>().<span class="m">orElse</span>(<span class="n">0.0</span>);
+    }
+}</code></pre>
+        </div>
+
+        <div class="panel reveal">
+          <h3>Disciplina (associação)</h3>
+<pre class="code"><code><span class="k">import</span> java.util.ArrayList;
+<span class="k">import</span> java.util.List;
+
+<span class="k">public class</span> <span class="t">Disciplina</span> {
+
+    <span class="k">private</span> <span class="t">String</span> codigo;
+    <span class="k">private</span> <span class="t">String</span> nome;
+    <span class="k">private int</span> cargaHoraria;
+    <span class="k">private</span> <span class="t">Professor</span> professor;
+    <span class="k">private final</span> <span class="t">List</span>&lt;<span class="t">Aluno</span>&gt; alunos = <span class="k">new</span> <span class="t">ArrayList</span>&lt;&gt;();
+
+    <span class="k">public</span> <span class="m">Disciplina</span>(<span class="t">String</span> codigo, <span class="t">String</span> nome,
+                      <span class="k">int</span> cargaHoraria, <span class="t">Professor</span> professor) {
+        <span class="k">this</span>.codigo = codigo;
+        <span class="k">this</span>.nome = nome;
+        <span class="k">this</span>.cargaHoraria = cargaHoraria;
+        <span class="k">this</span>.professor = professor;
+    }
+
+    <span class="k">public void</span> <span class="m">adicionarAluno</span>(<span class="t">Aluno</span> aluno) {
+        alunos.<span class="m">add</span>(aluno);
+    }
+
+    <span class="k">public</span> <span class="t">List</span>&lt;<span class="t">Aluno</span>&gt; <span class="m">listarAlunos</span>() {
+        <span class="k">return</span> <span class="t">List</span>.<span class="m">copyOf</span>(alunos);
+    }
+}</code></pre>
+        </div>
+      </div>
+
+      <div class="panel reveal" style="margin-top:1.1rem">
+        <h3>Critérios de avaliação</h3>
+        <ul class="clean">
+          <li>As 4 classes implementadas com atributos <code>private</code> e métodos públicos coerentes.</li>
+          <li>Associações entre objetos: Curso–Disciplina, Disciplina–Professor e Disciplina–Aluno.</li>
+          <li>Validações nos setters e no construtor (notas entre 0 e 10, campos obrigatórios).</li>
+          <li>Um <code>main</code> instanciando os objetos e demonstrando as associações.</li>
+          <li>Código legível, nomes significativos e organização em pacotes.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ===================== FOOTER ===================== -->
+<footer class="footer">
+  <div class="container footer-inner">
+    <span>IFMS · Professor Junior — Introdução à Linguagem Java</span>
+    <a href="index.html">← Voltar para Orientação a Objetos</a>
+  </div>
+</footer>
+
+<!-- ===================== jsPDF ===================== -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<script>
+  document.documentElement.classList.add('js');
+
+  /* ---------- Tema claro / escuro ---------- */
+  (function () {
+    var root = document.documentElement;
+    var btn  = document.getElementById('theme-toggle');
+    var saved = null;
+    try { saved = localStorage.getItem('oo-theme'); } catch (e) {}
+    if (saved) root.setAttribute('data-theme', saved);
+    else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)
+      root.setAttribute('data-theme', 'dark');
+
+    btn.addEventListener('click', function () {
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('oo-theme', next); } catch (e) {}
+    });
+  })();
+
+  /* ---------- Botão tela cheia ---------- */
+  (function () {
+    var btn = document.getElementById('fs-btn');
+
+    function fsElement(){
+      return document.fullscreenElement || document.webkitFullscreenElement || null;
+    }
+
+    btn.addEventListener('click', function () {
+      try {
+        if (!fsElement()) {
+          var el = document.documentElement;
+          var req = el.requestFullscreen || el.webkitRequestFullscreen;
+          if (req) { var p = req.call(el); if (p && p.catch) p.catch(function(){}); }
+        } else {
+          var exit = document.exitFullscreen || document.webkitExitFullscreen;
+          if (exit) { var q = exit.call(document); if (q && q.catch) q.catch(function(){}); }
+        }
+      } catch (e) { console.warn('Fullscreen indisponível:', e); }
+    });
+
+    function sync(){
+      var on = !!fsElement();
+      btn.classList.toggle('is-fs', on);
+      btn.setAttribute('aria-label', on ? 'Sair da tela cheia' : 'Tela cheia');
+      btn.setAttribute('title', on ? 'Sair da tela cheia' : 'Tela cheia');
+    }
+    document.addEventListener('fullscreenchange', sync);
+    document.addEventListener('webkitfullscreenchange', sync);
+  })();
+
+  /* ---------- Revelação ao rolar ---------- */
+  (function () {
+    var items = document.querySelectorAll('.reveal');
+    if (!('IntersectionObserver' in window)) {
+      items.forEach(function (el) { el.classList.add('in'); });
+      return;
+    }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
+
+    items.forEach(function (el, i) {
+      el.style.transitionDelay = (i % 2) * 70 + 'ms';
+      io.observe(el);
+    });
+  })();
+
+  /* =========================================================
+     GERAÇÃO DOS SLIDES EM PDF · CAPA "Java" · TEMA VERDE
+     Cabeçalho: IFMS - Professor Junior
+     ========================================================= */
+  (function () {
+
+    function slidesData() {
+      return [
+        {
+          title: 'Introdução à Linguagem Java',
+          items: [
+            { t:'p', v:'Uma visão geral da linguagem: história, estrutura, tipos de dados, controle de fluxo e um exercício de modelagem orientada a objetos.' },
+            { t:'h', v:'Agenda' },
+            { t:'b', v:[
+              'Histórico e evolução da linguagem',
+              'Estrutura de um programa Java',
+              'Tipos de dados',
+              'Comandos condicionais',
+              'Laços de repetição',
+              'Exercício: Sistema Acadêmico com 4 classes'
+            ]}
+          ]
+        },
+        {
+          title: 'Histórico e evolução',
+          items: [
+            { t:'b', v:[
+              '1991 — Projeto Green, na Sun Microsystems: James Gosling cria a linguagem Oak para dispositivos eletrônicos.',
+              '1995 — Renomeada Java e lançada com o lema "Write Once, Run Anywhere" (WORA), graças à JVM.',
+              '1996 — Primeiro JDK (1.0); crescimento no desenvolvimento web e corporativo.',
+              '2004 — Java 5: generics, annotations, for-each e autoboxing.',
+              '2010 — Oracle adquire a Sun Microsystems.',
+              '2014 — Java 8: expressões lambda e Stream API.',
+              '2017 — Java 9: sistema de módulos. Releases a cada 6 meses; versões LTS: 11, 17 e 21.',
+              'Hoje — Base do Android e de grande parte dos sistemas corporativos.'
+            ]}
+          ]
+        },
+        {
+          title: 'Estrutura de um programa Java',
+          items: [
+            { t:'b', v:[
+              'JDK = compilador (javac) + JVM + biblioteca padrão (API Java).',
+              'Fluxo: arquivo .java → javac → bytecode .class → JVM (interpretação + JIT) → execução.',
+              'O nome do arquivo deve ser igual ao da classe pública; o método main é o ponto de entrada.',
+              'Convenções: classes em PascalCase; métodos e variáveis em camelCase; constantes em MAIÚSCULAS.'
+            ]},
+            { t:'code', v:'package br.ifms.intro;\n\npublic class OlaMundo {\n    public static void main(String[] args) {\n        System.out.println("Olá, Java!");\n    }\n}' }
+          ]
+        },
+        {
+          title: 'Tipos de dados',
+          items: [
+            { t:'b', v:[
+              'Primitivos: byte (8 bits), short (16), int (32), long (64), float (32), double (64), char (16, Unicode) e boolean.',
+              'int cobre de -2.147.483.648 a 2.147.483.647; use long (sufixo L) para valores maiores.',
+              'double é o padrão para decimais; float exige o sufixo f.',
+              'Wrappers (Integer, Double, Boolean...) permitem null e o uso em coleções genéricas.',
+              'Tipos de referência: String, arrays, objetos e interfaces — a variável guarda uma referência.',
+              'final define constante; var (Java 10+) infere o tipo de variáveis locais — a linguagem continua estaticamente tipada.'
+            ]},
+            { t:'code', v:'int idade = 18;\ndouble media = 8.5;\nboolean aprovado = media >= 7.0;\nfinal int MAX_ALUNOS = 40;\nString nome = "Ana";\nvar curso = "Informática";   // inferido como String' }
+          ]
+        },
+        {
+          title: 'Comandos condicionais',
+          items: [
+            { t:'b', v:[
+              'if / else if / else: executa o primeiro bloco cuja condição for verdadeira.',
+              'Operadores relacionais: ==, !=, >, >=, <, <=. Lógicos: &&, ||, !.',
+              'Operador ternário: condicao ? valor1 : valor2.',
+              'switch clássico (case/break) e switch expression (Java 14+) com a sintaxe ->.',
+              'Para comparar Strings, use equals() — == compara referências.'
+            ]},
+            { t:'code', v:'double media = 7.5;\n\nif (media >= 7.0) {\n    System.out.println("Aprovado");\n} else if (media >= 5.0) {\n    System.out.println("Recuperação");\n} else {\n    System.out.println("Reprovado");\n}\n\nString situacao = media >= 7.0 ? "Aprovado" : "Recuperação";\n\nString conceito = switch ((int) media) {\n    case 10, 9 -> "A";\n    case 8, 7   -> "B";\n    case 6, 5   -> "C";\n    default     -> "D";\n};' }
+          ]
+        },
+        {
+          title: 'Laços de repetição',
+          items: [
+            { t:'b', v:[
+              'while: testa a condição antes de cada iteração — pode nunca executar.',
+              'do-while: testa depois — executa ao menos uma vez (útil para menus).',
+              'for: ideal quando se conhece o número de iterações.',
+              'for-each: percorre arrays e coleções sem índice.',
+              'break interrompe o laço; continue salta para a próxima iteração.'
+            ]},
+            { t:'code', v:'for (int i = 1; i <= 10; i++) {\n    System.out.println("Aluno " + i);\n}\n\nfor (Aluno aluno : turma.getAlunos()) {\n    System.out.println(aluno.getNome());\n}\n\nint tentativas = 0;\nwhile (tentativas < 3) {\n    tentativas++;\n}\n\nint opcao;\ndo {\n    opcao = menu.exibir();\n} while (opcao != 0);' }
+          ]
+        },
+        {
+          title: 'Exercício: Sistema Acadêmico',
+          items: [
+            { t:'p', v:'Modele e implemente um sistema acadêmico com 4 classes independentes, aplicando encapsulamento e associações (sem herança e sem polimorfismo).' },
+            { t:'b', v:[
+              'Curso: codigo, nome, cargaHorariaTotal; lista de disciplinas; adicionarDisciplina().',
+              'Disciplina: codigo, nome, cargaHoraria, professor responsável e lista de alunos; adicionarAluno().',
+              'Aluno: nome, cpf, matricula, notas; adicionarNota() e calcularMedia().',
+              'Professor: nome, cpf, siape, titulacao, salario; calcularSalario().'
+            ]},
+            { t:'h', v:'Entregáveis' },
+            { t:'b', v:[
+              'Atributos private com getters/setters validados.',
+              'Associações entre objetos (Curso–Disciplina, Disciplina–Professor, Disciplina–Aluno).',
+              'main instanciando os objetos e demonstrando as associações.',
+              'Código legível e organizado em pacotes.'
+            ]}
+          ]
+        },
+        {
+          title: 'Diagrama de Classes (UML)',
+          items: [
+            { t:'diagram' }
+          ]
+        },
+        {
+          title: 'Referências',
+          items: [
+            { t:'h', v:'Bibliografia básica' },
+            { t:'b', v:[
+              'BARNES, D. J.; KÖLLING, M. Programação Orientada a Objetos com Java. São Paulo: Pearson, 2004.',
+              'FELIZ, R. Programação Orientada a Objetos. São Paulo: Pearson, 2017.',
+              'SINTES, A. Aprenda Programação Orientada a Objetos em 21 Dias. São Paulo: Pearson, 2002.'
+            ]},
+            { t:'h', v:'Bibliografia complementar' },
+            { t:'b', v:[
+              'BARNES, D. J.; KÖLLING, M.; GOSLING, J. Programação Orientada a Objetos com Java. 4ª Ed., Pearson-Prentice Hall, 2007.',
+              'FURGERI, S. Java 7: Ensino Didático. 2ª Ed., São Paulo: Érica, 2012.',
+              'SIERRA, K.; BATES, B. Use a Cabeça! Java. Rio de Janeiro: Alta Books, 2010.',
+              'SARAIVA JR., O. Introdução à Orientação a Objetos com C++ e Python. São Paulo: Novatec, 2019.'
+            ]}
+          ]
+        }
+      ];
+    }
+
+    function gerarSlides() {
+      var jsPDF = window.jspdf.jsPDF;
+
+      var doc = new jsPDF({ orientation:'landscape', unit:'mm', format:'a4' });
+      var W = doc.internal.pageSize.getWidth();
+      var H = doc.internal.pageSize.getHeight();
+      var MX = 14;
+      var CW = W - MX * 2;
+
+      var y = 0, iniciado = false, pagina = 0, tituloAtual = '';
+
+      /* ---------- Rodapé ---------- */
+      function rodape() {
+        doc.setDrawColor(220, 230, 220);
+        doc.setLineWidth(0.3);
+        doc.line(MX, H - 13, W - MX, H - 13);
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(8);
+        doc.setTextColor(120, 140, 130);
+        doc.text('IFMS - Professor Junior', MX, H - 8.5);
+        doc.text(String(pagina), W - MX, H - 8.5, { align: 'right' });
+      }
+
+      /* ---------- Capa ---------- */
+      function capa() {
+        iniciado = true;
+        pagina = 1;
+
+        // Fundo verde
+        doc.setFillColor(21, 128, 61);
+        doc.rect(0, 0, W, H, 'F');
+
+        // Formas decorativas
+        doc.setFillColor(34, 197, 94);
+        doc.circle(W - 22, 18, 38, 'F');
+        doc.setFillColor(22, 101, 52);
+        doc.circle(24, H - 18, 46, 'F');
+
+        // Texto da capa
+        doc.setTextColor(255, 255, 255);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(62);
+        doc.text('Java', W / 2, H / 2 - 8, { align: 'center' });
+
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(18);
+        doc.text('Introdução à Linguagem Java', W / 2, H / 2 + 12, { align: 'center' });
+
+        doc.setFontSize(12);
+        doc.text('IFMS - Professor Junior', W / 2, H / 2 + 28, { align: 'center' });
+
+        doc.setFontSize(9);
+        doc.text('Slides de apresentação', W / 2, H / 2 + 37, { align: 'center' });
+      }
+
+      /* ---------- Nova página ---------- */
+      function novaPagina(titulo, continuacao) {
+        if (iniciado) {
+          if (pagina > 1) rodape();
+          doc.addPage();
+        }
+        iniciado = true;
+        pagina++;
+        tituloAtual = titulo;
+
+        doc.setFillColor(255, 255, 255);
+        doc.rect(0, 0, W, H, 'F');
+
+        // Cabeçalho verde
+        doc.setFillColor(21, 128, 61);
+        doc.rect(0, 0, W, 14, 'F');
+        doc.setFillColor(34, 197, 94);
+        doc.rect(0, 14, W, 1.2, 'F');
+
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(10);
+        doc.setTextColor(255, 255, 255);
+        doc.text('IFMS - Professor Junior', MX, 9.2);
+
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(8.5);
+        doc.text('Introdução à Linguagem Java', W - MX, 9.2, { align: 'right' });
+
+        // Título
+        doc.setTextColor(17, 26, 43);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(21);
+        doc.text(titulo, MX, 33);
+
+        doc.setFillColor(21, 128, 61);
+        doc.rect(MX, 37.5, 26, 1.4, 'F');
+
+        if (continuacao) {
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(9);
+          doc.setTextColor(120, 135, 160);
+          doc.text('(continuação)', W - MX, 33, { align: 'right' });
+        }
+
+        y = 48;
+      }
+
+      /* ---------- Texto ---------- */
+      function texto(t, opts) {
+        opts = opts || {};
+        var size  = opts.size  || 11;
+        var font  = opts.font  || 'helvetica';
+        var style = opts.style || 'normal';
+        var color = opts.color || [40, 52, 72];
+        var indent = opts.indent || 0;
+        var width = opts.width || (CW - indent);
+        var lh = size * 0.3528 * (opts.lh || 1.45);
+
+        doc.setFont(font, style);
+        doc.setFontSize(size);
+        doc.setTextColor(color[0], color[1], color[2]);
+
+        var linhas = doc.splitTextToSize(t, width);
+        linhas.forEach(function (linha) {
+          if (y + lh > H - 18) {
+            novaPagina(tituloAtual, true);
+            doc.setFont(font, style);
+            doc.setFontSize(size);
+            doc.setTextColor(color[0], color[1], color[2]);
+          }
+          doc.text(linha, MX + indent, y);
+          y += lh;
+        });
+
+        y += (opts.gap === undefined ? 2.5 : opts.gap);
+      }
+
+      /* ---------- Bullet ---------- */
+      function bullet(t) {
+        if (y + 6 > H - 18) novaPagina(tituloAtual, true);
+        doc.setFillColor(21, 128, 61);
+        doc.circle(MX + 1.6, y - 1.2, 0.95, 'F');
+        texto(t, { indent: 5.5, width: CW - 5.5, gap: 2.4 });
+      }
+
+      /* ---------- Código ---------- */
+      function codigo(src) {
+        var linhas = src.replace(/\t/g, '    ').split('\n');
+        var size = 8.6;
+        var lh = size * 0.3528 * 1.5;
+        var pad = 4;
+        var altura = linhas.length * lh + pad * 2;
+
+        if (y + altura > H - 18) novaPagina(tituloAtual, true);
+
+        var topo = y - 2;
+        doc.setFillColor(240, 253, 244);
+        doc.roundedRect(MX, topo, CW, altura, 2.2, 2.2, 'F');
+
+        doc.setFillColor(34, 197, 94);
+        doc.rect(MX, topo + 1, 1.6, altura - 2, 'F');
+
+        doc.setFont('courier', 'normal');
+        doc.setFontSize(size);
+        doc.setTextColor(15, 23, 42);
+
+        var ly = topo + pad + size * 0.3528 * 0.9;
+        linhas.forEach(function (l) {
+          doc.text(l, MX + 4, ly);
+          ly += lh;
+        });
+
+        y = topo + altura + 4;
+      }
+
+      /* ---------- Caixa de classe para o diagrama ---------- */
+      function caixa(x, y0, w, h, titulo, linhas) {
+        doc.setFillColor(255, 255, 255);
+        doc.roundedRect(x, y0, w, h, 2, 2, 'F');
+
+        doc.setFillColor(21, 128, 61);
+        doc.roundedRect(x, y0, w, 7.5, 2, 2, 'F');
+        doc.rect(x, y0 + 5, w, 2.5, 'F');
+
+        doc.setDrawColor(34, 197, 94);
+        doc.setLineWidth(0.4);
+        doc.roundedRect(x, y0, w, h, 2, 2, 'S');
+
+        doc.setTextColor(255, 255, 255);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(8.5);
+        doc.text(titulo, x + w / 2, y0 + 5.1, { align: 'center' });
+
+        doc.setTextColor(30, 41, 59);
+        doc.setFont('courier', 'normal');
+        doc.setFontSize(6.3);
+
+        var ly = y0 + 11.3;
+        linhas.forEach(function (l) {
+          doc.text(l, x + 2.4, ly);
+          ly += 3.0;
+        });
+      }
+
+      /* ---------- Diagrama de classes desenhado ---------- */
+      function desenharDiagrama() {
+        doc.setDrawColor(100, 116, 139);
+        doc.setLineWidth(0.35);
+
+        // Aluno — Curso
+        doc.line(55.5, 130, 55.5, 99);
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(6.3);
+        doc.setTextColor(71, 85, 105);
+        doc.text('cursa', 60, 114);
+
+        // Aluno — Disciplina
+        doc.line(93, 156, 111, 156);
+        doc.text('matricula', 94.5, 152.5);
+
+        // Curso — Disciplina
+        doc.line(93, 76, 111, 102);
+        doc.text('possui', 95, 87);
+
+        // Professor — Disciplina
+        doc.line(204, 76, 186, 102);
+        doc.text('ministra', 187, 87);
+
+        // Caixas
+        caixa(18, 52, 75, 47, 'Curso', [
+          '- codigo: String',
+          '- nome: String',
+          '- cargaHorariaTotal: int',
+          '+ adicionarDisciplina(d): void',
+          '+ listarDisciplinas(): List'
+        ]);
+
+        caixa(204, 52, 75, 47, 'Professor', [
+          '- nome: String',
+          '- cpf: String',
+          '- siape: String',
+          '- titulacao: String',
+          '+ calcularSalario(): double'
+        ]);
+
+        caixa(18, 130, 75, 52, 'Aluno', [
+          '- nome: String',
+          '- cpf: String',
+          '- matricula: String',
+          '- notas: List<Double>',
+          '+ adicionarNota(n): void',
+          '+ calcularMedia(): double'
+        ]);
+
+        caixa(111, 102, 75, 56, 'Disciplina', [
+          '- codigo: String',
+          '- nome: String',
+          '- cargaHoraria: int',
+          '- professor: Professor',
+          '- alunos: List<Aluno>',
+          '+ adicionarAluno(a): void'
+        ]);
+
+        doc.setFont('helvetica', 'italic');
+        doc.setFontSize(7);
+        doc.setTextColor(120, 135, 160);
+        doc.text('Associações: Curso–Disciplina, Disciplina–Professor e Disciplina–Aluno.', MX, 178);
+      }
+
+      /* ---------- Montagem ---------- */
+      capa();
+
+      slidesData().forEach(function (slide) {
+        novaPagina(slide.title, false);
+
+        (slide.items || []).forEach(function (it) {
+          if (it.t === 'p') {
+            texto(it.v, { size: 11.5, color: [70, 85, 110], lh: 1.5 });
+          } else if (it.t === 'h') {
+            y += 1.5;
+            texto(it.v, { size: 12.5, style: 'bold', color: [30, 41, 59], gap: 2 });
+          } else if (it.t === 'b') {
+            it.v.forEach(bullet);
+          } else if (it.t === 'code') {
+            codigo(it.v);
+          } else if (it.t === 'diagram') {
+            desenharDiagrama();
+            y = H - 20;
+          }
+        });
+      });
+
+      rodape();
+      doc.save('java-ifms-professor-junior.pdf');
+    }
+
+    /* ---------- Botão PDF ---------- */
+    var btn = document.getElementById('pdf-btn');
+    btn.addEventListener('click', function () {
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        alert('A biblioteca de PDF não foi carregada. Verifique a conexão com a internet e recarregue a página.');
+        return;
+      }
+
+      var original = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span><span>Gerando...</span>';
+
+      window.setTimeout(function () {
+        try {
+          gerarSlides();
+        } catch (e) {
+          console.error(e);
+          alert('Não foi possível gerar o PDF: ' + (e && e.message ? e.message : e));
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = original;
+        }
+      }, 80);
+    });
+  })();
+</script>
+</body>
+</html>

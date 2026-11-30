@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Informática Básica — Material de Apoio</title>
+<meta name="description" content="Material de apoio sobre Internet, Moodle, processadores de texto, planilhas eletrônicas e programas de apresentação.">
+<style>
+:root{
+  --bg:#f4f6fb;--surface:#fff;--text:#111a2b;--muted:#5b6b82;
+  --border:#e2e8f2;--brand:#4f46e5;--brand-2:#0ea5e9;
+  --brand-soft:rgba(79,70,229,.10);
+  --shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px rgba(16,24,40,.06);
+  --shadow-hover:0 2px 4px rgba(16,24,40,.06),0 18px 40px rgba(79,70,229,.18);
+  --radius:18px;
+}
+html[data-theme="dark"]{
+  --bg:#0b1020;--surface:#141c33;--text:#e8edf9;--muted:#9aa9c4;
+  --border:#26314f;--brand:#8b8cf7;--brand-2:#38bdf8;
+  --brand-soft:rgba(139,140,247,.16);
+  --shadow:0 1px 2px rgba(0,0,0,.45),0 8px 24px rgba(0,0,0,.35);
+  --shadow-hover:0 2px 6px rgba(0,0,0,.5),0 18px 40px rgba(56,189,248,.20);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  color:var(--text);
+  background:radial-gradient(900px 520px at 88% -10%,var(--brand-soft),transparent 60%),
+    radial-gradient(700px 420px at -10% 8%,rgba(14,165,233,.12),transparent 60%),var(--bg);
+  background-attachment:fixed;line-height:1.65;-webkit-font-smoothing:antialiased;
+  transition:background-color .3s ease,color .3s ease;
+}
+.container{width:min(1120px,100% - 2.5rem);margin-inline:auto}
+a{color:inherit;text-decoration:none}
+section[id]{scroll-margin-top:96px}
+.topbar{
+  position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 82%,transparent);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--border)
+}
+.topbar-inner{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.7rem 0}
+.brand{display:inline-flex;align-items:center;gap:.65rem;font-weight:700;letter-spacing:-.01em;font-size:.98rem}
+.brand-mark{
+  display:grid;place-items:center;width:38px;height:38px;border-radius:12px;
+  background:linear-gradient(135deg,var(--brand),var(--brand-2));color:#fff;
+  font-size:.85rem;font-weight:800;letter-spacing:.02em;box-shadow:0 8px 20px rgba(79,70,229,.35)
+}
+.topbar-actions{display:flex;align-items:center;gap:.5rem}
+.nav{display:flex;gap:.25rem}
+.nav a{padding:.45rem .8rem;border-radius:10px;font-size:.9rem;font-weight:600;color:var(--muted)}
+.nav a:hover{background:var(--brand-soft);color:var(--brand)}
+.theme-toggle{
+  display:grid;place-items:center;width:40px;height:40px;border-radius:12px;
+  border:1px solid var(--border);background:var(--surface);color:var(--muted);cursor:pointer
+}
+.theme-toggle:hover{color:var(--brand);border-color:var(--brand)}
+.theme-toggle svg{width:19px;height:19px}
+.icon-moon{display:none}
+html[data-theme="dark"] .icon-moon{display:block}
+html[data-theme="dark"] .icon-sun{display:none}
+.hero{padding:clamp(2.8rem,7vw,5.5rem) 0 clamp(2rem,4vw,3rem)}
+.eyebrow{
+  display:inline-block;padding:.4rem .85rem;border-radius:999px;background:var(--brand-soft);
+  color:var(--brand);font-size:.78rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase
+}
+.hero h1{margin:1.1rem 0 .9rem;font-size:clamp(2.1rem,5.6vw,3.6rem);line-height:1.1;letter-spacing:-.03em;font-weight:800}
+.grad{background:linear-gradient(115deg,var(--brand),var(--brand-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{max-width:70ch;margin:0 0 1.8rem;font-size:clamp(1rem,1.6vw,1.12rem);color:var(--muted)}
+.hero-actions{display:flex;flex-wrap:wrap;gap:.75rem}
+.btn{
+  display:inline-flex;align-items:center;gap:.5rem;padding:.75rem 1.3rem;border-radius:12px;
+  font-weight:700;font-size:.93rem;transition:transform .2s,box-shadow .2s
+}
+.btn-primary{background:linear-gradient(135deg,var(--brand),var(--brand-2));color:#fff;box-shadow:0 10px 24px rgba(79,70,229,.32)}
+.btn-primary:hover,.btn-ghost:hover{transform:translateY(-2px)}
+.btn-ghost{background:var(--surface);color:var(--text);border:1px solid var(--border)}
+.section{padding:clamp(2.2rem,5vw,3.6rem) 0}
+.section-head{margin-bottom:1.8rem}
+.section-head h2{margin:0 0 .4rem;font-size:clamp(1.5rem,3vw,2rem);letter-spacing:-.02em;font-weight:800}
+.section-head h2::after{content:"";display:block;width:52px;height:4px;margin-top:.7rem;border-radius:999px;background:linear-gradient(90deg,var(--brand),var(--brand-2))}
+.section-head p{margin:.9rem 0 0;color:var(--muted);max-width:75ch}
+.cards{display:grid;gap:1.15rem;grid-template-columns:repeat(auto-fit,minmax(245px,1fr))}
+.card{
+  position:relative;display:flex;flex-direction:column;gap:.6rem;padding:1.5rem 1.4rem 1.25rem;
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  box-shadow:var(--shadow);overflow:hidden;transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease
+}
+.card::before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,var(--brand),var(--brand-2));transform:scaleX(0);transform-origin:left;transition:transform .35s}
+.card:hover,.card:focus-visible{transform:translateY(-5px);box-shadow:var(--shadow-hover);border-color:var(--brand);outline:none}
+.card:hover::before,.card:focus-visible::before{transform:scaleX(1)}
+.card-top{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.card-icon{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:var(--brand-soft);color:var(--brand)}
+.card-icon svg{width:23px;height:23px}
+.card-num{font-size:.78rem;font-weight:800;letter-spacing:.12em;color:var(--muted);opacity:.6}
+.card h3{margin:.35rem 0 0;font-size:1.06rem;line-height:1.35;letter-spacing:-.01em;font-weight:750}
+.card p{margin:0;font-size:.92rem;color:var(--muted);flex:1}
+.card-link{display:inline-flex;align-items:center;gap:.4rem;margin-top:.5rem;font-size:.86rem;font-weight:800;color:var(--brand)}
+.content-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.15rem}
+.content-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:1.5rem
+}
+.content-card h3{margin:0 0 .7rem;font-size:1.08rem}
+.content-card p{margin:.4rem 0;color:var(--muted);font-size:.94rem}
+.content-card ul{margin:.55rem 0 0;padding-left:1.25rem;color:var(--muted);font-size:.92rem}
+.content-card li{padding:.18rem 0}
+.tag{display:inline-block;margin-bottom:.7rem;padding:.25rem .6rem;border-radius:999px;background:var(--brand-soft);color:var(--brand);font-size:.75rem;font-weight:800}
+.footer{margin-top:2rem;border-top:1px solid var(--border);padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.86rem}
+.footer-inner{display:flex;flex-wrap:wrap;gap:.6rem 1.5rem;align-items:center;justify-content:space-between}
+.js .reveal{opacity:0;transform:translateY(16px)}
+.js .reveal.in{opacity:1;transform:none;transition:opacity .55s ease,transform .55s cubic-bezier(.22,.75,.35,1)}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.js .reveal{opacity:1!important;transform:none!important;transition:none!important}*{animation:none!important}}
+@media(max-width:720px){.nav{display:none}.topbar-inner{padding:.6rem 0}.card{padding:1.35rem 1.2rem 1.15rem}}
+@media(max-width:420px){.brand span.brand-text{display:none}.hero-actions .btn{flex:1 1 100%;justify-content:center}}
+</style>
+</head>
+<body id="top">
+<nav class="topbar">
+  <div class="container topbar-inner">
+    <a class="brand" href="#top"><span class="brand-mark">TI</span><span class="brand-text">Tecnologias da Informação</span></a>
+    <div class="topbar-actions">
+      <div class="nav"><a href="#topicos">Tópicos</a><a href="#conteudos">Conteúdos</a></div>
+      <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Alternar tema claro/escuro">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="container">
+    <span class="eyebrow">Material de apoio · Informática</span>
+    <h1>Informática e <span class="grad">ferramentas digitais</span></h1>
+    <p class="lead">
+      Este material apresenta conceitos e atividades introdutórias para o uso da Internet,
+      de ambientes virtuais de aprendizagem e de ferramentas de produtividade.
+      O objetivo é desenvolver autonomia na navegação, na produção de documentos,
+      na organização de dados e na elaboração de apresentações.
+    </p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#topicos">Ver os tópicos →</a>
+      <a class="btn btn-ghost" href="#conteudos">Explorar conteúdos</a>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="section" id="topicos">
+  <div class="container">
+    <div class="section-head">
+      <h2>Tópicos de estudo</h2>
+      <p>Selecione um dos eixos para consultar os assuntos que serão trabalhados. Os cartões direcionam às respectivas seções desta página.</p>
+    </div>
+    <div class="cards">
+      <a class="card reveal" href="#internet">
+        <div class="card-top"><span class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg></span><span class="card-num">01</span></div>
+        <h3>Internet e Ambiente Virtual de Aprendizagem</h3>
+        <p>Navegadores, armazenamento em nuvem, edição colaborativa de documentos e utilização do Moodle.</p>
+        <span class="card-link">Acessar conteúdo →</span>
+      </a>
+      <a class="card reveal" href="#textos">
+        <div class="card-top"><span class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M5 3h14v18H5zM8 7h8M8 11h8M8 15h5"/></svg></span><span class="card-num">02</span></div>
+        <h3>Processador de textos</h3>
+        <p>Criação, edição e formatação de documentos, tabelas e imagens.</p>
+        <span class="card-link">Acessar conteúdo →</span>
+      </a>
+      <a class="card reveal" href="#planilhas">
+        <div class="card-top"><span class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="18" height="18" rx="1"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg></span><span class="card-num">03</span></div>
+        <h3>Planilha eletrônica</h3>
+        <p>Organização de dados, fórmulas, funções, formatação e criação de gráficos.</p>
+        <span class="card-link">Acessar conteúdo →</span>
+      </a>
+      <a class="card reveal" href="#apresentacoes">
+        <div class="card-top"><span class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4" width="18" height="13" rx="1.5"/><path d="M8 21h8M12 17v4M8 9h8M8 12h5"/></svg></span><span class="card-num">04</span></div>
+        <h3>Programa de apresentação</h3>
+        <p>Planejamento, elaboração, formatação e apresentação de conteúdos em slides.</p>
+        <span class="card-link">Acessar conteúdo →</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="conteudos">
+  <div class="container">
+    <div class="section-head">
+      <h2>Conteúdos programáticos</h2>
+      <p>Os itens abaixo detalham os principais conhecimentos e habilidades previstos em cada tópico.</p>
+    </div>
+
+    <section class="section" id="internet" style="padding-top:0">
+      <div class="section-head"><h2>01 · Internet e Ambiente Virtual de Aprendizagem – Moodle</h2><p>Uso da Internet para buscar informações, acessar serviços digitais, armazenar arquivos e participar de atividades educacionais online.</p></div>
+      <div class="content-grid">
+        <article class="content-card"><span class="tag">Navegação</span><h3>Navegadores e pesquisa na Internet</h3><ul><li>Conceito e finalidade dos navegadores.</li><li>Abas, favoritos, histórico e downloads.</li><li>Endereços eletrônicos (URLs) e mecanismos de busca.</li><li>Avaliação básica da confiabilidade das informações.</li><li>Cuidados com privacidade, senhas, golpes e páginas suspeitas.</li></ul></article>
+        <article class="content-card"><span class="tag">Nuvem</span><h3>Armazenamento e edição online</h3><ul><li>Conceito de armazenamento em nuvem.</li><li>Upload, download, organização e compartilhamento de arquivos.</li><li>Permissões de acesso: visualizar, comentar e editar.</li><li>Criação e edição colaborativa de documentos online.</li><li>Histórico de versões e boas práticas de organização.</li></ul></article>
+        <article class="content-card"><span class="tag">Educação digital</span><h3>Ambiente Virtual de Aprendizagem – Moodle</h3><ul><li>Características e finalidade de um AVA.</li><li>Acesso ao Moodle e navegação pelas disciplinas.</li><li>Perfil, mensagens, fóruns e materiais didáticos.</li><li>Envio de tarefas e acompanhamento de notas e prazos.</li><li>Participação em atividades e comunicação no ambiente virtual.</li></ul></article>
+      </div>
+    </section>
+
+    <section class="section" id="textos">
+      <div class="section-head"><h2>02 · Processador de textos</h2><p>Produção e apresentação de documentos com organização, legibilidade e padronização visual.</p></div>
+      <div class="content-grid">
+        <article class="content-card"><span class="tag">Documentos</span><h3>Edição e formatação de textos</h3><ul><li>Criação, abertura, salvamento e exportação de documentos.</li><li>Seleção, cópia, recorte, colagem e movimentação de texto.</li><li>Formatação de fontes, parágrafos, alinhamento e espaçamento.</li><li>Margens, orientação, tamanho do papel e quebras de página.</li><li>Listas, cabeçalhos, rodapés e numeração de páginas.</li></ul></article>
+        <article class="content-card"><span class="tag">Tabelas</span><h3>Criação e formatação de tabelas</h3><ul><li>Inserção e exclusão de linhas e colunas.</li><li>Ajuste de largura, altura e distribuição das células.</li><li>Mesclagem e divisão de células.</li><li>Formatação de bordas, preenchimento e alinhamento.</li><li>Organização de informações em formato tabular.</li></ul></article>
+        <article class="content-card"><span class="tag">Elementos visuais</span><h3>Inserção e formatação de imagens</h3><ul><li>Inserção de imagens a partir do computador ou da Internet.</li><li>Redimensionamento e corte proporcional.</li><li>Posicionamento e opções de disposição do texto.</li><li>Bordas, alinhamento, legendas e ajuste visual.</li><li>Cuidados com resolução, proporção e direitos de uso.</li></ul></article>
+      </div>
+    </section>
+
+    <section class="section" id="planilhas">
+      <div class="section-head"><h2>03 · Planilha eletrônica</h2><p>Utilização de planilhas para registrar, organizar, calcular, analisar e representar dados.</p></div>
+      <div class="content-grid">
+        <article class="content-card"><span class="tag">Organização</span><h3>Edição e formatação de planilhas</h3><ul><li>Pastas de trabalho, planilhas, linhas, colunas e células.</li><li>Inserção, edição, cópia e movimentação de dados.</li><li>Referências de células e intervalos.</li><li>Formatação de números, datas, textos, bordas e preenchimento.</li><li>Classificação, filtros, ajuste de colunas e linhas.</li></ul></article>
+        <article class="content-card"><span class="tag">Cálculos</span><h3>Fórmulas e principais funções</h3><ul><li>Operadores aritméticos e criação de fórmulas.</li><li>Referências relativas, absolutas e mistas.</li><li>SOMA, MÉDIA, MÍNIMO e MÁXIMO.</li><li>CONT.NÚM, CONT.VALORES e CONT.SE.</li><li>SE e funções básicas de tratamento de dados.</li></ul></article>
+        <article class="content-card"><span class="tag">Visualização</span><h3>Criação e formatação de gráficos</h3><ul><li>Seleção e preparação dos dados.</li><li>Escolha do tipo de gráfico adequado.</li><li>Gráficos de colunas, barras, linhas e setores.</li><li>Títulos, legendas, rótulos e eixos.</li><li>Interpretação e apresentação visual dos resultados.</li></ul></article>
+      </div>
+    </section>
+
+    <section class="section" id="apresentacoes">
+      <div class="section-head"><h2>04 · Programa de apresentação</h2><p>Planejamento e criação de apresentações visuais para comunicar ideias, resultados e informações de maneira clara.</p></div>
+      <div class="content-grid">
+        <article class="content-card"><span class="tag">Planejamento</span><h3>Estruturação da apresentação</h3><ul><li>Definição do objetivo e do público-alvo.</li><li>Organização do conteúdo em introdução, desenvolvimento e conclusão.</li><li>Sequenciamento lógico das ideias.</li><li>Escolha de tema, layout e identidade visual.</li></ul></article>
+        <article class="content-card"><span class="tag">Produção</span><h3>Elaboração e criação de slides</h3><ul><li>Inserção, duplicação, organização e exclusão de slides.</li><li>Formatação de textos, títulos e listas.</li><li>Inserção de imagens, formas, tabelas, gráficos e elementos multimídia.</li><li>Uso adequado de cores, fontes, contraste e espaços.</li><li>Transições e animações com moderação.</li></ul></article>
+        <article class="content-card"><span class="tag">Apresentação</span><h3>Revisão e exposição</h3><ul><li>Revisão da sequência e da consistência visual.</li><li>Verificação de ortografia e legibilidade.</li><li>Configuração do modo de apresentação.</li><li>Exportação e compartilhamento do arquivo.</li><li>Boas práticas de comunicação oral e uso dos slides como apoio.</li></ul></article>
+      </div>
+    </section>
+  </div>
+</section>
+</main>
+
+<footer class="footer">
+  <div class="container footer-inner">
+    <span>Informática e Ferramentas Digitais · Material de apoio</span>
+    <span>Conteúdo introdutório para atividades práticas e estudo.</span>
+  </div>
+</footer>
+
+<script>
+document.documentElement.classList.add('js');
+
+(function(){
+  var root=document.documentElement;
+  var btn=document.getElementById('theme-toggle');
+  var saved=null;
+  try{saved=localStorage.getItem('ti-theme')}catch(e){}
+  if(saved){root.setAttribute('data-theme',saved)}
+  else if(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){root.setAttribute('data-theme','dark')}
+  btn.addEventListener('click',function(){
+    var next=root.getAttribute('data-theme')==='dark'?'light':'dark';
+    root.setAttribute('data-theme',next);
+    try{localStorage.setItem('ti-theme',next)}catch(e){}
+  });
+})();
+
+(function(){
+  var items=document.querySelectorAll('.reveal');
+  if(!('IntersectionObserver' in window)){items.forEach(function(el){el.classList.add('in')});return}
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(entry){
+      if(entry.isIntersecting){entry.target.classList.add('in');io.unobserve(entry.target)}
+    });
+  },{threshold:.12,rootMargin:'0px 0px -40px 0px'});
+  items.forEach(function(el,i){el.style.transitionDelay=(i%3)*70+'ms';io.observe(el)});
+})();
+</script>
+</body>
+</html>
