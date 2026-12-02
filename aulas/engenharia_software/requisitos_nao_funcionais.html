@@ -1,0 +1,1346 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Requisitos Não Funcionais — IFMS · Professor Junior</title>
+<meta name="description" content="Requisitos Não Funcionais (RNF) na Engenharia de Software: conceito, classificação (Produto, Organizacionais e Externos), atributos de qualidade ISO/IEC 25010, métricas verificáveis, trade-offs e questionário interativo de 25 questões.">
+<style>
+  /* ===================== TOKENS ===================== */
+  :root{
+    --bg:            #f4f6fb;
+    --surface:       #ffffff;
+    --text:          #111a2b;
+    --muted:         #5b6b82;
+    --border:        #e2e8f2;
+    --brand:         #4f46e5;
+    --brand-2:       #0ea5e9;
+    --brand-soft:    rgba(79,70,229,.10);
+    --shadow:        0 1px 2px rgba(16,24,40,.04), 0 8px 24px rgba(16,24,40,.06);
+    --shadow-hover:  0 2px 4px rgba(16,24,40,.06), 0 18px 40px rgba(79,70,229,.18);
+    --radius:        18px;
+  }
+  html[data-theme="dark"]{
+    --bg:            #0b1020;
+    --surface:       #141c33;
+    --text:          #e8edf9;
+    --muted:         #9aa9c4;
+    --border:        #26314f;
+    --brand:         #8b8cf7;
+    --brand-2:       #38bdf8;
+    --brand-soft:    rgba(139,140,247,.16);
+    --shadow:        0 1px 2px rgba(0,0,0,.45), 0 8px 24px rgba(0,0,0,.35);
+    --shadow-hover:  0 2px 6px rgba(0,0,0,.5), 0 18px 40px rgba(56,189,248,.20);
+  }
+
+  /* ===================== BASE ===================== */
+  *,*::before,*::after{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  body{
+    margin:0;
+    font-family:"Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    color:var(--text);
+    background:
+      radial-gradient(900px 520px at 88% -10%, var(--brand-soft), transparent 60%),
+      radial-gradient(700px 420px at -10% 8%, rgba(14,165,233,.12), transparent 60%),
+      var(--bg);
+    background-attachment:fixed;
+    line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+    transition:background-color .3s ease, color .3s ease;
+  }
+  .container{ width:min(1120px, 100% - 2.5rem); margin-inline:auto; }
+  a{ color:inherit; text-decoration:none; }
+  section[id]{ scroll-margin-top:100px; }
+  h2,h3{ letter-spacing:-.02em; }
+
+  /* ===================== TOPBAR ===================== */
+  .topbar{
+    position:sticky; top:0; z-index:60;
+    background:color-mix(in srgb, var(--bg) 82%, transparent);
+    backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--border);
+  }
+  .topbar-inner{ display:flex; align-items:center; justify-content:space-between; gap:.75rem; padding:.65rem 0; }
+  .brand{ display:inline-flex; align-items:center; gap:.6rem; font-weight:700; font-size:.96rem; white-space:nowrap; }
+  .brand-mark{
+    display:grid; place-items:center; width:38px; height:38px; border-radius:12px;
+    background:linear-gradient(135deg, var(--brand), var(--brand-2));
+    color:#fff; font-size:.9rem; font-weight:800;
+    box-shadow:0 8px 20px rgba(79,70,229,.35);
+    flex:0 0 auto;
+  }
+  .topbar-actions{ display:flex; align-items:center; gap:.5rem; }
+  .nav{ display:flex; gap:.05rem; margin-right:.35rem; }
+  .nav a{
+    padding:.42rem .55rem; border-radius:10px; font-size:.8rem; font-weight:600;
+    color:var(--muted); transition:background-color .2s, color .2s; white-space:nowrap;
+  }
+  .nav a:hover{ background:var(--brand-soft); color:var(--brand); }
+
+  .theme-toggle{
+    display:grid; place-items:center;
+    width:40px; height:40px; border-radius:12px; flex:0 0 auto;
+    border:1px solid var(--border); background:var(--surface); color:var(--muted);
+    cursor:pointer; transition:border-color .2s, color .2s, transform .2s;
+  }
+  .theme-toggle:hover{ color:var(--brand); border-color:var(--brand); transform:translateY(-1px); }
+  .theme-toggle svg{ width:19px; height:19px; }
+  .icon-moon{ display:none; }
+  html[data-theme="dark"] .icon-moon{ display:block; }
+  html[data-theme="dark"] .icon-sun{ display:none; }
+  #fs-btn .icon-collapse{ display:none; }
+  #fs-btn.is-fs .icon-collapse{ display:block; }
+  #fs-btn.is-fs .icon-expand{ display:none; }
+
+  .action-btn{
+    display:inline-flex; align-items:center; gap:.45rem;
+    padding:.55rem .95rem; border-radius:12px; border:0;
+    background:linear-gradient(135deg, #15803d, #22c55e);
+    color:#fff; font-weight:700; font-size:.85rem; font-family:inherit;
+    cursor:pointer; box-shadow:0 8px 18px rgba(21,128,61,.30);
+    transition:transform .2s, box-shadow .2s;
+    white-space:nowrap;
+  }
+  .action-btn:hover{ transform:translateY(-1px); box-shadow:0 12px 24px rgba(21,128,61,.40); }
+  .action-btn:disabled{ opacity:.8; cursor:progress; transform:none; }
+  .action-btn svg{ width:16px; height:16px; }
+  .spinner{
+    width:14px; height:14px; border-radius:50%; display:inline-block;
+    border:2px solid rgba(255,255,255,.35); border-top-color:#fff;
+    animation:spin .7s linear infinite; vertical-align:-2px;
+  }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+
+  /* ===================== HERO ===================== */
+  .hero{ padding:clamp(2.6rem, 6.5vw, 4.8rem) 0 clamp(1.6rem, 3.5vw, 2.6rem); }
+  .eyebrow{
+    display:inline-block; padding:.4rem .85rem; border-radius:999px;
+    background:var(--brand-soft); color:var(--brand);
+    font-size:.76rem; font-weight:700; letter-spacing:.09em; text-transform:uppercase;
+  }
+  .hero h1{
+    margin:1rem 0 .9rem; font-size:clamp(2rem, 5.2vw, 3.3rem);
+    line-height:1.12; letter-spacing:-.035em; font-weight:800;
+  }
+  .grad{ background:linear-gradient(115deg, var(--brand), var(--brand-2)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .lead{ max-width:66ch; margin:0 0 1.7rem; font-size:clamp(1rem, 1.5vw, 1.1rem); color:var(--muted); }
+  .hero-actions{ display:flex; flex-wrap:wrap; gap:.7rem; }
+
+  .btn{
+    display:inline-flex; align-items:center; gap:.5rem;
+    padding:.75rem 1.25rem; border-radius:12px; font-weight:700; font-size:.92rem;
+    transition:transform .2s, box-shadow .2s, border-color .2s, color .2s;
+  }
+  .btn svg{ width:16px; height:16px; }
+  .btn-primary{ background:linear-gradient(135deg, var(--brand), var(--brand-2)); color:#fff; box-shadow:0 10px 24px rgba(79,70,229,.32); }
+  .btn-primary:hover{ transform:translateY(-2px); box-shadow:0 14px 30px rgba(79,70,229,.42); }
+  .btn-ghost{ background:var(--surface); color:var(--text); border:1px solid var(--border); }
+  .btn-ghost:hover{ transform:translateY(-2px); border-color:var(--brand); color:var(--brand); }
+
+  .chips{ display:flex; flex-wrap:wrap; gap:.5rem; margin-top:1.6rem; }
+  .chip{
+    padding:.34rem .75rem; border-radius:999px;
+    background:var(--surface); border:1px solid var(--border);
+    font-size:.79rem; font-weight:600; color:var(--muted);
+  }
+
+  /* ===================== SEÇÕES ===================== */
+  .section{ padding:clamp(1.8rem, 4vw, 2.8rem) 0; }
+  .section-head{ margin-bottom:1.5rem; }
+  .section-head h2{ margin:0 0 .4rem; font-size:clamp(1.45rem, 2.8vw, 1.95rem); font-weight:800; }
+  .section-head h2::after{
+    content:""; display:block; width:52px; height:4px; margin-top:.7rem; border-radius:999px;
+    background:linear-gradient(90deg, var(--brand), var(--brand-2));
+  }
+  .section-head p{ margin:.85rem 0 0; color:var(--muted); max-width:72ch; }
+
+  .panel{
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--radius); box-shadow:var(--shadow);
+    padding:1.45rem 1.5rem 1.3rem;
+  }
+  .panel + .panel{ margin-top:1.1rem; }
+  .panel h3{ margin:0 0 .8rem; font-size:1.05rem; font-weight:750; }
+
+  .doc-grid{ display:grid; gap:1.1rem; grid-template-columns:1.05fr .95fr; align-items:start; }
+  @media (max-width:900px){ .doc-grid{ grid-template-columns:1fr; } }
+
+  /* listas */
+  .clean{ margin:0; padding:0; list-style:none; display:grid; gap:.7rem; }
+  .clean li{ position:relative; padding-left:1.15rem; color:var(--muted); font-size:.94rem; }
+  .clean li::before{
+    content:""; position:absolute; left:0; top:.6em;
+    width:6px; height:6px; border-radius:50%;
+    background:var(--brand); opacity:.6;
+  }
+  .clean strong{ color:var(--text); }
+
+  /* tabela */
+  .table-wrap{ overflow-x:auto; border-radius:12px; border:1px solid var(--border); }
+  table{ width:100%; border-collapse:collapse; font-size:.88rem; min-width:520px; }
+  th,td{ padding:.65rem .85rem; text-align:left; border-bottom:1px solid var(--border); vertical-align:top; }
+  th{ background:var(--brand-soft); color:var(--brand); font-size:.78rem; text-transform:uppercase; letter-spacing:.06em; }
+  tbody tr:last-child td{ border-bottom:0; }
+  td code{ font-family:"Consolas",monospace; font-size:.85em; color:var(--brand); }
+
+  .note{
+    border-left:4px solid var(--brand);
+    background:var(--brand-soft);
+    padding:.85rem 1rem; border-radius:0 12px 12px 0;
+    font-size:.9rem; color:var(--text);
+  }
+  .note strong{ color:var(--brand); }
+  .note.warn{
+    border-left-color:#ef4444;
+    background:rgba(239,68,68,.10);
+  }
+  .note.warn strong{ color:#ef4444; }
+  .note.good{
+    border-left-color:#22c55e;
+    background:rgba(34,197,94,.10);
+  }
+  .note.good strong{ color:#16a34a; }
+
+  /* ===================== ILUSTRAÇÕES ===================== */
+  .il{display:block;width:100%;height:auto}
+  .bk{fill:var(--brand)}.sk{fill:var(--brand-2)}.so{fill:var(--brand-soft)}.su{fill:var(--surface)}
+  .ln{stroke:var(--muted);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .yl{fill:#fbbf24}.gr{fill:#22c55e}.rd{fill:#ef4444}.pk{fill:#f9a8d4}.wt{fill:#7dd3fc}.sn{fill:#f1c9a5}
+  .tx{fill:var(--text);font:700 12px "Segoe UI",system-ui,sans-serif}
+  .tm{fill:var(--muted);font:600 11px "Segoe UI",system-ui,sans-serif}
+  .wh{fill:#fff;font:700 11px "Segoe UI",system-ui,sans-serif}
+  .nt{fill:#1f2937;font:600 11px "Segoe UI",system-ui,sans-serif}
+  .fig{margin:0}
+  .fig figcaption{font-size:.8rem;color:var(--muted);margin-top:.4rem;text-align:center}
+  .hero-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:2.2rem;align-items:center}
+  .hero-art{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:1rem}
+  @media (max-width:900px){.hero-grid{grid-template-columns:1fr}.hero-art{max-width:420px}}
+  .act{display:grid;grid-template-columns:84px 1fr;gap:1.1rem;align-items:start}
+  .act-ic{width:84px;height:84px;border-radius:20px;background:var(--brand-soft);padding:10px}
+  .act h3{margin:0}
+  .act .q{color:var(--brand);font-weight:700;font-size:.92rem;margin:.1rem 0 .55rem}
+  .act p{margin:0;color:var(--muted);font-size:.94rem}
+  .cols{display:grid;gap:1rem 1.6rem;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));margin-top:1.1rem}
+  .cols h4{margin:0 0 .45rem;font-size:.86rem}
+  .cols p{margin:0;color:var(--muted);font-size:.9rem}
+  .grid3{display:grid;gap:1.1rem;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin-top:1.1rem}
+  .grid3 .panel{margin:0}
+  .tag{display:inline-block;padding:.15rem .6rem;border-radius:999px;background:var(--brand-soft);color:var(--brand);font-size:.78rem;font-weight:700}
+  .role{display:flex;gap:.9rem;align-items:flex-start}
+  .role svg{width:56px;height:56px;flex:0 0 auto}
+  .role p{margin:0;color:var(--muted);font-size:.9rem}
+  .role h3{margin:0 0 .2rem}
+  .mini h3{margin:0 0 .15rem}
+  .mini .tag{margin-bottom:.5rem}
+  .mini p{margin:0;color:var(--muted);font-size:.9rem}
+  .steps{display:grid;gap:.9rem;margin:0;padding:0;list-style:none}
+  .steps li{display:grid;grid-template-columns:56px 1fr;gap:.9rem;align-items:center}
+  .steps svg{width:56px;height:56px;border-radius:14px;background:var(--brand-soft);padding:6px}
+  .steps p{margin:0;color:var(--muted);font-size:.92rem}
+  .steps strong{color:var(--text)}
+
+  /* ===================== QUIZ ===================== */
+  .quiz-bar{
+    position:sticky; top:70px; z-index:30;
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:14px; padding:.85rem 1rem; margin-bottom:1.2rem;
+    box-shadow:var(--shadow);
+  }
+  .quiz-bar-info{ display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-bottom:.6rem; font-size:.9rem; color:var(--muted); }
+  .quiz-bar-info strong{ color:var(--brand); font-size:1.05rem; }
+  .quiz-reset{
+    padding:.4rem .85rem; border-radius:9px; border:1px solid var(--border);
+    background:var(--surface); color:var(--muted); font-weight:600;
+    font-size:.8rem; cursor:pointer; font-family:inherit;
+    transition:color .2s, border-color .2s;
+  }
+  .quiz-reset:hover{ color:var(--brand); border-color:var(--brand); }
+  .progress{ height:8px; background:var(--border); border-radius:999px; overflow:hidden; }
+  .progress-fill{
+    height:100%; width:0;
+    background:linear-gradient(90deg, var(--brand), var(--brand-2));
+    border-radius:999px; transition:width .35s ease;
+  }
+
+  .quiz-item{
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:16px; padding:1.15rem 1.25rem; box-shadow:var(--shadow);
+  }
+  .quiz-item + .quiz-item{ margin-top:.9rem; }
+  .quiz-q{ margin:0 0 .9rem; font-weight:600; font-size:.98rem; line-height:1.55; }
+  .quiz-num{
+    display:inline-grid; place-items:center;
+    min-width:28px; height:24px; padding:0 .35rem; border-radius:6px;
+    background:var(--brand-soft); color:var(--brand);
+    font-size:.76rem; font-weight:800; margin-right:.45rem; vertical-align:1px;
+  }
+  .quiz-opts{ display:grid; gap:.55rem; grid-template-columns:1fr 1fr; }
+  .opt{
+    display:flex; align-items:center; gap:.6rem;
+    padding:.65rem .8rem; border-radius:11px;
+    border:1px solid var(--border); background:var(--surface); color:var(--text);
+    font-size:.87rem; text-align:left; cursor:pointer;
+    font-family:inherit; line-height:1.4;
+    transition:border-color .2s, background-color .2s, transform .15s;
+  }
+  .opt:hover:not(.disabled){ border-color:var(--brand); background:var(--brand-soft); transform:translateY(-1px); }
+  .opt-letter{
+    display:inline-grid; place-items:center;
+    width:24px; height:24px; border-radius:7px;
+    background:var(--brand-soft); color:var(--brand);
+    font-weight:800; font-size:.75rem; flex:0 0 auto;
+  }
+  .opt.disabled{ cursor:default; }
+  .opt.correct{ border-color:#22c55e; background:rgba(34,197,94,.12); }
+  .opt.correct .opt-letter{ background:#22c55e; color:#fff; }
+  .opt.wrong{ border-color:#ef4444; background:rgba(239,68,68,.10); }
+  .opt.wrong .opt-letter{ background:#ef4444; color:#fff; }
+  .explanation{
+    display:none; margin:.9rem 0 0;
+    padding:.7rem .9rem; border-radius:10px;
+    background:var(--brand-soft); border-left:3px solid var(--brand);
+    font-size:.85rem; color:var(--text);
+  }
+  .explanation.show{ display:block; }
+  @media (max-width:720px){ .quiz-opts{ grid-template-columns:1fr; } }
+
+  /* footer */
+  .footer{ margin-top:2rem; border-top:1px solid var(--border); padding:1.8rem 0 2.4rem; color:var(--muted); font-size:.86rem; }
+  .footer-inner{ display:flex; flex-wrap:wrap; gap:.6rem 1.5rem; align-items:center; justify-content:space-between; }
+
+  /* animação */
+  .js .reveal{ opacity:0; transform:translateY(16px); }
+  .js .reveal.in{ opacity:1; transform:none; transition:opacity .55s ease, transform .55s cubic-bezier(.22,.75,.35,1); }
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior:auto; }
+    .js .reveal{ opacity:1 !important; transform:none !important; transition:none !important; }
+    *{ animation:none !important; }
+  }
+
+  /* responsivo */
+  @media (max-width:1140px){ .nav{ display:none; } }
+  @media (max-width:900px){ .action-btn span{ display:none; } .action-btn{ padding:.55rem .7rem; } }
+  @media (max-width:560px){
+    .brand-text{ display:none; }
+    .hero-actions .btn{ flex:1 1 100%; justify-content:center; }
+    .quiz-bar{ top:64px; }
+  }
+</style>
+</head>
+
+<body id="top">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-prod" viewBox="0 0 64 64"><rect x="10" y="14" width="44" height="36" rx="8" class="su ln"/><path class="ln" d="M22 32l6 6 14-14"/><circle cx="48" cy="16" r="8" class="sk"/></symbol>
+<symbol id="i-org" viewBox="0 0 64 64"><rect x="22" y="8" width="20" height="14" rx="4" class="bk"/><rect x="8" y="42" width="18" height="14" rx="4" class="so ln"/><rect x="38" y="42" width="18" height="14" rx="4" class="so ln"/><path class="ln" d="M32 22v10M17 32h30M17 32v10M47 32v10"/></symbol>
+<symbol id="i-ext" viewBox="0 0 64 64"><path d="M32 6l20 8v15c0 13-8 22-20 28C20 51 12 42 12 29V14z" class="yl"/><path class="ln" d="M25 28h14M25 36h10"/></symbol>
+<symbol id="i-met" viewBox="0 0 64 64"><circle cx="32" cy="34" r="20" class="su ln"/><path class="ln" d="M32 34l10-10M32 14v4M12 34h4M52 34h4"/><rect x="26" y="8" width="12" height="5" rx="2" class="bk"/></symbol>
+<symbol id="i-trd" viewBox="0 0 64 64"><path class="ln" d="M12 46h40M32 14v32"/><polygon points="32,14 14,26 50,26" class="sk"/><circle cx="16" cy="36" r="7" class="gr"/><circle cx="48" cy="32" r="7" class="rd"/></symbol>
+</svg>
+
+<!-- ===================== TOPBAR ===================== -->
+<nav class="topbar">
+  <div class="container topbar-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">ES</span>
+      <span class="brand-text">ES · Requisitos Não Funcionais</span>
+    </a>
+
+    <div class="topbar-actions">
+      <div class="nav">
+        <a href="#conceito">Conceito</a>
+        <a href="#classificacao">Classificação</a>
+        <a href="#atributos">Qualidade</a>
+        <a href="#metricas">Métricas</a>
+        <a href="#tradeoffs">Trade-offs</a>
+        <a href="#arquitetura">Arquitetura</a>
+        <a href="#exemplo">Exemplo</a>
+        <a href="#questionario">Questionário</a>
+      </div>
+
+      <button id="fs-btn" class="theme-toggle" type="button" aria-label="Tela cheia" title="Tela cheia">
+        <svg class="icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/>
+        </svg>
+        <svg class="icon-collapse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M8 3v3a2 2 0 0 1-2 2H3M16 3v3a2 2 0 0 0 2 2h3M8 21v-3a2 2 0 0 0-2-2H3M16 21v-3a2 2 0 0 1 2-2h3"/>
+        </svg>
+      </button>
+
+      <button id="pdf-btn" class="action-btn" type="button" title="Gerar slides em PDF">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <path d="M14 2v6h6M9 15h6M9 11h3"/>
+        </svg>
+        <span>Slides PDF</span>
+      </button>
+
+      <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Alternar tema claro/escuro">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>
+        </svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- ===================== HERO ===================== -->
+<header class="hero">
+  <div class="container hero-grid">
+    <div>
+      <span class="eyebrow">Aula · Engenharia de Software</span>
+      <h1><span class="grad">Requisitos Não Funcionais</span></h1>
+      <p class="lead">
+        Não basta o sistema funcionar — ele precisa ser <strong>rápido, seguro, confiável, fácil de usar e estar dentro da lei</strong>.
+        Os Requisitos Não Funcionais (RNF) definem as <em>qualidades e restrições</em> do software e moldam diretamente a arquitetura da solução.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#conceito">Começar pelo conceito
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+        <a class="btn btn-ghost" href="#questionario">Ir ao questionário</a>
+      </div>
+      <div class="chips">
+        <span class="chip">Produto · Organizacional · Externo</span><span class="chip">ISO/IEC 25010</span><span class="chip">Métricas verificáveis</span><span class="chip">Trade-offs</span><span class="chip">25 questões objetivas</span>
+      </div>
+    </div>
+    <figure class="fig hero-art"><svg class="il" viewBox="0 0 360 280" role="img" aria-label="Ilustração: pilares de qualidade do software — desempenho, segurança, usabilidade e disponibilidade">
+<rect x="10" y="10" width="340" height="260" rx="16" class="so"/>
+<!-- Telhado / Sistema -->
+<polygon points="180,26 42,74 318,74" class="bk"/>
+<text class="wh" x="180" y="61" text-anchor="middle">Qualidade do Software (RNF)</text>
+<!-- 4 Pilares -->
+<rect x="54" y="82" width="52" height="126" rx="6" class="su ln"/>
+<text class="tx" x="80" y="145" text-anchor="middle" transform="rotate(-90 80 145)">Desempenho</text>
+
+<rect x="122" y="82" width="52" height="126" rx="6" class="su ln"/>
+<text class="tx" x="148" y="145" text-anchor="middle" transform="rotate(-90 148 145)">Segurança</text>
+
+<rect x="190" y="82" width="52" height="126" rx="6" class="su ln"/>
+<text class="tx" x="216" y="145" text-anchor="middle" transform="rotate(-90 216 145)">Usabilidade</text>
+
+<rect x="258" y="82" width="52" height="126" rx="6" class="su ln"/>
+<text class="tx" x="284" y="145" text-anchor="middle" transform="rotate(-90 284 145)">Confiabilidade</text>
+
+<!-- Base -->
+<rect x="42" y="214" width="276" height="34" rx="8" class="sk"/>
+<text class="wh" x="180" y="235" text-anchor="middle">Arquitetura & Restrições Técnicas</text>
+</svg></figure>
+  </div>
+</header>
+
+<main>
+
+<!-- ===================== SEÇÃO 1: CONCEITO ===================== -->
+<section class="section" id="conceito"><div class="container">
+<div class="section-head"><h2>O que são Requisitos Não Funcionais?</h2><p>Segundo Ian Sommerville, <strong>requisitos não funcionais (RNF)</strong> não estão diretamente ligados aos serviços específicos que o sistema oferece aos usuários, mas sim às <strong>propriedades emergentes</strong> do sistema — como confiabilidade, tempo de resposta e ocupação de memória — e às <strong>restrições</strong> sobre o desenvolvimento ou operação.</p></div>
+<div class="doc-grid">
+<div class="panel reveal"><h3>Por que os RNFs são tão críticos?</h3><ul class="clean"><li><strong>Impacto global:</strong> enquanto um requisito funcional afeta uma tela ou módulo específico, um RNF costuma afetar o sistema inteiro de ponta a ponta.</li><li><strong>Custo de falha altíssimo:</strong> se um RF falha, falta um botão; se um RNF falha (ex.: sistema lento, inseguro ou fora do ar), o software inteiro torna-se inutilizável.</li><li><strong>Guiam a arquitetura:</strong> decisões como usar cache, balanceamento de carga, criptografia ou banco distribuído nascem dos RNFs, não dos RFs.</li><li><strong>Restringem escolhas:</strong> podem obrigar o uso de determinada linguagem, sistema operacional, protocolo ou norma legal (como a LGPD).</li></ul>
+<div class="note warn" style="margin-top:1rem"><strong>Atenção:</strong> Um sistema pode cumprir 100% dos requisitos funcionais e ainda assim fracassar se levar 40 segundos para abrir cada tela ou vazar dados dos clientes.</div></div>
+<div class="panel reveal"><figure class="fig"><svg class="il" viewBox="0 0 420 215" role="img" aria-label="Ilustração: carro entregando o funcional vs não funcional">
+<rect x="16" y="16" width="388" height="76" rx="12" class="su ln"/>
+<rect x="28" y="28" width="90" height="52" rx="8" class="bk"/>
+<text class="wh" x="73" y="51" text-anchor="middle">RF</text>
+<text class="wh" x="73" y="66" text-anchor="middle">O QUÊ</text>
+<text class="tx" x="134" y="48">“O carro transporta 5 pessoas de A até B.”</text>
+<text class="tm" x="134" y="68">Define a função básica esperada pelo usuário.</text>
+
+<rect x="16" y="106" width="388" height="92" rx="12" class="su ln"/>
+<rect x="28" y="118" width="90" height="68" rx="8" class="gr"/>
+<text class="wh" x="73" y="149" text-anchor="middle">RNF</text>
+<text class="wh" x="73" y="164" text-anchor="middle">COMO</text>
+<text class="tx" x="134" y="138">“Consome até 1L a cada 18 km (eficiência),</text>
+<text class="tx" x="134" y="156">tem 6 airbags (segurança) e segue normas</text>
+<text class="tx" x="134" y="174">de emissão ambiental (conformidade legal).”</text>
+</svg><figcaption>Analogia: o RF é ir de A até B; os RNFs são segurança, consumo, conforto e leis de trânsito.</figcaption></figure>
+<div class="note" style="margin-top:1rem"><strong>Resumo prático:</strong> RF = funcionalidades (substantivos e verbos de ação). RNF = atributos de qualidade (<em>“-idade”</em>: usabilidade, disponibilidade, escalabilidade, portabilidade) e restrições.</div></div>
+</div>
+</div></section>
+
+<!-- ===================== SEÇÃO 2: CLASSIFICAÇÃO DE SOMMERVILLE ===================== -->
+<section class="section" id="classificacao"><div class="container"><div class="section-head"><h2>Classificação dos Requisitos Não Funcionais</h2><p>Ian Sommerville organiza os requisitos não funcionais em <strong>três grandes categorias</strong> conforme sua origem e o que eles restringem.</p></div>
+
+<div class="panel reveal"><div class="act"><svg class="act-ic" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-prod"/></svg><div><h3>1. Requisitos de Produto</h3><p class="q">Como o software deve se comportar em execução?</p><p>Especificam características que o software entregue precisa exibir em tempo de execução, como velocidade, confiabilidade, facilidade de uso e segurança.</p></div></div>
+<div class="cols"><div><h4>Subtipos</h4><ul class="clean"><li><strong>Usabilidade:</strong> facilidade de aprendizado e operação</li><li><strong>Eficiência:</strong> tempo de resposta e consumo de memória/CPU</li></ul></div><div><h4>Mais subtipos</h4><ul class="clean"><li><strong>Confiabilidade:</strong> taxa de falhas e disponibilidade</li><li><strong>Segurança:</strong> proteção contra acessos não autorizados</li></ul></div><div><h4>Exemplo</h4><p><code>RNF01</code> — 95% das buscas devem retornar resultados em até 1,5 segundo com até 5.000 usuários simultâneos.</p></div></div></div>
+
+<div class="panel reveal"><div class="act"><svg class="act-ic" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-org"/></svg><div><h3>2. Requisitos Organizacionais</h3><p class="q">Quais políticas e padrões da empresa devem ser seguidos?</p><p>Decorrem de políticas internas da organização do cliente ou da própria equipe desenvolvedora: padrões de processo, linguagens aprovadas, ambiente de implantação e métodos de entrega.</p></div></div>
+<div class="cols"><div><h4>Subtipos</h4><ul class="clean"><li><strong>Ambientais:</strong> hardware, sistema operacional e nuvem</li><li><strong>Operacionais:</strong> rotinas de backup e suporte</li></ul></div><div><h4>Mais subtipos</h4><ul class="clean"><li><strong>Desenvolvimento:</strong> linguagem, framework, IDE, Git</li><li><strong>Entrega:</strong> prazos, documentação e formato de pacotes</li></ul></div><div><h4>Exemplo</h4><p><code>RNF02</code> — O back-end deve ser desenvolvido em Java 21 com Spring Boot e implantado em contêineres Docker na nuvem AWS.</p></div></div></div>
+
+<div class="panel reveal"><div class="act"><svg class="act-ic" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-ext"/></svg><div><h3>3. Requisitos Externos</h3><p class="q">Quais leis, normas e sistemas de fora impõem regras?</p><p>Abrangem todos os fatores externos ao sistema e ao seu processo de desenvolvimento: legislação vigente, órgãos reguladores, ética e integração obrigatória com sistemas de terceiros.</p></div></div>
+<div class="cols"><div><h4>Subtipos</h4><ul class="clean"><li><strong>Regulatórios / Legais:</strong> LGPD, leis fiscais, normas da Anvisa/Bacen</li><li><strong>Éticos:</strong> transparência e acessibilidade (WCAG)</li></ul></div><div><h4>Mais subtipos</h4><ul class="clean"><li><strong>Interoperabilidade:</strong> padrões de troca de dados com outros sistemas</li><li><strong>Contábeis / Auditoria:</strong> trilhas de auditoria imutáveis</li></ul></div><div><h4>Exemplo</h4><p><code>RNF03</code> — O armazenamento e o consentimento de dados pessoais devem cumprir integralmente a Lei Geral de Proteção de Dados (Lei nº 13.709/2018 — LGPD).</p></div></div></div>
+</div></section>
+
+<!-- ===================== SEÇÃO 3: ATRIBUTOS DE QUALIDADE (ISO/IEC 25010) ===================== -->
+<section class="section" id="atributos"><div class="container"><div class="section-head"><h2>Principais Atributos de Qualidade (ISO/IEC 25010)</h2><p>A norma internacional <strong>ISO/IEC 25010</strong> (sucessora da ISO 9126) define o modelo padrão de qualidade de produto de software, dividindo os atributos em oito características fundamentais.</p></div>
+<div class="grid3">
+<div class="panel reveal mini"><span class="tag">Velocidade & Recursos</span><h3>Eficiência de Desempenho</h3><p>Tempo de resposta, vazão (requisições por segundo) e uso eficiente de CPU, memória RAM, disco e banda de rede.</p></div>
+<div class="panel reveal mini"><span class="tag">Estabilidade</span><h3>Confiabilidade</h3><p>Capacidade de operar sem falhas por um período (MTBF), tolerância a falhas e rápida recuperação após quedas (MTTR).</p></div>
+<div class="panel reveal mini"><span class="tag">Proteção</span><h3>Segurança (Security)</h3><p>Confidencialidade, integridade, autenticidade, não repúdio e rastreabilidade contra ataques e vazamentos.</p></div>
+<div class="panel reveal mini"><span class="tag">Experiência</span><h3>Usabilidade</h3><p>Facilidade para compreender, aprender, operar e evitar erros, incluindo acessibilidade para pessoas com deficiência.</p></div>
+<div class="panel reveal mini"><span class="tag">Evolução</span><h3>Manutenibilidade</h3><p>Facilidade para analisar, corrigir defeitos, modificar, testar e reaproveitar componentes do código no futuro.</p></div>
+<div class="panel reveal mini"><span class="tag">Ambiente</span><h3>Portabilidade</h3><p>Capacidade de transferir e instalar o software em diferentes sistemas operacionais, navegadores, celulares ou nuvens.</p></div>
+<div class="panel reveal mini"><span class="tag">Integração</span><h3>Compatibilidade</h3><p>Coexistência com outros softwares no mesmo ambiente e interoperabilidade para trocar dados via APIs e padrões abertos.</p></div>
+<div class="panel reveal mini"><span class="tag">Propósito</span><h3>Adequação Funcional</h3><p>Completude, correção e pertinência das funções entregues em relação aos objetivos especificados pelos usuários.</p></div>
+<div class="panel reveal mini"><span class="tag">Crescimento</span><h3>Escalabilidade</h3><p>Capacidade de suportar aumento expressivo de usuários ou volume de dados adicionando recursos sem degradar o serviço.</p></div>
+</div></div></section>
+
+<!-- ===================== SEÇÃO 4: MÉTRICAS E VERIFICAÇÃO ===================== -->
+<section class="section" id="metricas"><div class="container"><div class="section-head"><h2>Como escrever RNFs verificáveis (Métricas)</h2><p>O maior erro ao especificar Requisitos Não Funcionais é usar <strong>adjetivos subjetivos</strong>. Se não houver um número ou critério objetivo, é impossível testar e cobrar a entrega.</p></div>
+
+<div class="panel reveal"><h3>Transformando desejos vagos em métricas mensuráveis</h3>
+<div class="table-wrap"><table><thead><tr><th>Atributo</th><th>RNF Ruim (Subjetivo)</th><th>RNF Bom (Mensurável e Verificável)</th><th>Como Testar</th></tr></thead><tbody>
+<tr><td><strong>Desempenho</strong></td><td>“O sistema deve ser rápido.”</td><td><code>RNF01</code> — O checkout deve concluir em no máximo <strong>2 segundos</strong> para até <strong>1.000 usuários simultâneos</strong>.</td><td>Teste de carga (JMeter / k6)</td></tr>
+<tr><td><strong>Disponibilidade</strong></td><td>“O site não pode cair.”</td><td><code>RNF02</code> — Disponibilidade mínima de <strong>99,9% ao mês</strong> (máx. 43 min de indisponibilidade planejada/não planejada).</td><td>Monitoramento APM / Logs de uptime</td></tr>
+<tr><td><strong>Usabilidade</strong></td><td>“A interface deve ser intuitiva.”</td><td><code>RNF03</code> — Um novo usuário sem treinamento prévio deve concluir um cadastro em até <strong>3 minutos</strong> com taxa de sucesso &ge; <strong>90%</strong>.</td><td>Teste de usabilidade com usuários reais</td></tr>
+<tr><td><strong>Segurança</strong></td><td>“Os dados devem ser seguros.”</td><td><code>RNF04</code> — Todo tráfego deve usar <strong>TLS 1.3</strong> e senhas devem ser armazenadas com hash <strong>Argon2id</strong>.</td><td>Análise estática e Pentest</td></tr>
+<tr><td><strong>Recuperação</strong></td><td>“Se cair, tem que voltar logo.”</td><td><code>RNF05</code> — Tempo máximo de recuperação (<strong>RTO</strong>) de <strong>15 minutos</strong> e perda máxima de dados (<strong>RPO</strong>) de <strong>5 minutos</strong>.</td><td>Simulação de desastre (Chaos / Backup)</td></tr>
+</tbody></table></div>
+<div class="note good" style="margin-top:1rem"><strong>Dica de ouro:</strong> Sempre pergunte ao cliente: <em>“Que número ou evidência prova que esse requisito foi atendido?”</em> Se a resposta for <em>“eu saberei quando vir”</em>, o RNF ainda precisa ser refinado.</div></div>
+
+<div class="doc-grid" style="margin-top:1.1rem">
+<div class="panel reveal"><h3>Unidades de medida comuns em RNFs</h3><ul class="clean"><li><strong>Velocidade:</strong> tempo de resposta (ms, s), transações por segundo (TPS).</li><li><strong>Tamanho:</strong> megabytes (MB) de RAM, gigabytes (GB) de armazenamento, tamanho do APK/IPA.</li><li><strong>Facilidade de uso:</strong> tempo de treinamento (horas), número de cliques para concluir tarefa, taxa de erros do usuário.</li><li><strong>Confiabilidade:</strong> tempo médio entre falhas (MTBF), disponibilidade percentual (99,9% = “três noves”).</li><li><strong>Robustez:</strong> tempo para reiniciar após falha (MTTR), probabilidade de corrupção de dados.</li></ul></div>
+<div class="panel reveal"><h3>Entendendo os “Noves” da Disponibilidade</h3>
+<div class="table-wrap"><table><thead><tr><th>Nível SLA</th><th>Disponibilidade</th><th>Indisponibilidade / Ano</th><th>Indisponibilidade / Mês</th></tr></thead><tbody>
+<tr><td>2 noves</td><td>99%</td><td>3,65 dias</td><td>7,31 horas</td></tr>
+<tr><td>3 noves</td><td>99,9%</td><td>8,77 horas</td><td>43,8 minutos</td></tr>
+<tr><td>4 noves</td><td>99,99%</td><td>52,6 minutos</td><td>4,38 minutos</td></tr>
+<tr><td>5 noves</td><td>99,999%</td><td>5,26 minutos</td><td>26,3 segundos</td></tr>
+</tbody></table></div>
+<p style="margin:.75rem 0 0;color:var(--muted);font-size:.86rem">Cada “nove” adicional exige redundância de servidores, bancos replicados e multiplica o custo de infraestrutura.</p></div>
+</div>
+</div></section>
+
+<!-- ===================== SEÇÃO 5: TRADE-OFFS ===================== -->
+<section class="section" id="tradeoffs"><div class="container"><div class="section-head"><h2>Conflitos e Trade-offs entre RNFs</h2><p>Requisitos não funcionais frequentemente <strong>competem entre si</strong>. Melhorar um atributo ao extremo costuma prejudicar outro ou elevar drasticamente o custo do projeto.</p></div>
+
+<div class="panel reveal"><figure class="fig"><svg class="il" viewBox="0 0 520 175" role="img" aria-label="Ilustração: balança de trade-off entre Segurança e Usabilidade/Desempenho">
+<rect x="245" y="34" width="30" height="114" rx="6" class="bk"/>
+<rect x="190" y="144" width="140" height="14" rx="7" class="bk"/>
+<!-- Travessa inclinada -->
+<line x1="90" y1="74" x2="430" y2="44" stroke="var(--brand-2)" stroke-width="6" stroke-linecap="round"/>
+<circle cx="260" cy="59" r="9" class="yl"/>
+<!-- Prato Esquerda (mais pesado) -->
+<line x1="110" y1="72" x2="110" y2="108" class="ln"/>
+<rect x="44" y="108" width="132" height="32" rx="8" class="rd"/>
+<text class="wh" x="110" y="128" text-anchor="middle">Segurança Máxima</text>
+<!-- Prato Direita (mais leve) -->
+<line x1="410" y1="46" x2="410" y2="82" class="ln"/>
+<rect x="344" y="82" width="132" height="32" rx="8" class="gr"/>
+<text class="wh" x="410" y="102" text-anchor="middle">Usabilidade / Rapidez</text>
+<text class="tm" x="260" y="20" text-anchor="middle">Equilíbrio arquitetural: melhorar um lado exige compensação no outro</text>
+</svg><figcaption>Exemplo clássico: exigir senha de 20 caracteres + 3 fatores de autenticação aumenta a segurança, mas reduz a usabilidade e a velocidade de acesso.</figcaption></figure></div>
+
+<div class="grid3">
+<div class="panel reveal"><h3>Segurança × Usabilidade</h3><p style="margin:0;color:var(--muted);font-size:.9rem">Bloqueios rígidos, expiração curta de sessão e múltiplos fatores protegem dados, mas geram atrito para o usuário final. Solução: biometria ou MFA adaptativo.</p></div>
+<div class="panel reveal"><h3>Desempenho × Portabilidade</h3><p style="margin:0;color:var(--muted);font-size:.9rem">Código otimizado para um hardware ou sistema operacional específico roda mais rápido, porém perde facilidade de rodar em múltiplas plataformas.</p></div>
+<div class="panel reveal"><h3>Disponibilidade × Custo</h3><p style="margin:0;color:var(--muted);font-size:.9rem">Garantir 99,99% de uptime exige múltiplos data centers, balanceadores e replicação ativa, multiplicando o orçamento mensal de nuvem.</p></div>
+</div>
+</div></section>
+
+<!-- ===================== SEÇÃO 6: RNFs E ARQUITETURA ===================== -->
+<section class="section" id="arquitetura"><div class="container"><div class="section-head"><h2>Como os RNFs moldam a Arquitetura</h2><p>Na Engenharia de Software, os Requisitos Não Funcionais também são chamados de <strong>Atributos de Qualidade Arquitetural</strong>, pois determinam as escolhas tecnológicas do projeto.</p></div>
+<div class="panel reveal"><h3>Mapeamento: Requisito Não Funcional → Solução Arquitetural</h3>
+<div class="table-wrap"><table><thead><tr><th>RNF Exigido</th><th>Desafio Técnico</th><th>Tática / Solução Arquitetural Típica</th></tr></thead><tbody>
+<tr><td><strong>Alta Escalabilidade</strong></td><td>Picos súbitos de 100x mais acessos (ex.: Black Friday)</td><td>Arquitetura stateless, auto-scaling horizontal, filas assíncronas (RabbitMQ/Kafka)</td></tr>
+<tr><td><strong>Baixa Latência</strong></td><td>Consultas repetitivas demoradas ao banco</td><td>Cache em memória (Redis), CDN para arquivos estáticos, indexação de banco</td></tr>
+<tr><td><strong>Alta Disponibilidade</strong></td><td>Servidor físico ou zona de nuvem pode falhar</td><td>Load Balancer, réplicas multi-zona, failover automático e health checks</td></tr>
+<tr><td><strong>Segurança e Auditoria</strong></td><td>Proteção contra invasão e rastreio de ações</td><td>OAuth2/OIDC, criptografia em trânsito e repouso, WAF e logs imutáveis</td></tr>
+<tr><td><strong>Manutenibilidade</strong></td><td>Equipe grande evoluindo o código por anos</td><td>Arquitetura limpa/modular, testes automatizados (CI/CD) e cobertura mínima de código</td></tr>
+</tbody></table></div></div>
+</div></section>
+
+<!-- ===================== SEÇÃO 7: EXEMPLO PRÁTICO ===================== -->
+<section class="section" id="exemplo"><div class="container"><div class="section-head"><h2>Exemplo prático: Aplicativo de Banco Digital</h2><p>Em um app financeiro, transferir via Pix é um Requisito Funcional — mas o sucesso do aplicativo depende dos Requisitos Não Funcionais ao redor dessa operação.</p></div><div class="panel reveal"><ol class="steps"><li><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-met"/></svg><p><strong>Eficiência (Produto).</strong> <code>RNF01</code> — A confirmação de uma transferência Pix deve ser concluída e exibida na tela do usuário em até <strong>3 segundos</strong> em 99% das transações.</p></li><li><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-ext"/></svg><p><strong>Segurança e Conformidade (Externo).</strong> <code>RNF02</code> — Toda transação acima de R$ 1.000,00 deve exigir autenticação biométrica ou token de dispositivo, atendendo às normas do Banco Central e à LGPD.</p></li><li><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-prod"/></svg><p><strong>Disponibilidade (Produto).</strong> <code>RNF03</code> — O serviço de pagamentos deve operar 24/7 com disponibilidade mínima de <strong>99,95% ao mês</strong>.</p></li><li><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-org"/></svg><p><strong>Portabilidade e Padrão (Organizacional).</strong> <code>RNF04</code> — O aplicativo mobile deve ser compatível com Android 11+ e iOS 15+, seguindo o Design System oficial da instituição.</p></li><li><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-trd"/></svg><p><strong>Trade-off gerenciado.</strong> Para conciliar segurança rígida (<code>RNF02</code>) com rapidez (<code>RNF01</code>), adotou-se biometria nativa do aparelho em vez de senhas longas digitadas a cada operação.</p></li></ol></div>
+<div class="doc-grid" style="margin-top:1.1rem">
+<div class="panel reveal"><h3>Boas práticas com RNFs</h3><ul class="clean"><li>Defina RNFs logo no início do projeto, pois eles determinam a arquitetura.</li><li>Associe métricas numéricas e critérios objetivos a todo RNF.</li><li>Negocie trade-offs explicitamente com o cliente (custo × desempenho × segurança).</li><li>Inclua testes não funcionais (carga, estresse, segurança, usabilidade) no plano de QA.</li><li>Documente a justificativa de cada RNF crítico (ex.: exigência legal ou SLA contratual).</li></ul></div>
+<div class="panel reveal"><h3>Armadilhas frequentes</h3><ul class="clean"><li><strong>RNFs genéricos (“copia e cola”):</strong> colocar “99,999% de disponibilidade” em um sistema interno de baixa criticidade sem verba para isso.</li><li><strong>Esquecer RNFs até o fim:</strong> tentar “colocar segurança ou desempenho” na última semana antes do lançamento.</li><li><strong>Requisitos não testáveis:</strong> escrever <em>“o sistema deve ser moderno e escalável”</em> sem definir métricas.</li><li><strong>Confundir RNF com RF:</strong> tratar tela de login (RF) como requisito de segurança (RNF).</li></ul></div></div></div></section>
+
+  <!-- ===================== QUESTIONÁRIO ===================== -->
+  <section class="section" id="questionario">
+    <div class="container">
+      <div class="section-head">
+        <h2>Questionário</h2>
+        <p>25 questões objetivas para revisar Requisitos Não Funcionais, classificação de Sommerville (Produto, Organizacionais e Externos), ISO/IEC 25010, métricas verificáveis, disponibilidade, trade-offs e impacto na arquitetura. Clique em uma alternativa para ver a resposta correta e a explicação.</p>
+      </div>
+
+      <div class="quiz-bar">
+        <div class="quiz-bar-info">
+          <span><strong id="quiz-score">0</strong> / <span id="quiz-total">25</span> corretas</span>
+          <button id="quiz-reset" class="quiz-reset" type="button">Reiniciar</button>
+        </div>
+        <div class="progress"><div id="quiz-progress" class="progress-fill"></div></div>
+      </div>
+
+      <!-- Q01 -->
+      <div class="quiz-item" data-correct="2">
+        <p class="quiz-q"><span class="quiz-num">01</span> O que caracteriza um <strong>Requisito Não Funcional (RNF)</strong>?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Uma funcionalidade específica solicitada pelo usuário, como emitir relatório</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Um erro de sintaxe encontrado durante a compilação</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Propriedades emergentes de qualidade (desempenho, segurança, usabilidade) e restrições do sistema</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Apenas o manual impresso entregue ao cliente</button>
+        </div>
+        <p class="explanation">Requisitos não funcionais definem <em>como</em> o sistema deve se comportar (atributos de qualidade) e quais restrições técnicas, organizacionais ou legais deve respeitar.</p>
+      </div>
+
+      <!-- Q02 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">02</span> Qual das alternativas apresenta um <strong>Requisito Não Funcional</strong>?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> O sistema deve permitir cadastrar novos fornecedores</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> O sistema deve responder a consultas em no máximo 1,5 segundo</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> O sistema deve calcular o imposto sobre vendas</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> O sistema deve enviar e-mail de boas-vindas ao usuário</button>
+        </div>
+        <p class="explanation">O tempo máximo de resposta (1,5s) é uma restrição de desempenho (eficiência), sendo um RNF. As outras três opções descrevem funcionalidades (RF).</p>
+      </div>
+
+      <!-- Q03 -->
+      <div class="quiz-item" data-correct="0">
+        <p class="quiz-q"><span class="quiz-num">03</span> Por que a falha em um Requisito Não Funcional costuma ser mais grave do que a ausência de um Requisito Funcional isolado?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Porque RNFs afetam o sistema como um todo; um sistema lento, inseguro ou instável torna-se inutilizável</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Porque RNFs nunca podem ser alterados depois de escritos</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Porque RNFs substituem o banco de dados</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Porque apenas o gerente pode ler RNFs</button>
+        </div>
+        <p class="explanation">Se faltar uma função secundária, os usuários contornam; mas se o sistema cai toda hora ou vaza senhas, todo o produto fracassa.</p>
+      </div>
+
+      <!-- Q04 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">04</span> Segundo Ian Sommerville, quais são as <strong>três categorias principais</strong> dos Requisitos Não Funcionais?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Front-end, Back-end e Banco de Dados</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Requisitos de Produto, Requisitos Organizacionais e Requisitos Externos</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Cascata, Espiral e Ágil</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Hardware, Rede e Energia</button>
+        </div>
+        <p class="explanation">Sommerville classifica os RNFs em: Produto (comportamento do software), Organizacionais (políticas e padrões da empresa) e Externos (leis, ética e interoperabilidade).</p>
+      </div>
+
+      <!-- Q05 -->
+      <div class="quiz-item" data-correct="0">
+        <p class="quiz-q"><span class="quiz-num">05</span> O requisito <em>“O sistema deve estar em conformidade com a Lei Geral de Proteção de Dados (LGPD)”</em> pertence a qual categoria?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Requisito Externo (regulatório/legal)</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Requisito de Produto (usabilidade)</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Requisito Funcional de cadastro</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Requisito de Hardware</button>
+        </div>
+        <p class="explanation">Leis, regulamentações governamentais e normas setoriais originam-se fora da organização e do sistema, configurando Requisitos Externos.</p>
+      </div>
+
+      <!-- Q06 -->
+      <div class="quiz-item" data-correct="2">
+        <p class="quiz-q"><span class="quiz-num">06</span> O requisito <em>“A aplicação deve ser desenvolvida em Python e implantada nos servidores Linux da empresa”</em> é classificado como:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Requisito Externo ético</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Requisito Funcional de implantação</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Requisito Organizacional (padrões de desenvolvimento e ambiente)</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Requisito de Usabilidade</button>
+        </div>
+        <p class="explanation">Padrões tecnológicos internos, linguagens homologadas e ambiente operacional da instituição são Requisitos Organizacionais.</p>
+      </div>
+
+      <!-- Q07 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">07</span> Qual norma internacional define o modelo padrão de qualidade de produto de software (desempenho, confiabilidade, usabilidade, segurança, manutenibilidade etc.)?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> IEEE 802.11</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> ISO/IEC 25010 (sucessora da ISO/IEC 9126)</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> RFC 2616</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> ABNT NBR 5410</button>
+        </div>
+        <p class="explanation">A ISO/IEC 25010 (SQuaRE) estabelece as oito características de qualidade de produto de software que orientam a definição de RNFs.</p>
+      </div>
+
+      <!-- Q08 -->
+      <div class="quiz-item" data-correct="3">
+        <p class="quiz-q"><span class="quiz-num">08</span> Qual atributo da ISO/IEC 25010 avalia a facilidade com que o software pode ser modificado para corrigir defeitos ou evoluir?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Portabilidade</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Eficiência de desempenho</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Confidencialidade</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Manutenibilidade</button>
+        </div>
+        <p class="explanation">Manutenibilidade engloba modularidade, reusabilidade, analisabilidade, modificabilidade e testabilidade do código.</p>
+      </div>
+
+      <!-- Q09 -->
+      <div class="quiz-item" data-correct="0">
+        <p class="quiz-q"><span class="quiz-num">09</span> O atributo de <strong>Portabilidade</strong> refere-se à capacidade do software de:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Ser transferido e adaptado para operar em diferentes ambientes (SOs, navegadores, dispositivos ou nuvens)</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Criptografar senhas com chaves assimétricas</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Calcular juros compostos sem arredondamento</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Suportar milhões de acessos sem queda</button>
+        </div>
+        <p class="explanation">Portabilidade mede o quão fácil é instalar, substituir ou migrar o software entre diferentes plataformas de hardware ou software.</p>
+      </div>
+
+      <!-- Q10 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">10</span> Qual é o principal defeito do requisito: <em>“O sistema deve ser rápido e fácil de usar”</em>?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> É um requisito funcional mal classificado</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> É subjetivo e não verificável, pois não define métricas objetivas para “rápido” nem “fácil de usar”</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Viola a LGPD</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Contém detalhes excessivos de arquitetura</button>
+        </div>
+        <p class="explanation">Adjetivos subjetivos não permitem testes objetivos. Todo RNF precisa de métricas quantitativas (ex.: tempo &lt; 2s; conclusão de tarefa em &lt; 3 min).</p>
+      </div>
+
+      <!-- Q11 -->
+      <div class="quiz-item" data-correct="2">
+        <p class="quiz-q"><span class="quiz-num">11</span> Qual das opções transforma corretamente um requisito de <strong>usabilidade</strong> em uma métrica verificável?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> A tela deve ser bonita e agradável</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Os botões devem ter cores modernas</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Usuários sem treinamento devem concluir uma venda em até 2 minutos com taxa de sucesso de no mínimo 95%</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> O sistema deve agradar a maioria dos clientes</button>
+        </div>
+        <p class="explanation">Tempo de execução de tarefa (2 min) e taxa de sucesso (95%) são indicadores mensuráveis em testes de usabilidade.</p>
+      </div>
+
+      <!-- Q12 -->
+      <div class="quiz-item" data-correct="0">
+        <p class="quiz-q"><span class="quiz-num">12</span> O que significa dizer que um sistema possui <strong>disponibilidade de 99,9%</strong> (“três noves”) ao mês?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> O sistema pode ficar indisponível por no máximo ~43,8 minutos ao longo de um mês</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> O sistema nunca pode passar por manutenção</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> 99,9% dos usuários precisam usar o sistema todos os dias</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> O sistema funciona apenas em 99,9% dos navegadores</button>
+        </div>
+        <p class="explanation">0,1% de indisponibilidade em um mês de 30 dias (43.200 minutos) corresponde a aproximadamente 43,2 a 43,8 minutos.</p>
+      </div>
+
+      <!-- Q13 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">13</span> Na área de confiabilidade e recuperação de desastres, o que significa a sigla <strong>RTO</strong> (Recovery Time Objective)?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> O tamanho máximo de cada arquivo enviado</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> O tempo máximo tolerável para restaurar o funcionamento do sistema após uma falha</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> A quantidade de programadores na equipe</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> O número máximo de senhas erradas antes do bloqueio</button>
+        </div>
+        <p class="explanation">RTO define em quanto tempo o serviço precisa voltar ao ar após um incidente; já o RPO define a perda máxima de dados aceitável no tempo.</p>
+      </div>
+
+      <!-- Q14 -->
+      <div class="quiz-item" data-correct="2">
+        <p class="quiz-q"><span class="quiz-num">14</span> O que é <strong>Escalabilidade</strong>?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> A capacidade de traduzir o sistema para vários idiomas</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> A facilidade de imprimir relatórios em papel A4</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> A capacidade do sistema de lidar com o crescimento de carga (usuários/dados) adicionando recursos sem perder desempenho</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> A quantidade de cores na paleta visual</button>
+        </div>
+        <p class="explanation">Um sistema escalável consegue crescer verticalmente (mais CPU/RAM) ou horizontalmente (mais instâncias/servidores) mantendo os tempos de resposta aceitáveis.</p>
+      </div>
+
+      <!-- Q15 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">15</span> O que é um <strong>trade-off</strong> (conflito) entre Requisitos Não Funcionais?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Quando todos os requisitos podem ser maximizados sem custo adicional</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Quando melhorar um atributo de qualidade (ex.: segurança máxima) prejudica outro (ex.: usabilidade ou desempenho)</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> A troca da equipe de desenvolvimento no meio do projeto</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> A exclusão de todos os requisitos não funcionais do contrato</button>
+        </div>
+        <p class="explanation">Trade-offs são compromissos arquiteturais inevitáveis: segurança extrema pode reduzir velocidade/usabilidade; portabilidade máxima pode sacrificar otimizações nativas.</p>
+      </div>
+
+      <!-- Q16 -->
+      <div class="quiz-item" data-correct="0">
+        <p class="quiz-q"><span class="quiz-num">16</span> Qual é um exemplo clássico de conflito (trade-off) direto entre dois Requisitos Não Funcionais?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Exigir autenticação em 3 etapas e troca de senha semanal (Segurança) versus agilidade de acesso (Usabilidade)</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Cadastrar cliente versus emitir nota fiscal</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Usar Git versus escrever documentação</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Criar logo da empresa versus contratar hospedagem</button>
+        </div>
+        <p class="explanation">Mecanismos excessivamente rígidos de segurança aumentam o atrito para o usuário legítimo, exigindo equilíbrio inteligente (como biometria).</p>
+      </div>
+
+      <!-- Q17 -->
+      <div class="quiz-item" data-correct="3">
+        <p class="quiz-q"><span class="quiz-num">17</span> Qual é a relação entre os <strong>Requisitos Não Funcionais</strong> e a <strong>Arquitetura de Software</strong>?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Nenhuma; a arquitetura é escolhida antes de conhecer qualquer RNF</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Os RNFs só afetam a cor dos botões na interface</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> A arquitetura ignora disponibilidade e escalabilidade</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Os RNFs são os principais direcionadores das decisões arquiteturais (cache, filas, replicação, camadas)</button>
+        </div>
+        <p class="explanation">Por isso, na arquitetura de software, os RNFs são frequentemente chamados de <em>Atributos de Qualidade Arquitetural</em>.</p>
+      </div>
+
+      <!-- Q18 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">18</span> Para atender a um RNF de <strong>baixa latência</strong> em consultas muito frequentes ao banco de dados, qual tática arquitetural é mais indicada?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Remover todos os índices das tabelas</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Utilizar cache em memória (ex.: Redis) e indexação adequada</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Obrigar o usuário a recarregar a página manualmente três vezes</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Salvar todos os dados em arquivos de texto sem estrutura</button>
+        </div>
+        <p class="explanation">O cache em memória evita acessos repetitivos ao disco do banco de dados, reduzindo o tempo de resposta de centenas de milissegundos para poucos milissegundos.</p>
+      </div>
+
+      <!-- Q19 -->
+      <div class="quiz-item" data-correct="0">
+        <p class="quiz-q"><span class="quiz-num">19</span> Qual tipo de teste de software é projetado especificamente para validar um RNF de <strong>desempenho sob muitos acessos simultâneos</strong>?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Teste de carga e teste de estresse</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Teste unitário de formatação de CPF</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Revisão ortográfica do manual</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Teste de cor de fonte</button>
+        </div>
+        <p class="explanation">Testes de carga simulam o volume esperado de usuários simultâneos e medem tempo de resposta e vazão (TPS) contra as metas do RNF.</p>
+      </div>
+
+      <!-- Q20 -->
+      <div class="quiz-item" data-correct="2">
+        <p class="quiz-q"><span class="quiz-num">20</span> O que significa <strong>Interoperabilidade</strong> no contexto de Requisitos Não Funcionais?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> A velocidade do processador do servidor</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> O tempo que o programador leva para aprender uma linguagem</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> A capacidade de dois ou mais sistemas trocarem informações e utilizarem os dados trocados de forma padronizada</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> A quantidade de telas do aplicativo</button>
+        </div>
+        <p class="explanation">Interoperabilidade envolve protocolos, formatos de dados (JSON, XML, HL7, padrões bancários) e APIs que permitem integração entre sistemas.</p>
+      </div>
+
+      <!-- Q21 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">21</span> Em segurança da informação (RNF), qual propriedade garante que <strong>dados não foram alterados de forma não autorizada</strong>?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Usabilidade</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Integridade</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Portabilidade</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Escalabilidade vertical</button>
+        </div>
+        <p class="explanation">A tríade básica da segurança (CIA) é Confidencialidade (sigilo), Integridade (não adulteração) e Disponibilidade (acesso quando necessário).</p>
+      </div>
+
+      <!-- Q22 -->
+      <div class="quiz-item" data-correct="0">
+        <p class="quiz-q"><span class="quiz-num">22</span> Requisitos de <strong>acessibilidade</strong> (como compatibilidade com leitores de tela e contraste mínimo WCAG) pertencem principalmente a qual área?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Usabilidade e Requisitos Externos (éticos/legais)</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Eficiência de compilação</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Tolerância a falhas de disco</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Compressão de banco de dados</button>
+        </div>
+        <p class="explanation">Na ISO/IEC 25010, acessibilidade é uma subcaracterística da Usabilidade e muitas vezes também é exigida por leis de inclusão digital.</p>
+      </div>
+
+      <!-- Q23 -->
+      <div class="quiz-item" data-correct="3">
+        <p class="quiz-q"><span class="quiz-num">23</span> Por que é uma armadilha especificar <em>“disponibilidade de 99,999%”</em> sem critério em um sistema comum?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Porque 99,999% significa que o sistema fica fora do ar metade do ano</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Porque computadores não suportam números decimais</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Porque disponibilidade não tem relação com servidores</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Porque cada “nove” extra exige redundância complexa e eleva exponencialmente o custo de infraestrutura</button>
+        </div>
+        <p class="explanation">99,999% permite apenas ~5 minutos de parada por ano. Exigir isso sem necessidade real inviabiliza o orçamento do projeto.</p>
+      </div>
+
+      <!-- Q24 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">24</span> Em metodologias ágeis (como Scrum), onde os Requisitos Não Funcionais transversais costumam ser garantidos a cada Sprint?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> São deixados apenas para o último dia do ano</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Na Definição de Pronto (Definition of Done) e nos critérios de aceite</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Apenas na reunião de retrospectiva</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Não existem RNFs em projetos ágeis</button>
+        </div>
+        <p class="explanation">No Scrum, regras globais de qualidade (cobertura de testes, segurança, padrões de código, performance) são incorporadas à <em>Definition of Done</em> de todo incremento.</p>
+      </div>
+
+      <!-- Q25 -->
+      <div class="quiz-item" data-correct="0">
+        <p class="quiz-q"><span class="quiz-num">25</span> Qual frase sintetiza a complementaridade entre <strong>RF</strong> e <strong>RNF</strong>?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Os RFs definem o que o software faz; os RNFs definem quão bem, quão rápido, quão seguro e sob quais restrições ele faz isso</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Os RFs são obrigatórios e os RNFs são sempre opcionais</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Os RNFs substituem completamente os RFs em sistemas modernos</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Os RFs são escritos pelo cliente e os RNFs são inventados sem validação</button>
+        </div>
+        <p class="explanation">RF e RNF são duas faces da mesma especificação: sem RFs o sistema não tem utilidade; sem RNFs o sistema não tem qualidade ou confiabilidade para operar.</p>
+      </div>
+
+    </div>
+  </section>
+
+</main>
+
+<!-- ===================== FOOTER ===================== -->
+<footer class="footer">
+  <div class="container footer-inner">
+    <span>IFMS · Professor Junior — Requisitos Não Funcionais</span>
+    <a href="index.html">← Voltar para Engenharia de Software</a>
+  </div>
+</footer>
+
+<!-- ===================== jsPDF ===================== -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<script>
+  document.documentElement.classList.add('js');
+
+  /* ---------- Tema claro / escuro ---------- */
+  (function () {
+    var root = document.documentElement;
+    var btn  = document.getElementById('theme-toggle');
+    var saved = null;
+    try { saved = localStorage.getItem('es-theme'); } catch (e) {}
+    if (saved) root.setAttribute('data-theme', saved);
+    else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)
+      root.setAttribute('data-theme', 'dark');
+
+    btn.addEventListener('click', function () {
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('es-theme', next); } catch (e) {}
+    });
+  })();
+
+  /* ---------- Botão tela cheia ---------- */
+  (function () {
+    var btn = document.getElementById('fs-btn');
+    function fsElement(){
+      return document.fullscreenElement || document.webkitFullscreenElement || null;
+    }
+    btn.addEventListener('click', function () {
+      try {
+        if (!fsElement()) {
+          var el = document.documentElement;
+          var req = el.requestFullscreen || el.webkitRequestFullscreen;
+          if (req) { var p = req.call(el); if (p && p.catch) p.catch(function(){}); }
+        } else {
+          var exit = document.exitFullscreen || document.webkitExitFullscreen;
+          if (exit) { var q = exit.call(document); if (q && q.catch) q.catch(function(){}); }
+        }
+      } catch (e) { console.warn('Fullscreen indisponível:', e); }
+    });
+    function sync(){
+      var on = !!fsElement();
+      btn.classList.toggle('is-fs', on);
+      btn.setAttribute('aria-label', on ? 'Sair da tela cheia' : 'Tela cheia');
+      btn.setAttribute('title', on ? 'Sair da tela cheia' : 'Tela cheia');
+    }
+    document.addEventListener('fullscreenchange', sync);
+    document.addEventListener('webkitfullscreenchange', sync);
+  })();
+
+  /* ---------- Revelação ao rolar ---------- */
+  (function () {
+    var items = document.querySelectorAll('.reveal');
+    if (!('IntersectionObserver' in window)) {
+      items.forEach(function (el) { el.classList.add('in'); });
+      return;
+    }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
+
+    items.forEach(function (el, i) {
+      el.style.transitionDelay = (i % 2) * 70 + 'ms';
+      io.observe(el);
+    });
+  })();
+
+  /* =========================================================
+     QUESTIONÁRIO INTERATIVO
+     ========================================================= */
+  (function () {
+    var items   = document.querySelectorAll('.quiz-item');
+    var total   = items.length;
+    var scoreEl = document.getElementById('quiz-score');
+    var totalEl = document.getElementById('quiz-total');
+    var barEl   = document.getElementById('quiz-progress');
+    var resetBtn= document.getElementById('quiz-reset');
+
+    var answered = 0;
+    var correct  = 0;
+
+    totalEl.textContent = total;
+
+    function updateUI() {
+      scoreEl.textContent = correct;
+      barEl.style.width = (total ? (answered / total) * 100 : 0) + '%';
+    }
+
+    items.forEach(function (item) {
+      var correctIndex = parseInt(item.getAttribute('data-correct'), 10);
+      var opts = item.querySelectorAll('.opt');
+      var exp  = item.querySelector('.explanation');
+
+      opts.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          if (item.dataset.solved === '1') return;
+          item.dataset.solved = '1';
+
+          var i = parseInt(btn.getAttribute('data-i'), 10);
+          opts.forEach(function (b) { b.classList.add('disabled'); });
+
+          if (i === correctIndex) {
+            btn.classList.add('correct');
+            correct++;
+          } else {
+            btn.classList.add('wrong');
+            if (opts[correctIndex]) opts[correctIndex].classList.add('correct');
+          }
+
+          answered++;
+          if (exp) exp.classList.add('show');
+          updateUI();
+        });
+      });
+    });
+
+    resetBtn.addEventListener('click', function () {
+      items.forEach(function (item) {
+        delete item.dataset.solved;
+        item.querySelectorAll('.opt').forEach(function (b) {
+          b.classList.remove('correct', 'wrong', 'disabled');
+        });
+        var exp = item.querySelector('.explanation');
+        if (exp) exp.classList.remove('show');
+      });
+      answered = 0;
+      correct  = 0;
+      updateUI();
+    });
+
+    updateUI();
+  })();
+
+  /* =========================================================
+     GERAÇÃO DOS SLIDES EM PDF · CAPA "Qualidade" · TEMA VERDE
+     Cabeçalho: IFMS - Professor Junior
+     ========================================================= */
+  (function () {
+
+    function slidesData() {
+      return [
+        {
+          title: 'Requisitos Não Funcionais',
+          items: [
+            { t:'p', v:'Propriedades emergentes de qualidade e restrições que definem quão rápido, seguro, confiável e utilizável o software deve ser.' },
+            { t:'h', v:'Agenda' },
+            { t:'b', v:[
+              'O que são Requisitos Não Funcionais (RNF)',
+              'Classificação de Sommerville (Produto, Organizacionais e Externos)',
+              'Atributos de Qualidade (ISO/IEC 25010)',
+              'Métricas e Verificação (evitando subjetividade)',
+              'Conflitos e Trade-offs entre RNFs',
+              'Impacto na Arquitetura de Software',
+              'Exemplo Prático: Aplicativo de Banco Digital',
+              'Referências'
+            ]}
+          ]
+        },
+        {
+          title: 'O que são Requisitos Não Funcionais?',
+          items: [
+            { t:'b', v:[
+              'Definem COMO o sistema se comporta e quais restrições deve obedecer (ao contrário dos RFs, que definem O QUE o sistema faz).',
+              'Possuem impacto sistêmico: enquanto um RF afeta um módulo, um RNF afeta toda a arquitetura.',
+              'Uma falha em RNF (lentidão, queda constante, vazamento de dados) pode tornar todo o sistema inutilizável.',
+              'Em metodologias ágeis, RNFs transversais integram a Definition of Done (DoD).'
+            ]}
+          ]
+        },
+        {
+          title: 'Classificação de Sommerville',
+          items: [
+            { t:'h', v:'1. Requisitos de Produto' },
+            { t:'b', v:[
+              'Especificam o comportamento do software em execução: usabilidade, eficiência (desempenho/memória), confiabilidade e segurança.'
+            ]},
+            { t:'h', v:'2. Requisitos Organizacionais' },
+            { t:'b', v:[
+              'Decorrem de políticas e padrões da empresa: linguagem de programação, sistema operacional, nuvem, processos e entrega.'
+            ]},
+            { t:'h', v:'3. Requisitos Externos' },
+            { t:'b', v:[
+              'Fatores externos ao sistema: legislação (LGPD), órgãos reguladores, ética, acessibilidade e interoperabilidade com terceiros.'
+            ]}
+          ]
+        },
+        {
+          title: 'Atributos de Qualidade (ISO/IEC 25010)',
+          items: [
+            { t:'b', v:[
+              'Eficiência de Desempenho: tempo de resposta, vazão (TPS) e uso de CPU/RAM.',
+              'Confiabilidade: estabilidade, tolerância a falhas e disponibilidade.',
+              'Segurança: confidencialidade, integridade, autenticidade e auditoria.',
+              'Usabilidade: facilidade de aprendizado, operação, prevenção de erros e acessibilidade.',
+              'Manutenibilidade: modularidade e facilidade de evolução e teste do código.',
+              'Portabilidade: capacidade de rodar em diferentes sistemas, navegadores ou nuvens.',
+              'Compatibilidade: coexistência e interoperabilidade via padrões e APIs.'
+            ]}
+          ]
+        },
+        {
+          title: 'Métricas e Verificação',
+          items: [
+            { t:'h', v:'Nunca use adjetivos subjetivos!' },
+            { t:'b', v:[
+              'Ruim: "O sistema deve ser rápido." -> Bom: "Responder em até 1,5s para 1.000 usuários simultâneos."',
+              'Ruim: "O site não pode cair." -> Bom: "Disponibilidade de 99,9% ao mês (máx. 43,8 min de parada)."',
+              'Ruim: "Interface intuitiva." -> Bom: "Novo usuário conclui cadastro em até 3 min com >= 90% de sucesso."',
+              'Ruim: "Dados seguros." -> Bom: "Tráfego sob TLS 1.3 e senhas armazenadas com hash Argon2id."'
+            ]}
+          ]
+        },
+        {
+          title: 'Conflitos (Trade-offs) e Arquitetura',
+          items: [
+            { t:'h', v:'Trade-offs clássicos' },
+            { t:'b', v:[
+              'Segurança máxima x Usabilidade e velocidade de acesso.',
+              'Desempenho nativo x Portabilidade multiplataforma.',
+              'Alta disponibilidade (99,99%) x Custo de infraestrutura e replicação.'
+            ]},
+            { t:'h', v:'Soluções Arquiteturais para RNFs' },
+            { t:'b', v:[
+              'Escalabilidade -> arquitetura stateless, auto-scaling e filas assíncronas.',
+              'Baixa latência -> cache em memória (Redis), CDN e indexação de banco.',
+              'Disponibilidade -> load balancer, réplicas multi-zona e failover automático.'
+            ]}
+          ]
+        },
+        {
+          title: 'Exemplo Prático: Banco Digital (Pix)',
+          items: [
+            { t:'b', v:[
+              'RNF01 (Eficiência): Confirmação da transferência Pix em até 3 segundos em 99% das transações.',
+              'RNF02 (Segurança / Externo): Autenticação biométrica obrigatória acima de R$ 1.000,00, conforme normas do Bacen e LGPD.',
+              'RNF03 (Disponibilidade): Operação 24/7 com disponibilidade mínima de 99,95% ao mês.',
+              'RNF04 (Portabilidade): Compatível com Android 11+ e iOS 15+.',
+              'Trade-off resolvido: biometria nativa garante alta segurança sem prejudicar a rapidez.'
+            ]}
+          ]
+        },
+        {
+          title: 'Referências',
+          items: [
+            { t:'h', v:'Bibliografia básica' },
+            { t:'b', v:[
+              'SOMMERVILLE, I. Engenharia de Software. 10ª Ed. São Paulo: Pearson, 2019.',
+              'PRESSMAN, R. S.; MAXIM, B. R. Engenharia de Software: Uma Abordagem Profissional. 8ª Ed. Porto Alegre: AMGH, 2016.',
+              'BASS, L.; CLEMENTS, P.; KAZMAN, R. Software Architecture in Practice. 4th Ed. Addison-Wesley, 2021.'
+            ]},
+            { t:'h', v:'Bibliografia complementar' },
+            { t:'b', v:[
+              'ISO/IEC 25010:2023 — Systems and software engineering — Systems and software Quality Requirements and Evaluation (SQuaRE).',
+              'WIEGERS, K.; BEATTY, J. Software Requirements. 3rd Ed. Microsoft Press, 2013.',
+              'RICHARDS, M.; FORD, N. Fundamentos da Arquitetura de Software. Alta Books, 2021.'
+            ]}
+          ]
+        }
+      ];
+    }
+
+    function gerarSlides() {
+      var jsPDF = window.jspdf.jsPDF;
+      var doc = new jsPDF({ orientation:'landscape', unit:'mm', format:'a4' });
+      var W = doc.internal.pageSize.getWidth();
+      var H = doc.internal.pageSize.getHeight();
+      var MX = 14;
+      var CW = W - MX * 2;
+
+      var y = 0, iniciado = false, pagina = 0, tituloAtual = '';
+
+      /* ---------- Rodapé ---------- */
+      function rodape() {
+        doc.setDrawColor(220, 230, 220);
+        doc.setLineWidth(0.3);
+        doc.line(MX, H - 13, W - MX, H - 13);
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(8);
+        doc.setTextColor(120, 140, 130);
+        doc.text('IFMS - Professor Junior', MX, H - 8.5);
+        doc.text(String(pagina), W - MX, H - 8.5, { align: 'right' });
+      }
+
+      /* ---------- Capa verde com título Qualidade ---------- */
+      function capa() {
+        iniciado = true;
+        pagina = 1;
+
+        doc.setFillColor(21, 128, 61);
+        doc.rect(0, 0, W, H, 'F');
+
+        doc.setFillColor(34, 197, 94);
+        doc.circle(W - 22, 18, 38, 'F');
+        doc.setFillColor(22, 101, 52);
+        doc.circle(24, H - 18, 46, 'F');
+
+        doc.setTextColor(255, 255, 255);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(54);
+        doc.text('Qualidade', W / 2, H / 2 - 8, { align: 'center' });
+
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(20);
+        doc.text('Requisitos Não Funcionais', W / 2, H / 2 + 12, { align: 'center' });
+
+        doc.setFontSize(12);
+        doc.text('IFMS - Professor Junior', W / 2, H / 2 + 28, { align: 'center' });
+
+        doc.setFontSize(9);
+        doc.text('Slides de apresentação', W / 2, H / 2 + 37, { align: 'center' });
+      }
+
+      /* ---------- Nova página ---------- */
+      function novaPagina(titulo, continuacao) {
+        if (iniciado) {
+          if (pagina > 1) rodape();
+          doc.addPage();
+        }
+        iniciado = true;
+        pagina++;
+        tituloAtual = titulo;
+
+        doc.setFillColor(255, 255, 255);
+        doc.rect(0, 0, W, H, 'F');
+
+        doc.setFillColor(21, 128, 61);
+        doc.rect(0, 0, W, 14, 'F');
+        doc.setFillColor(34, 197, 94);
+        doc.rect(0, 14, W, 1.2, 'F');
+
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(10);
+        doc.setTextColor(255, 255, 255);
+        doc.text('IFMS - Professor Junior', MX, 9.2);
+
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(8.5);
+        doc.text('Requisitos Não Funcionais', W - MX, 9.2, { align: 'right' });
+
+        doc.setTextColor(17, 26, 43);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(20);
+        var linhasTitulo = doc.splitTextToSize(titulo, CW);
+        doc.text(linhasTitulo[0] || '', MX, 33);
+        if (linhasTitulo[1]) {
+          doc.setFontSize(15);
+          doc.text(linhasTitulo[1], MX, 40);
+          doc.setFillColor(21, 128, 61);
+          doc.rect(MX, 44, 26, 1.4, 'F');
+          y = 54;
+        } else {
+          doc.setFillColor(21, 128, 61);
+          doc.rect(MX, 37.5, 26, 1.4, 'F');
+          y = 48;
+        }
+
+        if (continuacao) {
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(9);
+          doc.setTextColor(120, 135, 160);
+          doc.text('(continuação)', W - MX, 33, { align: 'right' });
+        }
+      }
+
+      /* ---------- Texto ---------- */
+      function texto(t, opts) {
+        opts = opts || {};
+        var size  = opts.size  || 11;
+        var font  = opts.font  || 'helvetica';
+        var style = opts.style || 'normal';
+        var color = opts.color || [40, 52, 72];
+        var indent = opts.indent || 0;
+        var width = opts.width || (CW - indent);
+        var lh = size * 0.3528 * (opts.lh || 1.45);
+
+        doc.setFont(font, style);
+        doc.setFontSize(size);
+        doc.setTextColor(color[0], color[1], color[2]);
+
+        var linhas = doc.splitTextToSize(t, width);
+        linhas.forEach(function (linha) {
+          if (y + lh > H - 18) {
+            novaPagina(tituloAtual, true);
+            doc.setFont(font, style);
+            doc.setFontSize(size);
+            doc.setTextColor(color[0], color[1], color[2]);
+          }
+          doc.text(linha, MX + indent, y);
+          y += lh;
+        });
+
+        y += (opts.gap === undefined ? 2.5 : opts.gap);
+      }
+
+      /* ---------- Bullet ---------- */
+      function bullet(t) {
+        if (y + 6 > H - 18) novaPagina(tituloAtual, true);
+        doc.setFillColor(21, 128, 61);
+        doc.circle(MX + 1.6, y - 1.2, 0.95, 'F');
+        texto(t, { indent: 5.5, width: CW - 5.5, gap: 2.4 });
+      }
+
+      /* ---------- Montagem ---------- */
+      capa();
+
+      slidesData().forEach(function (slide) {
+        novaPagina(slide.title, false);
+
+        (slide.items || []).forEach(function (it) {
+          if (it.t === 'p') {
+            texto(it.v, { size: 11.5, color: [70, 85, 110], lh: 1.5 });
+          } else if (it.t === 'h') {
+            y += 1.5;
+            texto(it.v, { size: 12.5, style: 'bold', color: [30, 41, 59], gap: 2 });
+          } else if (it.t === 'b') {
+            it.v.forEach(bullet);
+          }
+        });
+      });
+
+      rodape();
+      doc.save('requisitos-nao-funcionais-ifms-professor-junior.pdf');
+    }
+
+    /* ---------- Botão PDF ---------- */
+    var btn = document.getElementById('pdf-btn');
+    btn.addEventListener('click', function () {
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        alert('A biblioteca de PDF não foi carregada. Verifique a conexão com a internet e recarregue a página.');
+        return;
+      }
+      var original = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span><span>Gerando...</span>';
+      window.setTimeout(function () {
+        try {
+          gerarSlides();
+        } catch (e) {
+          console.error(e);
+          alert('Não foi possível gerar o PDF: ' + (e && e.message ? e.message : e));
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = original;
+        }
+      }, 80);
+    });
+  })();
+</script>
+</body>
+</html>

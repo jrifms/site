@@ -1,0 +1,1429 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Processo de Software — IFMS · Professor Junior</title>
+<meta name="description" content="Processo de Software: atividades fundamentais, modelos de ciclo de vida, metodologias tradicionais e ágeis, Scrum, requisitos e entregáveis — com ilustrações e questionário interativo de 25 questões.">
+<style>
+  /* ===================== TOKENS ===================== */
+  :root{
+    --bg:            #f4f6fb;
+    --surface:       #ffffff;
+    --text:          #111a2b;
+    --muted:         #5b6b82;
+    --border:        #e2e8f2;
+    --brand:         #4f46e5;
+    --brand-2:       #0ea5e9;
+    --brand-soft:    rgba(79,70,229,.10);
+    --shadow:        0 1px 2px rgba(16,24,40,.04), 0 8px 24px rgba(16,24,40,.06);
+    --shadow-hover:  0 2px 4px rgba(16,24,40,.06), 0 18px 40px rgba(79,70,229,.18);
+    --radius:        18px;
+          }
+  html[data-theme="dark"]{
+    --bg:            #0b1020;
+    --surface:       #141c33;
+    --text:          #e8edf9;
+    --muted:         #9aa9c4;
+    --border:        #26314f;
+    --brand:         #8b8cf7;
+    --brand-2:       #38bdf8;
+    --brand-soft:    rgba(139,140,247,.16);
+    --shadow:        0 1px 2px rgba(0,0,0,.45), 0 8px 24px rgba(0,0,0,.35);
+    --shadow-hover:  0 2px 6px rgba(0,0,0,.5), 0 18px 40px rgba(56,189,248,.20);
+  }
+
+  /* ===================== BASE ===================== */
+  *,*::before,*::after{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  body{
+    margin:0;
+    font-family:"Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    color:var(--text);
+    background:
+      radial-gradient(900px 520px at 88% -10%, var(--brand-soft), transparent 60%),
+      radial-gradient(700px 420px at -10% 8%, rgba(14,165,233,.12), transparent 60%),
+      var(--bg);
+    background-attachment:fixed;
+    line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+    transition:background-color .3s ease, color .3s ease;
+  }
+  .container{ width:min(1120px, 100% - 2.5rem); margin-inline:auto; }
+  a{ color:inherit; text-decoration:none; }
+  section[id]{ scroll-margin-top:100px; }
+  h2,h3{ letter-spacing:-.02em; }
+
+  /* ===================== TOPBAR ===================== */
+  .topbar{
+    position:sticky; top:0; z-index:60;
+    background:color-mix(in srgb, var(--bg) 82%, transparent);
+    backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--border);
+  }
+  .topbar-inner{ display:flex; align-items:center; justify-content:space-between; gap:.75rem; padding:.65rem 0; }
+  .brand{ display:inline-flex; align-items:center; gap:.6rem; font-weight:700; font-size:.96rem; white-space:nowrap; }
+  .brand-mark{
+    display:grid; place-items:center; width:38px; height:38px; border-radius:12px;
+    background:linear-gradient(135deg, var(--brand), var(--brand-2));
+    color:#fff; font-size:.9rem; font-weight:800;
+    box-shadow:0 8px 20px rgba(79,70,229,.35);
+    flex:0 0 auto;
+  }
+  .topbar-actions{ display:flex; align-items:center; gap:.5rem; }
+  .nav{ display:flex; gap:.05rem; margin-right:.35rem; }
+  .nav a{
+    padding:.42rem .55rem; border-radius:10px; font-size:.8rem; font-weight:600;
+    color:var(--muted); transition:background-color .2s, color .2s; white-space:nowrap;
+  }
+  .nav a:hover{ background:var(--brand-soft); color:var(--brand); }
+
+  .theme-toggle{
+    display:grid; place-items:center;
+    width:40px; height:40px; border-radius:12px; flex:0 0 auto;
+    border:1px solid var(--border); background:var(--surface); color:var(--muted);
+    cursor:pointer; transition:border-color .2s, color .2s, transform .2s;
+  }
+  .theme-toggle:hover{ color:var(--brand); border-color:var(--brand); transform:translateY(-1px); }
+  .theme-toggle svg{ width:19px; height:19px; }
+  .icon-moon{ display:none; }
+  html[data-theme="dark"] .icon-moon{ display:block; }
+  html[data-theme="dark"] .icon-sun{ display:none; }
+  #fs-btn .icon-collapse{ display:none; }
+  #fs-btn.is-fs .icon-collapse{ display:block; }
+  #fs-btn.is-fs .icon-expand{ display:none; }
+
+  .action-btn{
+    display:inline-flex; align-items:center; gap:.45rem;
+    padding:.55rem .95rem; border-radius:12px; border:0;
+    background:linear-gradient(135deg, #15803d, #22c55e);
+    color:#fff; font-weight:700; font-size:.85rem; font-family:inherit;
+    cursor:pointer; box-shadow:0 8px 18px rgba(21,128,61,.30);
+    transition:transform .2s, box-shadow .2s;
+    white-space:nowrap;
+  }
+  .action-btn:hover{ transform:translateY(-1px); box-shadow:0 12px 24px rgba(21,128,61,.40); }
+  .action-btn:disabled{ opacity:.8; cursor:progress; transform:none; }
+  .action-btn svg{ width:16px; height:16px; }
+  .spinner{
+    width:14px; height:14px; border-radius:50%; display:inline-block;
+    border:2px solid rgba(255,255,255,.35); border-top-color:#fff;
+    animation:spin .7s linear infinite; vertical-align:-2px;
+  }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+
+  /* ===================== HERO ===================== */
+  .hero{ padding:clamp(2.6rem, 6.5vw, 4.8rem) 0 clamp(1.6rem, 3.5vw, 2.6rem); }
+  .eyebrow{
+    display:inline-block; padding:.4rem .85rem; border-radius:999px;
+    background:var(--brand-soft); color:var(--brand);
+    font-size:.76rem; font-weight:700; letter-spacing:.09em; text-transform:uppercase;
+  }
+  .hero h1{
+    margin:1rem 0 .9rem; font-size:clamp(2rem, 5.2vw, 3.3rem);
+    line-height:1.12; letter-spacing:-.035em; font-weight:800;
+  }
+  .grad{ background:linear-gradient(115deg, var(--brand), var(--brand-2)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .lead{ max-width:66ch; margin:0 0 1.7rem; font-size:clamp(1rem, 1.5vw, 1.1rem); color:var(--muted); }
+  .hero-actions{ display:flex; flex-wrap:wrap; gap:.7rem; }
+
+  .btn{
+    display:inline-flex; align-items:center; gap:.5rem;
+    padding:.75rem 1.25rem; border-radius:12px; font-weight:700; font-size:.92rem;
+    transition:transform .2s, box-shadow .2s, border-color .2s, color .2s;
+  }
+  .btn svg{ width:16px; height:16px; }
+  .btn-primary{ background:linear-gradient(135deg, var(--brand), var(--brand-2)); color:#fff; box-shadow:0 10px 24px rgba(79,70,229,.32); }
+  .btn-primary:hover{ transform:translateY(-2px); box-shadow:0 14px 30px rgba(79,70,229,.42); }
+  .btn-ghost{ background:var(--surface); color:var(--text); border:1px solid var(--border); }
+  .btn-ghost:hover{ transform:translateY(-2px); border-color:var(--brand); color:var(--brand); }
+
+  .chips{ display:flex; flex-wrap:wrap; gap:.5rem; margin-top:1.6rem; }
+  .chip{
+    padding:.34rem .75rem; border-radius:999px;
+    background:var(--surface); border:1px solid var(--border);
+    font-size:.79rem; font-weight:600; color:var(--muted);
+  }
+
+  /* ===================== SEÇÕES ===================== */
+  .section{ padding:clamp(1.8rem, 4vw, 2.8rem) 0; }
+  .section-head{ margin-bottom:1.5rem; }
+  .section-head h2{ margin:0 0 .4rem; font-size:clamp(1.45rem, 2.8vw, 1.95rem); font-weight:800; }
+  .section-head h2::after{
+    content:""; display:block; width:52px; height:4px; margin-top:.7rem; border-radius:999px;
+    background:linear-gradient(90deg, var(--brand), var(--brand-2));
+  }
+  .section-head p{ margin:.85rem 0 0; color:var(--muted); max-width:72ch; }
+
+  .panel{
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--radius); box-shadow:var(--shadow);
+    padding:1.45rem 1.5rem 1.3rem;
+  }
+  .panel + .panel{ margin-top:1.1rem; }
+  .panel h3{ margin:0 0 .8rem; font-size:1.05rem; font-weight:750; }
+
+  .doc-grid{ display:grid; gap:1.1rem; grid-template-columns:1.05fr .95fr; align-items:start; }
+  @media (max-width:900px){ .doc-grid{ grid-template-columns:1fr; } }
+
+  /* listas */
+  .clean{ margin:0; padding:0; list-style:none; display:grid; gap:.7rem; }
+  .clean li{ position:relative; padding-left:1.15rem; color:var(--muted); font-size:.94rem; }
+  .clean li::before{
+    content:""; position:absolute; left:0; top:.6em;
+    width:6px; height:6px; border-radius:50%;
+    background:var(--brand); opacity:.6;
+  }
+  .clean strong{ color:var(--text); }
+
+  /* tabela */
+  .table-wrap{ overflow-x:auto; border-radius:12px; border:1px solid var(--border); }
+  table{ width:100%; border-collapse:collapse; font-size:.88rem; min-width:520px; }
+  th,td{ padding:.65rem .85rem; text-align:left; border-bottom:1px solid var(--border); vertical-align:top; }
+  th{ background:var(--brand-soft); color:var(--brand); font-size:.78rem; text-transform:uppercase; letter-spacing:.06em; }
+  tbody tr:last-child td{ border-bottom:0; }
+  td code{ font-family:"Consolas",monospace; font-size:.85em; color:var(--brand); }
+
+
+  .note{
+    border-left:4px solid var(--brand);
+    background:var(--brand-soft);
+    padding:.85rem 1rem; border-radius:0 12px 12px 0;
+    font-size:.9rem; color:var(--text);
+  }
+  .note strong{ color:var(--brand); }
+  .note.warn{
+    border-left-color:#ef4444;
+    background:rgba(239,68,68,.10);
+  }
+  .note.warn strong{ color:#ef4444; }
+  .note.good{
+    border-left-color:#22c55e;
+    background:rgba(34,197,94,.10);
+  }
+  .note.good strong{ color:#16a34a; }
+
+
+  /* ===================== ILUSTRAÇÕES ===================== */
+  .il{display:block;width:100%;height:auto}
+  .bk{fill:var(--brand)}.sk{fill:var(--brand-2)}.so{fill:var(--brand-soft)}.su{fill:var(--surface)}
+  .ln{stroke:var(--muted);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .yl{fill:#fbbf24}.gr{fill:#22c55e}.rd{fill:#ef4444}.pk{fill:#f9a8d4}.wt{fill:#7dd3fc}.sn{fill:#f1c9a5}
+  .tx{fill:var(--text);font:700 12px "Segoe UI",system-ui,sans-serif}
+  .tm{fill:var(--muted);font:600 11px "Segoe UI",system-ui,sans-serif}
+  .wh{fill:#fff;font:700 11px "Segoe UI",system-ui,sans-serif}
+  .nt{fill:#1f2937;font:600 11px "Segoe UI",system-ui,sans-serif}
+  .fig{margin:0}
+  .fig figcaption{font-size:.8rem;color:var(--muted);margin-top:.4rem;text-align:center}
+  .hero-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:2.2rem;align-items:center}
+  .hero-art{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:1rem}
+  @media (max-width:900px){.hero-grid{grid-template-columns:1fr}.hero-art{max-width:420px}}
+  .act{display:grid;grid-template-columns:84px 1fr;gap:1.1rem;align-items:start}
+  .act-ic{width:84px;height:84px;border-radius:20px;background:var(--brand-soft);padding:10px}
+  .act h3{margin:0}
+  .act .q{color:var(--brand);font-weight:700;font-size:.92rem;margin:.1rem 0 .55rem}
+  .act p{margin:0;color:var(--muted);font-size:.94rem}
+  .cols{display:grid;gap:1rem 1.6rem;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));margin-top:1.1rem}
+  .cols h4{margin:0 0 .45rem;font-size:.86rem}
+  .cols p{margin:0;color:var(--muted);font-size:.9rem}
+  .grid3{display:grid;gap:1.1rem;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin-top:1.1rem}
+  .grid3 .panel{margin:0}
+  .tag{display:inline-block;padding:.15rem .6rem;border-radius:999px;background:var(--brand-soft);color:var(--brand);font-size:.78rem;font-weight:700}
+  .role{display:flex;gap:.9rem;align-items:flex-start}
+  .role svg{width:56px;height:56px;flex:0 0 auto}
+  .role p{margin:0;color:var(--muted);font-size:.9rem}
+  .role h3{margin:0 0 .2rem}
+  .mini h3{margin:0 0 .15rem}
+  .mini .tag{margin-bottom:.5rem}
+  .mini p{margin:0;color:var(--muted);font-size:.9rem}
+  .steps{display:grid;gap:.9rem;margin:0;padding:0;list-style:none}
+  .steps li{display:grid;grid-template-columns:56px 1fr;gap:.9rem;align-items:center}
+  .steps svg{width:56px;height:56px;border-radius:14px;background:var(--brand-soft);padding:6px}
+  .steps p{margin:0;color:var(--muted);font-size:.92rem}
+  .steps strong{color:var(--text)}
+
+  /* ===================== QUIZ ===================== */
+  .quiz-bar{
+    position:sticky; top:70px; z-index:30;
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:14px; padding:.85rem 1rem; margin-bottom:1.2rem;
+    box-shadow:var(--shadow);
+  }
+  .quiz-bar-info{ display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-bottom:.6rem; font-size:.9rem; color:var(--muted); }
+  .quiz-bar-info strong{ color:var(--brand); font-size:1.05rem; }
+  .quiz-reset{
+    padding:.4rem .85rem; border-radius:9px; border:1px solid var(--border);
+    background:var(--surface); color:var(--muted); font-weight:600;
+    font-size:.8rem; cursor:pointer; font-family:inherit;
+    transition:color .2s, border-color .2s;
+  }
+  .quiz-reset:hover{ color:var(--brand); border-color:var(--brand); }
+  .progress{ height:8px; background:var(--border); border-radius:999px; overflow:hidden; }
+  .progress-fill{
+    height:100%; width:0;
+    background:linear-gradient(90deg, var(--brand), var(--brand-2));
+    border-radius:999px; transition:width .35s ease;
+  }
+
+  .quiz-item{
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:16px; padding:1.15rem 1.25rem; box-shadow:var(--shadow);
+  }
+  .quiz-item + .quiz-item{ margin-top:.9rem; }
+  .quiz-q{ margin:0 0 .9rem; font-weight:600; font-size:.98rem; line-height:1.55; }
+  .quiz-num{
+    display:inline-grid; place-items:center;
+    min-width:28px; height:24px; padding:0 .35rem; border-radius:6px;
+    background:var(--brand-soft); color:var(--brand);
+    font-size:.76rem; font-weight:800; margin-right:.45rem; vertical-align:1px;
+  }
+  .quiz-opts{ display:grid; gap:.55rem; grid-template-columns:1fr 1fr; }
+  .opt{
+    display:flex; align-items:center; gap:.6rem;
+    padding:.65rem .8rem; border-radius:11px;
+    border:1px solid var(--border); background:var(--surface); color:var(--text);
+    font-size:.87rem; text-align:left; cursor:pointer;
+    font-family:inherit; line-height:1.4;
+    transition:border-color .2s, background-color .2s, transform .15s;
+  }
+  .opt:hover:not(.disabled){ border-color:var(--brand); background:var(--brand-soft); transform:translateY(-1px); }
+  .opt-letter{
+    display:inline-grid; place-items:center;
+    width:24px; height:24px; border-radius:7px;
+    background:var(--brand-soft); color:var(--brand);
+    font-weight:800; font-size:.75rem; flex:0 0 auto;
+  }
+  .opt.disabled{ cursor:default; }
+  .opt.correct{ border-color:#22c55e; background:rgba(34,197,94,.12); }
+  .opt.correct .opt-letter{ background:#22c55e; color:#fff; }
+  .opt.wrong{ border-color:#ef4444; background:rgba(239,68,68,.10); }
+  .opt.wrong .opt-letter{ background:#ef4444; color:#fff; }
+  .explanation{
+    display:none; margin:.9rem 0 0;
+    padding:.7rem .9rem; border-radius:10px;
+    background:var(--brand-soft); border-left:3px solid var(--brand);
+    font-size:.85rem; color:var(--text);
+  }
+  .explanation.show{ display:block; }
+  @media (max-width:720px){ .quiz-opts{ grid-template-columns:1fr; } }
+
+  /* footer */
+  .footer{ margin-top:2rem; border-top:1px solid var(--border); padding:1.8rem 0 2.4rem; color:var(--muted); font-size:.86rem; }
+  .footer-inner{ display:flex; flex-wrap:wrap; gap:.6rem 1.5rem; align-items:center; justify-content:space-between; }
+
+  /* animação */
+  .js .reveal{ opacity:0; transform:translateY(16px); }
+  .js .reveal.in{ opacity:1; transform:none; transition:opacity .55s ease, transform .55s cubic-bezier(.22,.75,.35,1); }
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior:auto; }
+    .js .reveal{ opacity:1 !important; transform:none !important; transition:none !important; }
+    *{ animation:none !important; }
+  }
+
+  /* responsivo */
+  @media (max-width:1140px){ .nav{ display:none; } }
+  @media (max-width:900px){ .action-btn span{ display:none; } .action-btn{ padding:.55rem .7rem; } }
+  @media (max-width:560px){
+    .brand-text{ display:none; }
+    .hero-actions .btn{ flex:1 1 100%; justify-content:center; }
+    .quiz-bar{ top:64px; }
+  }
+</style>
+</head>
+
+<body id="top">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-esp" viewBox="0 0 64 64"><rect x="14" y="10" width="34" height="44" rx="5" class="su ln"/><rect x="24" y="6" width="14" height="9" rx="3" class="bk"/><path class="ln" d="M21 28h20M21 36h14M21 44h10"/><circle cx="46" cy="42" r="9" class="so ln"/><path class="ln" d="M52 49l7 7"/></symbol>
+<symbol id="i-proj" viewBox="0 0 64 64"><rect x="8" y="8" width="48" height="40" rx="4" class="sk"/><path d="M20 40V26l12-10 12 10v14zM28 40v-8h8v8" fill="none" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><path class="ln" d="M10 56h44M16 52v6M28 52v6M40 52v6M52 52v6"/></symbol>
+<symbol id="i-imp" viewBox="0 0 64 64"><rect x="12" y="12" width="40" height="28" rx="3" class="su ln"/><path class="ln" d="M24 22l-6 6 6 6M40 22l6 6-6 6M35 20l-6 16"/><path class="bk" d="M6 44h52l-4 10H10z"/></symbol>
+<symbol id="i-val" viewBox="0 0 64 64"><path d="M32 5l21 8v16c0 14-9 23-21 29C20 52 11 43 11 29V13z" class="gr"/><path d="M21 31l8 8 15-16" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-evo" viewBox="0 0 64 64"><circle cx="32" cy="32" r="13" class="so ln"/><circle cx="32" cy="32" r="4" class="bk"/><path class="ln" d="M32 6v9M32 49v9M6 32h9M49 32h9M14 14l6 6M44 44l6 6M50 14l-6 6M20 44l-6 6"/></symbol>
+</svg>
+
+<!-- ===================== TOPBAR ===================== -->
+<nav class="topbar">
+  <div class="container topbar-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">ES</span>
+      <span class="brand-text">ES · Processo de Software</span>
+    </a>
+
+    <div class="topbar-actions">
+      <div class="nav">
+        <a href="#conceito">Conceito</a>
+        <a href="#atividades">Atividades</a>
+        <a href="#modelos">Modelos</a>
+        <a href="#metodologias">Metodologias</a>
+        <a href="#scrum">Scrum</a>
+        <a href="#requisitos">Requisitos</a>
+        <a href="#exemplo">Exemplo</a>
+        <a href="#questionario">Questionário</a>
+      </div>
+
+      <button id="fs-btn" class="theme-toggle" type="button" aria-label="Tela cheia" title="Tela cheia">
+        <svg class="icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/>
+        </svg>
+        <svg class="icon-collapse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M8 3v3a2 2 0 0 1-2 2H3M16 3v3a2 2 0 0 0 2 2h3M8 21v-3a2 2 0 0 0-2-2H3M16 21v-3a2 2 0 0 1 2-2h3"/>
+        </svg>
+      </button>
+
+      <button id="pdf-btn" class="action-btn" type="button" title="Gerar slides em PDF">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <path d="M14 2v6h6M9 15h6M9 11h3"/>
+        </svg>
+        <span>Slides PDF</span>
+      </button>
+
+      <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Alternar tema claro/escuro">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>
+        </svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- ===================== HERO ===================== -->
+<header class="hero">
+  <div class="container hero-grid">
+    <div>
+      <span class="eyebrow">Aula · Engenharia de Software</span>
+      <h1><span class="grad">Processo de Software</span></h1>
+      <p class="lead">
+        O <strong>caminho que a equipe percorre da ideia ao produto</strong>: entender o problema, desenhar a solução,
+        construir, conferir e continuar melhorando. Aqui você vê <em>como</em> o software é feito — quem participa de cada etapa,
+        o que sai dela e como os modelos e metodologias organizam o trabalho.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#conceito">Começar pelo conceito
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+        <a class="btn btn-ghost" href="#questionario">Ir ao questionário</a>
+      </div>
+      <div class="chips">
+        <span class="chip">Ciclo de vida</span><span class="chip">Cascata × Ágil</span><span class="chip">Scrum</span><span class="chip">Requisitos</span><span class="chip">25 questões objetivas</span>
+      </div>
+    </div>
+    <figure class="fig hero-art"><svg class="il" viewBox="0 0 360 280" role="img" aria-label="Ilustração: post-its, lâmpada e computador com tarefa concluída">
+<rect x="10" y="10" width="340" height="170" rx="16" class="so"/>
+<rect x="30" y="28" width="52" height="46" rx="3" class="yl" transform="rotate(-4 56 51)"/><rect x="96" y="24" width="52" height="46" rx="3" class="pk" transform="rotate(3 122 47)"/><rect x="162" y="30" width="52" height="46" rx="3" class="gr" transform="rotate(-2 188 53)"/>
+<path class="ln" d="M40 44h30M40 54h22M106 40h30M106 50h20M172 46h30M172 56h24"/>
+<circle cx="296" cy="62" r="28" class="yl"/><path class="ln" d="M286 98h20M289 106h14"/>
+<rect x="70" y="150" width="220" height="100" rx="10" class="su ln"/><rect x="82" y="162" width="196" height="70" rx="4" class="bk"/>
+<rect x="94" y="174" width="70" height="8" rx="4" fill="#fff"/><rect x="94" y="190" width="120" height="6" rx="3" fill="#fff" opacity=".6"/><rect x="94" y="204" width="90" height="6" rx="3" fill="#fff" opacity=".6"/>
+<circle cx="238" cy="206" r="16" class="gr"/><path d="M231 206l5 5 9-10" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path class="ln" d="M180 250v14M130 268h100"/><path class="sk" d="M304 236h30v22a6 6 0 0 1-6 6h-18a6 6 0 0 1-6-6z"/>
+</svg></figure>
+  </div>
+</header>
+
+<main>
+
+<section class="section" id="conceito"><div class="container">
+<div class="section-head"><h2>O que é processo de software?</h2><p>É o conjunto estruturado de <strong>atividades, métodos e ferramentas</strong> usados para construir software. Ele responde a <em>quem faz o quê, quando, como e com quais resultados</em>. Sem processo, o desenvolvimento vira improviso — e o custo aparece depois, em retrabalho.</p></div>
+<div class="doc-grid">
+<div class="panel reveal"><h3>O que todo processo define</h3><ul class="clean"><li><strong>Atividades:</strong> especificação, projeto, implementação, validação e evolução.</li><li><strong>Entregáveis:</strong> cada atividade produz algo concreto (documento, protótipo, código, relatório de testes).</li><li><strong>Papéis:</strong> quem decide, quem constrói, quem confere e quem aprova.</li><li><strong>Ordem e ritmo:</strong> se o trabalho segue em fila, em ciclos curtos ou em voltas guiadas por risco.</li><li><strong>Controle:</strong> prazos, custo, qualidade e progresso, medidos ao longo do caminho.</li><li><strong>Melhoria:</strong> a equipe observa o que funcionou e ajusta a forma de trabalhar.</li></ul>
+<div class="note" style="margin-top:1rem"><strong>Por que importa?</strong> Projetos sem processo costumam estourar prazo, entregar o que ninguém pediu e depender de poucas pessoas que “sabem como as coisas funcionam”.</div></div>
+<div class="panel reveal"><figure class="fig"><svg class="il" viewBox="0 0 420 200" role="img" aria-label="Ilustração: livro de receitas e bolo">
+<path d="M30 40q60-18 90 6v110q-30-22-90-6z" class="su ln"/><path d="M210 40q-60-18-90 6v110q30-22 90-6z" class="su ln"/>
+<path class="ln" d="M45 70q30-8 60 4M45 90q30-8 60 4M45 110q30-8 60 4M135 74q30-8 60-4M135 94q30-8 60-4"/>
+<path class="ln" d="M228 100h40" stroke-dasharray="5 6"/>
+<rect x="290" y="110" width="100" height="44" rx="8" class="pk"/><rect x="298" y="84" width="84" height="30" rx="8" class="yl"/>
+<path d="M298 94q10 10 21 0t21 0 21 0" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+<rect x="337" y="60" width="6" height="24" class="sk"/><path d="M340 44q-8 10 0 14 8-4 0-14z" class="rd"/><rect x="278" y="154" width="124" height="8" rx="4" class="bk"/>
+<text class="tx" x="120" y="186" text-anchor="middle">Processo = receita</text><text class="tx" x="340" y="186" text-anchor="middle">Software = bolo</text>
+</svg><figcaption>A receita não é o bolo: o processo guia, o software é o resultado.</figcaption></figure>
+<div class="note" style="margin-top:1rem"><strong>Analogia:</strong> dá para seguir a receita à risca (cascata) ou provar e ajustar a cada etapa (ágil). Sem receita nenhuma, o resultado é imprevisível.</div></div>
+</div>
+<div class="panel reveal"><h3>Processo, modelo e metodologia: qual a diferença?</h3>
+<div class="table-wrap"><table><thead><tr><th>Termo</th><th>Responde a</th><th>Exemplos</th></tr></thead><tbody>
+<tr><td><strong>Processo</strong></td><td>O que precisa ser feito e que resultados surgem?</td><td>Especificar, projetar, implementar, validar, evoluir</td></tr>
+<tr><td><strong>Modelo de ciclo de vida</strong></td><td>Em que ordem e com que repetição?</td><td>Cascata, incremental, espiral</td></tr>
+<tr><td><strong>Metodologia</strong></td><td>Como a equipe colabora e decide no dia a dia?</td><td>Scrum, XP, Kanban, RUP</td></tr>
+</tbody></table></div></div>
+</div></section>
+
+<section class="section" id="atividades"><div class="container"><div class="section-head"><h2>Atividades fundamentais</h2><p>Qualquer processo de software contém cinco atividades. Podem acontecer em fila, ao mesmo tempo ou em ciclos — mas todas estão presentes, mesmo em equipes pequenas. Veja cada uma de perto.</p></div><div class="panel reveal"><div class="act"><svg class="act-ic" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-esp"/></svg><div><h3>1. Especificação de requisitos</h3><p class="q">O que o sistema deve fazer?</p><p>A equipe conversa com clientes e usuários para entender o problema de verdade, separa o essencial do desejável e registra tudo de um jeito que todos entendam do mesmo modo.</p></div></div>
+<div class="cols"><div><h4>Quem participa</h4><p>Analista de requisitos, cliente e usuários, Product Owner.</p></div><div><h4>Como se faz</h4><ul class="clean"><li>Entrevistas, observação do trabalho real e workshops</li><li>Protótipos de papel para validar ideias cedo</li><li>Priorização (o que é indispensável × o que pode esperar)</li><li>Revisão dos requisitos com o cliente</li></ul></div><div><h4>Entregáveis</h4><ul class="clean"><li>Documento de requisitos (SRS)</li><li>Casos de uso e histórias de usuário</li><li>Backlog priorizado</li></ul></div></div>
+<div class="note warn" style="margin-top:1rem"><strong>Erro comum:</strong> começar a construir sem entender o problema, ou aceitar pedidos vagos como “o sistema deve ser rápido”.</div></div><div class="panel reveal"><div class="act"><svg class="act-ic" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-proj"/></svg><div><h3>2. Projeto (design)</h3><p class="q">Como o sistema será estruturado?</p><p>Aqui se decide como a solução será organizada: quais são as partes do sistema, como conversam, onde ficam os dados e como a pessoa vai usar cada tela.</p></div></div>
+<div class="cols"><div><h4>Quem participa</h4><p>Arquiteto de software, designer de UX, desenvolvedores experientes.</p></div><div><h4>Como se faz</h4><ul class="clean"><li>Escolher arquitetura e tecnologias</li><li>Desenhar telas e fluxos de uso (protótipos)</li><li>Modelar dados e comportamento com UML</li><li>Reaproveitar soluções e componentes que já existem</li></ul></div><div><h4>Entregáveis</h4><ul class="clean"><li>Documento de arquitetura</li><li>Protótipos de telas</li><li>Modelo de dados</li></ul></div></div>
+<div class="note warn" style="margin-top:1rem"><strong>Erro comum:</strong> planejar demais e nunca sair do papel — ou não projetar nada e acabar com um código emaranhado.</div></div><div class="panel reveal"><div class="act"><svg class="act-ic" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-imp"/></svg><div><h3>3. Implementação</h3><p class="q">Como construir?</p><p>O projeto vira software funcionando: o time programa, junta as partes e guarda cada mudança com histórico, para que todos trabalhem sobre a mesma base.</p></div></div>
+<div class="cols"><div><h4>Quem participa</h4><p>Desenvolvedores, DevOps.</p></div><div><h4>Como se faz</h4><ul class="clean"><li>Versionamento com Git e revisão de código por colegas</li><li>Integração contínua: juntar e testar o trabalho várias vezes ao dia</li><li>Programação em pares nas partes difíceis</li><li>Mudanças pequenas e frequentes</li></ul></div><div><h4>Entregáveis</h4><ul class="clean"><li>Código-fonte</li><li>Versão compilada (build)</li><li>Rotinas de implantação</li></ul></div></div>
+<div class="note warn" style="margin-top:1rem"><strong>Erro comum:</strong> o “funciona na minha máquina” e a ausência de revisão, que deixam erros passarem.</div></div><div class="panel reveal"><div class="act"><svg class="act-ic" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-val"/></svg><div><h3>4. Validação e verificação</h3><p class="q">Construímos o produto certo — e do jeito certo?</p><p>O software é conferido em camadas: pequenas partes, partes juntas, o sistema completo e, por fim, a opinião de quem vai usar. Verificar é conferir se segue a especificação; validar é conferir se atende à necessidade real.</p></div></div>
+<div class="cols"><div><h4>Quem participa</h4><p>Testadores (QA), desenvolvedores, cliente.</p></div><div><h4>Como se faz</h4><ul class="clean"><li>Testes automatizados de unidade e de integração</li><li>Testes exploratórios feitos por pessoas</li><li>Homologação: o cliente experimenta e aprova</li><li>Demonstrações frequentes do que já funciona</li></ul></div><div><h4>Entregáveis</h4><ul class="clean"><li>Plano e relatório de testes</li><li>Lista de defeitos</li><li>Aceite do cliente</li></ul></div></div>
+<div class="note warn" style="margin-top:1rem"><strong>Erro comum:</strong> deixar os testes para a última semana, quando já não há tempo para corrigir.</div></div><div class="panel reveal"><div class="act"><svg class="act-ic" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-evo"/></svg><div><h3>5. Evolução (manutenção)</h3><p class="q">Como corrigir e melhorar depois da entrega?</p><p>O software continua vivo depois do lançamento: surgem defeitos, o negócio muda, aparecem leis novas. A evolução devolve tudo isso para a especificação e reinicia o ciclo.</p></div></div>
+<div class="cols"><div><h4>Quem participa</h4><p>Equipe de suporte e desenvolvimento, usuários que reportam problemas.</p></div><div><h4>Como se faz</h4><ul class="clean"><li>Corretiva: consertar defeitos</li><li>Adaptativa: acompanhar mudanças de ambiente e de lei</li><li>Perfectiva: melhorar e criar funções</li><li>Preventiva: arrumar o código para evitar problemas futuros</li></ul></div><div><h4>Entregáveis</h4><ul class="clean"><li>Novas versões</li><li>Registro de mudanças (changelog)</li><li>Correções (patches)</li></ul></div></div>
+<div class="note warn" style="margin-top:1rem"><strong>Erro comum:</strong> tratar a manutenção como etapa menor, quando ela costuma concentrar a maior parte do custo ao longo da vida do software.</div></div>
+<div class="note good reveal" style="margin-top:1.1rem"><strong>Verificação × validação:</strong> verificação pergunta <em>“construímos o produto corretamente?”</em> (segue a especificação). Validação pergunta <em>“construímos o produto certo?”</em> (atende ao cliente). As duas são necessárias.</div>
+</div></section>
+
+<section class="section" id="modelos"><div class="container"><div class="section-head"><h2>Modelos de ciclo de vida</h2><p>O modelo define <strong>como as atividades se organizam no tempo</strong>: em fila, em ciclos curtos ou em voltas guiadas por risco. Nenhum é o melhor sempre — a escolha depende do contexto.</p></div><div class="grid3"><div class="panel reveal"><figure class="fig"><svg class="il" viewBox="0 0 300 190" role="img" aria-label="Ilustração: cachoeira em degraus">
+<rect x="10" y="26" width="84" height="26" rx="5" class="bk"/><rect x="84" y="66" width="84" height="26" rx="5" class="bk"/><rect x="158" y="106" width="84" height="26" rx="5" class="bk"/>
+<path class="wt" d="M80 30h12v40H80zM154 70h12v40h-12zM228 110h12v50h-12z"/>
+<path d="M10 160q20-10 40 0t40 0 40 0 40 0 40 0 40 0v26H10z" class="wt"/>
+<text class="wh" x="52" y="44" text-anchor="middle">Requisitos</text><text class="wh" x="126" y="84" text-anchor="middle">Projeto</text><text class="wh" x="200" y="124" text-anchor="middle">Código</text>
+<text class="tx" x="150" y="180" text-anchor="middle">Testes e entrega</text>
+</svg></figure><h3 style="margin-top:.8rem">Cascata (waterfall)</h3><p style="margin:0 0 .8rem;color:var(--muted);font-size:.92rem">Como uma queda d’água: cada fase termina por completo antes da próxima começar.</p><ul class="clean"><li>Requisitos → projeto → código → testes → entrega</li><li>Documentação forte em cada passagem</li><li><strong>Indicado:</strong> requisitos estáveis e bem conhecidos</li><li><strong>Cuidado:</strong> o cliente só vê o produto no fim; mudar custa caro</li></ul></div><div class="panel reveal"><figure class="fig"><svg class="il" viewBox="0 0 300 190" role="img" aria-label="Ilustração: skate, bicicleta e carro">
+<rect x="14" y="132" width="76" height="9" rx="4.5" class="yl"/><circle cx="30" cy="150" r="7" class="bk"/><circle cx="74" cy="150" r="7" class="bk"/>
+<circle cx="120" cy="136" r="15" class="ln"/><circle cx="178" cy="136" r="15" class="ln"/><path class="ln" d="M120 136l20-30h24l14 30M140 106l14 30M134 106h14"/>
+<path d="M208 148v-22q0-8 8-8h12l12-18h32l14 18h6q6 0 6 8v22z" class="rd"/><path d="M242 118l8-14h20l10 14z" fill="#fff" opacity=".85"/><circle cx="232" cy="150" r="10" class="bk"/><circle cx="278" cy="150" r="10" class="bk"/>
+<text class="tm" x="52" y="182" text-anchor="middle">1ª entrega</text><text class="tm" x="149" y="182" text-anchor="middle">2ª entrega</text><text class="tm" x="253" y="182" text-anchor="middle">3ª entrega</text>
+<text class="tx" x="150" y="40" text-anchor="middle">Cada versão já leva o cliente adiante</text>
+</svg></figure><h3 style="margin-top:.8rem">Incremental / iterativo</h3><p style="margin:0 0 .8rem;color:var(--muted);font-size:.92rem">Em vez de entregar tudo no final, entrega-se em partes que já funcionam e já servem.</p><ul class="clean"><li>Cada incremento é um mini-ciclo completo</li><li>Feedback real a cada entrega</li><li><strong>Indicado:</strong> projetos grandes ou com incerteza</li><li><strong>Cuidado:</strong> exige arquitetura que aceite crescer sem virar bagunça</li></ul></div><div class="panel reveal"><figure class="fig"><svg class="il" viewBox="0 0 300 190" role="img" aria-label="Ilustração: espiral com bandeira de risco">
+<path d="M150 95a15 15 0 0 1 15 15a30 30 0 0 1-30 30a45 45 0 0 1-45-45a60 60 0 0 1 60-60a75 75 0 0 1 75 75" fill="none" stroke="var(--brand)" stroke-width="4" stroke-linecap="round"/>
+<circle cx="150" cy="95" r="6" class="bk"/><path class="ln" d="M225 110v-30"/><path d="M225 80l22 8-22 8z" class="rd"/>
+<circle cx="24" cy="26" r="6" class="yl"/><text class="tm" x="36" y="30">Definir objetivos</text>
+<circle cx="190" cy="26" r="6" class="rd"/><text class="tm" x="202" y="30">Riscos</text>
+<circle cx="190" cy="168" r="6" class="gr"/><text class="tm" x="202" y="172">Construir</text>
+<circle cx="24" cy="168" r="6" class="sk"/><text class="tm" x="36" y="172">Planejar a volta seguinte</text>
+</svg></figure><h3 style="margin-top:.8rem">Espiral</h3><p style="margin:0 0 .8rem;color:var(--muted);font-size:.92rem">Proposto por Barry Boehm: cada volta repete o ciclo, mas com a análise de riscos no centro.</p><ul class="clean"><li>Quatro passos por volta: objetivos, riscos, construção e planejamento</li><li>Protótipos reduzem as incertezas mais perigosas</li><li><strong>Indicado:</strong> projetos grandes, caros e de alto risco</li><li><strong>Cuidado:</strong> pede equipe experiente em análise de risco</li></ul></div></div>
+<div class="panel reveal" style="margin-top:1.1rem"><h3>Comparação entre modelos</h3><div class="table-wrap"><table><thead><tr><th>Aspecto</th><th>Cascata</th><th>Incremental</th><th>Espiral</th></tr></thead><tbody>
+<tr><td>Entrega</td><td>Única, no final</td><td>Várias, por incremento</td><td>A cada volta</td></tr>
+<tr><td>Mudanças</td><td>Difíceis e caras</td><td>Adaptação progressiva</td><td>Planejadas por risco</td></tr>
+<tr><td>Foco</td><td>Documentação e previsibilidade</td><td>Valor entregue</td><td>Análise de riscos</td></tr>
+<tr><td>Feedback do cliente</td><td>Tardio</td><td>Frequente</td><td>Por volta</td></tr>
+<tr><td>Indicado para</td><td>Requisitos estáveis</td><td>Projetos grandes ou incertos</td><td>Alto risco</td></tr>
+</tbody></table></div>
+<div class="note good" style="margin-top:1rem"><strong>Na prática:</strong> a maioria dos projetos usa <strong>modelos híbridos</strong> — o esqueleto da solução é planejado antes (um pouco de cascata) e o desenvolvimento acontece em ciclos curtos (ágil).</div></div>
+<div class="panel reveal"><h3>Como escolher o modelo?</h3><ul class="clean"><li><strong>Os requisitos mudam muito?</strong> Prefira incremental ou ágil.</li><li><strong>O cliente pode acompanhar o projeto?</strong> Se sim, ciclos curtos funcionam bem; se não, a cascata ganha força.</li><li><strong>Há risco técnico ou de negócio alto?</strong> A espiral ajuda a atacar o pior primeiro.</li><li><strong>Existem contratos ou normas que exigem documentação?</strong> Um modelo mais planejado pode ser obrigatório (áreas médica, aeroespacial, financeira).</li></ul></div></div></section>
+
+<section class="section" id="metodologias"><div class="container"><div class="section-head"><h2>Metodologias tradicionais × ágeis</h2><p>Se o modelo diz <em>“em que ordem”</em>, a metodologia diz <em>“como trabalhar, colaborar e decidir”</em>. As tradicionais apostam em prever; as ágeis, em se adaptar.</p></div>
+<div class="doc-grid">
+<div class="panel reveal"><figure class="fig"><svg class="il" viewBox="0 0 300 170" role="img" aria-label="Ilustração: planta de construção e capacete">
+<rect x="40" y="20" width="220" height="130" rx="6" class="sk"/><path d="M40 60h220M40 100h220M90 20v130M150 20v130M210 20v130" stroke="#fff" opacity=".25" stroke-width="1.5"/>
+<path d="M110 130V90l40-30 40 30v40zM140 130v-24h20v24" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>
+<path d="M18 44a22 22 0 0 1 44 0z" class="yl"/><rect x="12" y="42" width="56" height="7" rx="3.5" class="yl"/></svg></figure><h3 style="margin-top:.8rem">Tradicional (preditiva)</h3><ul class="clean"><li>Planeja quase tudo antes de programar.</li><li>Documentação abrangente como entregável.</li><li>Contratos fechados de escopo e prazo.</li><li>Papéis bem separados, fase a fase.</li><li>Foco em <strong>processos e ferramentas</strong>.</li><li>Exemplos: cascata, RUP, PMBOK (gestão de projetos).</li></ul></div>
+<div class="panel reveal"><figure class="fig"><svg class="il" viewBox="0 0 300 170" role="img" aria-label="Ilustração: equipe diante de quadro de post-its">
+<rect x="20" y="10" width="260" height="110" rx="10" class="su ln"/><path class="ln" d="M107 10v110M193 10v110"/>
+<rect x="32" y="26" width="62" height="28" rx="3" class="yl"/><rect x="32" y="64" width="62" height="28" rx="3" class="pk"/><rect x="120" y="26" width="62" height="28" rx="3" class="sk"/>
+<rect x="206" y="26" width="62" height="28" rx="3" class="gr"/><rect x="206" y="64" width="62" height="28" rx="3" class="gr"/>
+<circle cx="110" cy="134" r="10" class="sn"/><path d="M92 170q0-18 18-18t18 18z" class="bk"/><circle cx="190" cy="134" r="10" class="sn"/><path d="M172 170q0-18 18-18t18 18z" class="sk"/></svg></figure><h3 style="margin-top:.8rem">Ágil (adaptativa)</h3><ul class="clean"><li>Ciclos curtos, com entregas frequentes.</li><li>Documentação enxuta, feita quando necessária.</li><li>Escopo flexível, negociado ao longo do caminho.</li><li>Times pequenos e que se organizam sozinhos.</li><li>Foco em <strong>pessoas e colaboração</strong>.</li><li>Exemplos: Scrum, XP, Kanban.</li></ul></div>
+</div>
+<div class="panel reveal"><h3>Manifesto Ágil (2001): o que se valoriza mais</h3><div class="table-wrap"><table><thead><tr><th>Valorizamos mais</th><th>Do que</th></tr></thead><tbody>
+<tr><td><strong>Indivíduos e interações</strong></td><td>Processos e ferramentas</td></tr>
+<tr><td><strong>Software em funcionamento</strong></td><td>Documentação abrangente</td></tr>
+<tr><td><strong>Colaboração com o cliente</strong></td><td>Negociação de contratos</td></tr>
+<tr><td><strong>Responder a mudanças</strong></td><td>Seguir um plano</td></tr></tbody></table></div>
+<div class="note" style="margin-top:1rem"><strong>Atenção:</strong> os itens da direita ainda têm valor. O manifesto diz o que pesa mais quando é preciso escolher — não manda abandonar planos ou documentos.</div></div>
+<div class="panel reveal"><h3>Outras abordagens conhecidas</h3><div class="table-wrap"><table><thead><tr><th>Abordagem</th><th>Ideia central</th><th>Práticas marcantes</th></tr></thead><tbody>
+<tr><td><strong>RUP</strong></td><td>Processo iterativo e dirigido por casos de uso, em quatro fases</td><td>Concepção, elaboração, construção e transição</td></tr>
+<tr><td><strong>XP (Extreme Programming)</strong></td><td>Qualidade técnica levada ao extremo, com feedback rápido</td><td>Programação em pares, testes primeiro, integração contínua, refatoração, versões pequenas</td></tr>
+<tr><td><strong>Kanban</strong></td><td>Tornar o fluxo de trabalho visível e evitar sobrecarga</td><td>Quadro de colunas, limite de trabalho em andamento, melhoria do fluxo</td></tr>
+<tr><td><strong>DevOps</strong></td><td>Aproximar desenvolvimento e operação</td><td>Entrega contínua, automação, monitoramento em produção</td></tr>
+</tbody></table></div></div></div></section>
+
+<section class="section" id="scrum"><div class="container"><div class="section-head"><h2>Scrum na prática</h2><p>Scrum é a metodologia ágil mais usada. O trabalho acontece em <strong>Sprints</strong> — ciclos de até um mês — e termina cada ciclo com um <strong>incremento</strong> pronto para uso.</p></div>
+<div class="panel reveal"><figure class="fig"><svg class="il" viewBox="0 0 520 190" role="img" aria-label="Ilustração: quadro da Sprint com post-its em três colunas"><rect x="10" y="8" width="160" height="176" rx="10" class="so"/><text class="tx" x="90" y="30" text-anchor="middle">A fazer</text><rect x="20" y="42" width="140" height="36" rx="4" class="yl"/><text class="nt" x="30" y="64">Cadastro de clientes</text><rect x="20" y="88" width="140" height="36" rx="4" class="pk"/><text class="nt" x="30" y="110">Agendar horário</text><rect x="20" y="134" width="140" height="36" rx="4" class="sk"/><text class="nt" x="30" y="156">Lembrete por e-mail</text><rect x="180" y="8" width="160" height="176" rx="10" class="so"/><text class="tx" x="260" y="30" text-anchor="middle">Em andamento</text><rect x="190" y="42" width="140" height="36" rx="4" class="yl"/><text class="nt" x="200" y="64">Tela de login</text><rect x="350" y="8" width="160" height="176" rx="10" class="so"/><text class="tx" x="430" y="30" text-anchor="middle">Concluído</text><rect x="360" y="42" width="140" height="36" rx="4" class="gr"/><text class="nt" x="370" y="64">Lista de serviços</text><rect x="360" y="88" width="140" height="36" rx="4" class="gr"/><text class="nt" x="370" y="110">Recuperar senha</text><rect x="360" y="134" width="140" height="36" rx="4" class="gr"/><text class="nt" x="370" y="156">Perfil do usuário</text></svg><figcaption>O quadro da Sprint mostra, a qualquer momento, o que falta, o que está em curso e o que já ficou pronto.</figcaption></figure></div>
+<div class="grid3">
+<div class="panel reveal role"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="20" r="12" class="sn"/><path d="M10 62q0-26 22-26t22 26z" class="bk"/><path class="yl" d="M52 6l3 6.5 7 .8-5.2 4.8 1.4 7L52 21.6l-6.2 3.5 1.4-7-5.2-4.8 7-.8z"/></svg><div><h3>Product Owner</h3><p>Cuida do <strong>valor</strong> do produto: mantém o Product Backlog em ordem de prioridade e decide o que entra primeiro.</p></div></div>
+<div class="panel reveal role"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="20" r="12" class="sn"/><path d="M10 62q0-26 22-26t22 26z" class="sk"/><path class="gr" d="M52 6l9 3v7c0 6-4 10-9 12-5-2-9-6-9-12V9z"/></svg><div><h3>Scrum Master</h3><p>Cuida do <strong>processo</strong>: ensina Scrum, facilita os eventos e remove impedimentos do time.</p></div></div>
+<div class="panel reveal role"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="20" r="12" class="sn"/><path d="M10 62q0-26 22-26t22 26z" class="gr"/><rect x="40" y="8" width="22" height="15" rx="2" class="su ln"/><path class="ln" d="M46 14l-3 2 3 2M56 14l3 2-3 2"/></svg><div><h3>Desenvolvedores</h3><p>Quem <strong>constrói</strong>: planejam a Sprint, se organizam sozinhos e entregam o incremento.</p></div></div>
+</div>
+<div class="section-head" style="margin-top:2rem"><h3 style="margin:0;font-size:1.15rem">Os eventos da Sprint</h3><p>Limites de tempo para uma Sprint de um mês (em Sprints menores, eles encurtam).</p></div>
+<div class="grid3" style="margin-top:0"><div class="panel reveal mini"><span class="tag">até 8 h</span><h3>Planejamento da Sprint</h3><p>O time escolhe o que cabe na Sprint e define o objetivo da Sprint (Sprint Goal).</p></div><div class="panel reveal mini"><span class="tag">15 min por dia</span><h3>Daily Scrum</h3><p>Alinhamento rápido para ajustar o plano das próximas 24 horas e expor impedimentos.</p></div><div class="panel reveal mini"><span class="tag">até 4 h</span><h3>Revisão da Sprint</h3><p>O time mostra o incremento às partes interessadas e recebe feedback para o Product Backlog.</p></div><div class="panel reveal mini"><span class="tag">até 3 h</span><h3>Retrospectiva</h3><p>O time examina como trabalhou e escolhe melhorias para a próxima Sprint.</p></div></div>
+<div class="panel reveal" style="margin-top:1.1rem"><h3>Artefatos e seus compromissos</h3><div class="table-wrap"><table><thead><tr><th>Artefato</th><th>O que é</th><th>Compromisso</th></tr></thead><tbody>
+<tr><td><strong>Product Backlog</strong></td><td>Lista ordenada de tudo que o produto pode precisar</td><td>Objetivo do Produto (Product Goal)</td></tr>
+<tr><td><strong>Sprint Backlog</strong></td><td>Itens escolhidos para a Sprint e o plano para entregá-los</td><td>Objetivo da Sprint (Sprint Goal)</td></tr>
+<tr><td><strong>Incremento</strong></td><td>Parte do produto pronta e utilizável ao fim da Sprint</td><td>Definição de Pronto (Definition of Done)</td></tr>
+</tbody></table></div>
+<div class="note" style="margin-top:1rem"><strong>Definição de Pronto:</strong> é o acordo do time sobre quando um item está realmente terminado — por exemplo, programado, testado, revisado e integrado. Sem ela, “quase pronto” vira dívida escondida.</div></div>
+</div></section>
+
+<section class="section" id="requisitos"><div class="container"><div class="section-head"><h2>Requisitos e entregáveis</h2><p>Requisito é a descrição de algo que o sistema deve fazer ou de uma qualidade que deve ter. Entregáveis são os resultados concretos que cada atividade deixa para a equipe e para o cliente.</p></div>
+<div class="doc-grid">
+<div class="panel reveal"><h3>Requisitos funcionais (RF)</h3><p style="margin:0 0 .7rem;color:var(--muted);font-size:.92rem">Dizem <strong>o que o sistema faz</strong>.</p><ul class="clean"><li>O cliente pode agendar um horário.</li><li>O sistema envia lembrete por e-mail um dia antes.</li><li>O administrador pode cancelar agendamentos.</li></ul></div>
+<div class="panel reveal"><h3>Requisitos não funcionais (RNF)</h3><p style="margin:0 0 .7rem;color:var(--muted);font-size:.92rem">Dizem <strong>como o sistema se comporta</strong>: desempenho, segurança, usabilidade, disponibilidade.</p><ul class="clean"><li>A tela principal carrega em até 2 segundos.</li><li>Senhas são armazenadas de forma protegida.</li><li>O sistema funciona em celulares.</li></ul></div>
+</div>
+<div class="doc-grid" style="margin-top:1.1rem">
+<div class="panel reveal"><h3>Como descobrir requisitos</h3><ul class="clean"><li><strong>Entrevistas:</strong> conversa direta com quem vai usar.</li><li><strong>Observação:</strong> acompanhar o trabalho como ele é de fato.</li><li><strong>Workshops:</strong> reunir várias pessoas para decidir juntas.</li><li><strong>Protótipos:</strong> mostrar para reagirem a algo concreto.</li><li><strong>Questionários:</strong> alcançar muita gente com poucas perguntas.</li></ul></div>
+<div class="panel reveal"><h3>Um bom requisito é…</h3><ul class="clean"><li><strong>Claro:</strong> só admite uma interpretação.</li><li><strong>Testável:</strong> dá para dizer se foi atendido.</li><li><strong>Viável:</strong> cabe em prazo, custo e tecnologia.</li><li><strong>Priorizado:</strong> sabe-se o que vem primeiro.</li><li><strong>Rastreável:</strong> dá para ligá-lo ao projeto, ao código e ao teste.</li></ul></div>
+</div>
+<div class="panel reveal" style="margin-top:1.1rem"><h3>História de usuário</h3>
+<div class="note"><strong>Formato:</strong> “Como <em>[papel]</em>, quero <em>[ação]</em>, para <em>[benefício]</em>.”<br><strong>Exemplo:</strong> “Como cliente da barbearia, quero escolher o horário pelo celular, para não precisar ligar.”</div>
+<p style="margin:.9rem 0 0;color:var(--muted);font-size:.92rem"><strong style="color:var(--text)">Critérios de aceite</strong> mostram quando a história está pronta: o cliente vê só horários livres; ao confirmar, recebe uma mensagem; não é possível marcar dois clientes no mesmo horário.</p></div>
+<div class="panel reveal"><h3>Entregáveis por atividade</h3><div class="table-wrap"><table><thead><tr><th>Atividade</th><th>Entregáveis típicos</th><th>Quem recebe</th></tr></thead><tbody>
+<tr><td><strong>Especificação</strong></td><td>SRS, casos de uso, histórias, backlog</td><td>Projetistas e cliente</td></tr>
+<tr><td><strong>Projeto</strong></td><td>Arquitetura, protótipos, modelo de dados</td><td>Desenvolvedores</td></tr>
+<tr><td><strong>Implementação</strong></td><td>Código-fonte, build, rotinas de implantação</td><td>Testadores e operação</td></tr>
+<tr><td><strong>Validação</strong></td><td>Relatório de testes, aceite do cliente</td><td>Cliente e gestão</td></tr>
+<tr><td><strong>Evolução</strong></td><td>Versões, changelog, correções</td><td>Usuários</td></tr>
+</tbody></table></div></div></div></section>
+
+<section class="section" id="exemplo"><div class="container"><div class="section-head"><h2>Exemplo do dia a dia: app de agendamento</h2><p>Uma barbearia quer deixar de marcar horários por telefone. Veja as cinco atividades acontecendo em um projeto pequeno.</p></div><div class="panel reveal"><ol class="steps"><li><svg class="" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-esp"/></svg><p><strong>Especificação.</strong> Entrevistas com barbeiros e clientes mostram que o maior problema são as ligações para marcar horário. Nasce o backlog: agendar, cancelar, receber lembrete.</p></li><li><svg class="" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-proj"/></svg><p><strong>Projeto.</strong> Desenham as telas do celular em protótipo, escolhem uma arquitetura simples e definem quais dados guardar: cliente, serviço, horário.</p></li><li><svg class="" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-imp"/></svg><p><strong>Implementação.</strong> O time programa a primeira função (agendar), revisa o trabalho entre colegas e publica em um ambiente de testes a cada mudança.</p></li><li><svg class="" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-val"/></svg><p><strong>Validação.</strong> Testes automáticos conferem as regras (sem horários duplicados). Dois barbeiros usam o app por uma semana e dizem o que atrapalha.</p></li><li><svg class="" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-evo"/></svg><p><strong>Evolução.</strong> Os barbeiros pedem pagamento antecipado. O pedido volta ao backlog, e o ciclo recomeça com uma nova versão.</p></li></ol></div>
+<div class="doc-grid" style="margin-top:1.1rem">
+<div class="panel reveal"><h3>Boas práticas</h3><ul class="clean"><li>Escolha o modelo pelo contexto: estabilidade dos requisitos, tamanho e risco.</li><li>Combine planejamento da estrutura com entregas curtas.</li><li>Documente o essencial, não o excesso.</li><li>Envolva o cliente da especificação à validação.</li><li>Automatize testes e integração contínua.</li><li>Mantenha o backlog vivo e priorizado.</li><li>Faça retrospectivas e melhore o próprio processo.</li><li>Meça prazo, qualidade, custo e satisfação.</li></ul></div>
+<div class="panel reveal"><h3>Armadilhas frequentes</h3><ul class="clean"><li><strong>Processo de fachada:</strong> fazer as reuniões do Scrum sem mudar a forma de decidir.</li><li><strong>Escopo que cresce sem controle:</strong> aceitar “só mais uma coisinha” o tempo todo.</li><li><strong>Testes no fim:</strong> descobrir os problemas quando corrigir já é caro.</li><li><strong>Documentar tudo ou nada:</strong> os dois extremos custam caro.</li><li><strong>Ignorar a evolução:</strong> planejar só até a entrega e esquecer a vida depois dela.</li></ul></div></div></div></section>
+
+  <!-- ===================== QUESTIONÁRIO ===================== -->
+  <section class="section" id="questionario">
+    <div class="container">
+      <div class="section-head">
+        <h2>Questionário</h2>
+        <p>25 questões objetivas para revisar processo de software, atividades fundamentais, modelos de ciclo de vida, metodologias tradicionais e ágeis, Scrum e boas práticas. Clique em uma alternativa para ver a resposta correta e a explicação.</p>
+      </div>
+
+      <div class="quiz-bar">
+        <div class="quiz-bar-info">
+          <span><strong id="quiz-score">0</strong> / <span id="quiz-total">25</span> corretas</span>
+          <button id="quiz-reset" class="quiz-reset" type="button">Reiniciar</button>
+        </div>
+        <div class="progress"><div id="quiz-progress" class="progress-fill"></div></div>
+      </div>
+
+      <!-- Q01 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">01</span> O que é um <strong>processo de software</strong>?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Um software que gerencia projetos</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Um conjunto de atividades, métodos e ferramentas para construir software</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Uma linguagem de programação</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Um tipo de banco de dados</button>
+        </div>
+        <p class="explanation">Processo de software é o conjunto estruturado de atividades, métodos e ferramentas que transformam requisitos em software funcionando.</p>
+      </div>
+
+      <!-- Q02 -->
+      <div class="quiz-item" data-correct="2">
+        <p class="quiz-q"><span class="quiz-num">02</span> Qual atividade do processo trata de <strong>“o que o sistema deve fazer”</strong>?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Implementação</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Validação</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Especificação de requisitos</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Evolução</button>
+        </div>
+        <p class="explanation">A especificação de requisitos define <em>o que</em> o sistema deve fazer — funcionalidades, restrições e critérios de aceitação.</p>
+      </div>
+
+      <!-- Q03 -->
+      <div class="quiz-item" data-correct="2">
+        <p class="quiz-q"><span class="quiz-num">03</span> Qual das opções <strong>NÃO</strong> é uma atividade fundamental do processo de software?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Especificação</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Implementação</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Compilação</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Validação</button>
+        </div>
+        <p class="explanation">Compilação é uma tarefa técnica, não uma atividade fundamental do processo. As atividades fundamentais são: especificação, projeto, implementação, validação e evolução.</p>
+      </div>
+
+      <!-- Q04 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">04</span> O modelo <strong>cascata</strong> é caracterizado por:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Ciclos curtos e entregas frequentes</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Fases sequenciais com documentação extensa</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Desenvolvimento sem planejamento</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Somente testes automatizados</button>
+        </div>
+        <p class="explanation">A cascata segue fases sequenciais (especificação → projeto → implementação → validação), com forte documentação e dificuldade para lidar com mudanças.</p>
+      </div>
+
+      <!-- Q05 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">05</span> Qual é uma <strong>vantagem</strong> das metodologias ágeis?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Documentação extensa em todas as fases</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Adaptação a mudanças de requisitos</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Planejamento rígido de longo prazo</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Contratos fixos e imutáveis</button>
+        </div>
+        <p class="explanation">Metodologias ágeis valorizam a adaptação e a resposta a mudanças, com iterações curtas e entregas frequentes.</p>
+      </div>
+
+      <!-- Q06 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">06</span> No <strong>Scrum</strong>, o <strong>Product Owner</strong> é responsável por:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Gerenciar a infraestrutura</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Maximizar o valor do produto e gerenciar o Product Backlog</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Codificar todas as funcionalidades</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Fazer testes manuais</button>
+        </div>
+        <p class="explanation">O Product Owner representa o cliente e é responsável por priorizar e gerenciar o Product Backlog, maximizando o valor entregue.</p>
+      </div>
+
+      <!-- Q07 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">07</span> O que é uma <strong>Sprint</strong> no Scrum?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Um tipo de bug</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Um ciclo curto e fixo de desenvolvimento (geralmente 1–4 semanas)</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Uma ferramenta de modelagem</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Uma fase do modelo cascata</button>
+        </div>
+        <p class="explanation">Sprint é o ciclo central do Scrum: período curto e fixo durante o qual o time produz um incremento utilizável do produto.</p>
+      </div>
+
+      <!-- Q08 -->
+      <div class="quiz-item" data-correct="2">
+        <p class="quiz-q"><span class="quiz-num">08</span> O <strong>Manifesto Ágil</strong> valoriza:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Processos e ferramentas mais que indivíduos</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Documentação abrangente mais que software funcionando</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Indivíduos e interações mais que processos e ferramentas</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Contratos rígidos mais que colaboração</button>
+        </div>
+        <p class="explanation">O Manifesto Ágil (2001) valoriza: indivíduos e interações, software funcionando, colaboração com o cliente e resposta a mudanças — sem descartar os itens à direita, mas priorizando os da esquerda.</p>
+      </div>
+
+      <!-- Q09 -->
+      <div class="quiz-item" data-correct="0">
+        <p class="quiz-q"><span class="quiz-num">09</span> Qual a diferença entre <strong>requisito funcional</strong> e <strong>não funcional</strong>?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> RF define o que fazer; RNF define como fazer (qualidade)</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> RF é sobre testes; RNF é sobre código</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> RF é opcional; RNF é obrigatório</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Não há diferença prática</button>
+        </div>
+        <p class="explanation">Requisitos funcionais descrevem <em>o que</em> o sistema faz (funcionalidades); não funcionais descrevem <em>como</em> ele deve se comportar (desempenho, segurança, usabilidade etc.).</p>
+      </div>
+
+      <!-- Q10 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">10</span> O modelo <strong>incremental</strong> é caracterizado por:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Uma única entrega no final</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Entregas parciais e incrementais de funcionalidades</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Não ter fases definidas</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Ser exclusivo de projetos pequenos</button>
+        </div>
+        <p class="explanation">O modelo incremental divide o produto em partes que são entregues sucessivamente, permitindo feedback e reduzindo risco.</p>
+      </div>
+
+      <!-- Q11 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">11</span> No modelo <strong>espiral</strong>, o foco principal é:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Documentação</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Análise de riscos</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Testes automatizados</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Interface gráfica</button>
+        </div>
+        <p class="explanation">O espiral (Boehm) combina iteratividade com análise explícita de riscos em cada volta do ciclo — ideal para projetos de alto risco.</p>
+      </div>
+
+      <!-- Q12 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">12</span> O que é <strong>Kanban</strong>?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Uma linguagem de programação</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Um método visual de gestão de fluxo de trabalho</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Um framework de testes</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Uma técnica de modelagem UML</button>
+        </div>
+        <p class="explanation">Kanban é um método ágil baseado em quadro visual com colunas (a fazer, em progresso, concluído) que limita o trabalho em progresso (WIP) e torna o fluxo visível.</p>
+      </div>
+
+      <!-- Q13 -->
+      <div class="quiz-item" data-correct="2">
+        <p class="quiz-q"><span class="quiz-num">13</span> Qual cerimônia do Scrum é <strong>diária e curta</strong>?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Sprint Planning</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Sprint Review</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Daily Scrum</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Sprint Retrospective</button>
+        </div>
+        <p class="explanation">A Daily Scrum é uma reunião diária de 15 minutos em que o time alinha o que fez, o que fará e quais impedimentos existem.</p>
+      </div>
+
+      <!-- Q14 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">14</span> O que é o <strong>Product Backlog</strong>?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Lista apenas de bugs</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Lista priorizada de tudo que pode ser feito no produto</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Documento de arquitetura</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Cronograma fixo do projeto</button>
+        </div>
+        <p class="explanation">O Product Backlog é a lista viva e priorizada de tudo que pode ser feito no produto (funcionalidades, melhorias, correções). É gerenciado pelo Product Owner.</p>
+      </div>
+
+      <!-- Q15 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">15</span> Qual é uma <strong>desvantagem</strong> do modelo cascata?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Ser muito flexível a mudanças</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Dificuldade para lidar com mudanças de requisitos após o início</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Pouca documentação</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Não ter fases definidas</button>
+        </div>
+        <p class="explanation">Na cascata, mudanças de requisitos após o início são caras e difíceis, pois as fases seguintes já foram baseadas nas anteriores.</p>
+      </div>
+
+      <!-- Q16 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">16</span> O que é <strong>validação</strong> no processo de software?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Verificar se o código compila</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Garantir que o produto atende às necessidades do cliente</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Escrever documentação</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Fazer deploy</button>
+        </div>
+        <p class="explanation">Validação responde: “construímos o produto certo?” — ou seja, se ele atende às necessidades reais do cliente.</p>
+      </div>
+
+      <!-- Q17 -->
+      <div class="quiz-item" data-correct="0">
+        <p class="quiz-q"><span class="quiz-num">17</span> O que é <strong>verificação</strong> no processo de software?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Garantir que o produto está sendo construído corretamente (conforme especificação)</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Garantir que o produto certo está sendo construído</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Fazer backup do banco</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Configurar servidores</button>
+        </div>
+        <p class="explanation">Verificação pergunta: “construímos o produto corretamente?” — se ele segue a especificação. Validação pergunta: “construímos o produto certo?” — se atende ao cliente.</p>
+      </div>
+
+      <!-- Q18 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">18</span> Qual é a diferença entre <strong>verificação</strong> e <strong>validação</strong>?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> São sinônimos</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Verificação: “construir certo”; Validação: “construir o certo”</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Verificação é só para testes; validação só para requisitos</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Verificação é manual; validação é automática</button>
+        </div>
+        <p class="explanation">Verificação: “estamos construindo o produto corretamente?” (conformidade com a especificação). Validação: “estamos construindo o produto certo?” (atende ao cliente).</p>
+      </div>
+
+      <!-- Q19 -->
+      <div class="quiz-item" data-correct="0">
+        <p class="quiz-q"><span class="quiz-num">19</span> O <strong>RUP</strong> (Rational Unified Process) é:</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Um framework de processo iterativo e incremental</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Uma linguagem de programação</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Um sistema operacional</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Um banco de dados</button>
+        </div>
+        <p class="explanation">O RUP é um framework de processo iterativo e incremental, organizado em fases (Iniciação, Elaboração, Construção, Transição) e disciplinas (requisitos, análise, design, implementação, testes).</p>
+      </div>
+
+      <!-- Q20 -->
+      <div class="quiz-item" data-correct="3">
+        <p class="quiz-q"><span class="quiz-num">20</span> Qual dessas <strong>NÃO</strong> é uma cerimônia oficial do Scrum?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Sprint Planning</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Daily Scrum</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Sprint Review</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Code Review</button>
+        </div>
+        <p class="explanation">Code Review é uma prática de qualidade (comum em XP e no dia a dia), mas não é uma cerimônia oficial do Scrum. As cerimônias são: Planning, Daily, Review e Retrospective.</p>
+      </div>
+
+      <!-- Q21 -->
+      <div class="quiz-item" data-correct="0">
+        <p class="quiz-q"><span class="quiz-num">21</span> O que é um <strong>entregável</strong> (<em>deliverable</em>) no processo de software?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Um produto ou documento produzido ao final de uma fase</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Um bug</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Um tipo de teste</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Uma linguagem de programação</button>
+        </div>
+        <p class="explanation">Entregável é o artefato concreto produzido por uma fase: documento de requisitos, diagrama UML, código-fonte, relatório de testes, versão do software etc.</p>
+      </div>
+
+      <!-- Q22 -->
+      <div class="quiz-item" data-correct="0">
+        <p class="quiz-q"><span class="quiz-num">22</span> O que é <strong>MVP</strong> (Minimum Viable Product)?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Versão mínima viável que entrega valor ao usuário e permite feedback</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Um bug crítico</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Um documento de requisitos</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Uma ferramenta de CI/CD</button>
+        </div>
+        <p class="explanation">MVP é a menor versão do produto que ainda entrega valor real ao usuário e permite coletar feedback para evoluir — conceito central em abordagens ágeis e lean.</p>
+      </div>
+
+      <!-- Q23 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">23</span> Qual é o papel do <strong>Scrum Master</strong>?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Gerenciar o Product Backlog</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Facilitar o processo Scrum e remover impedimentos</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Escrever todo o código</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Fazer testes manuais</button>
+        </div>
+        <p class="explanation">O Scrum Master é um facilitador: garante que o Scrum seja compreendido e aplicado, remove impedimentos e protege o time de interferências externas.</p>
+      </div>
+
+      <!-- Q24 -->
+      <div class="quiz-item" data-correct="0">
+        <p class="quiz-q"><span class="quiz-num">24</span> O que é <strong>CI/CD</strong> no contexto de processo de software?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Integração Contínua / Entrega (ou Implantação) Contínua</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Um framework de testes</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Uma linguagem de programação</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Um tipo de banco de dados</button>
+        </div>
+        <p class="explanation">CI/CD = Continuous Integration / Continuous Delivery (ou Deployment): práticas de automação que integram código com frequência e entregam versões de forma contínua.</p>
+      </div>
+
+      <!-- Q25 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">25</span> Qual frase resume melhor a <strong>evolução (manutenção)</strong> no processo de software?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> É a fase final, após a entrega, em que o software é descontinuado</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> É o conjunto de atividades que corrigem e melhoram o software após a entrega</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> É a fase de testes</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> É a documentação do projeto</button>
+        </div>
+        <p class="explanation">Evolução é a fase em que o software é corrigido, adaptado e melhorado após a entrega — é onde o ciclo se reinicia, alimentando nova especificação.</p>
+      </div>
+
+    </div>
+  </section>
+
+</main>
+
+<!-- ===================== FOOTER ===================== -->
+<footer class="footer">
+  <div class="container footer-inner">
+    <span>IFMS · Professor Junior — Processo de Software</span>
+    <a href="index.html">← Voltar para Engenharia de Software</a>
+  </div>
+</footer>
+
+<!-- ===================== jsPDF ===================== -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<script>
+  document.documentElement.classList.add('js');
+
+  /* ---------- Tema claro / escuro ---------- */
+  (function () {
+    var root = document.documentElement;
+    var btn  = document.getElementById('theme-toggle');
+    var saved = null;
+    try { saved = localStorage.getItem('es-theme'); } catch (e) {}
+    if (saved) root.setAttribute('data-theme', saved);
+    else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)
+      root.setAttribute('data-theme', 'dark');
+
+    btn.addEventListener('click', function () {
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('es-theme', next); } catch (e) {}
+    });
+  })();
+
+  /* ---------- Botão tela cheia ---------- */
+  (function () {
+    var btn = document.getElementById('fs-btn');
+    function fsElement(){
+      return document.fullscreenElement || document.webkitFullscreenElement || null;
+    }
+    btn.addEventListener('click', function () {
+      try {
+        if (!fsElement()) {
+          var el = document.documentElement;
+          var req = el.requestFullscreen || el.webkitRequestFullscreen;
+          if (req) { var p = req.call(el); if (p && p.catch) p.catch(function(){}); }
+        } else {
+          var exit = document.exitFullscreen || document.webkitExitFullscreen;
+          if (exit) { var q = exit.call(document); if (q && q.catch) q.catch(function(){}); }
+        }
+      } catch (e) { console.warn('Fullscreen indisponível:', e); }
+    });
+    function sync(){
+      var on = !!fsElement();
+      btn.classList.toggle('is-fs', on);
+      btn.setAttribute('aria-label', on ? 'Sair da tela cheia' : 'Tela cheia');
+      btn.setAttribute('title', on ? 'Sair da tela cheia' : 'Tela cheia');
+    }
+    document.addEventListener('fullscreenchange', sync);
+    document.addEventListener('webkitfullscreenchange', sync);
+  })();
+
+  /* ---------- Revelação ao rolar ---------- */
+  (function () {
+    var items = document.querySelectorAll('.reveal');
+    if (!('IntersectionObserver' in window)) {
+      items.forEach(function (el) { el.classList.add('in'); });
+      return;
+    }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
+
+    items.forEach(function (el, i) {
+      el.style.transitionDelay = (i % 2) * 70 + 'ms';
+      io.observe(el);
+    });
+  })();
+
+  /* =========================================================
+     QUESTIONÁRIO INTERATIVO
+     ========================================================= */
+  (function () {
+    var items   = document.querySelectorAll('.quiz-item');
+    var total   = items.length;
+    var scoreEl = document.getElementById('quiz-score');
+    var totalEl = document.getElementById('quiz-total');
+    var barEl   = document.getElementById('quiz-progress');
+    var resetBtn= document.getElementById('quiz-reset');
+
+    var answered = 0;
+    var correct  = 0;
+
+    totalEl.textContent = total;
+
+    function updateUI() {
+      scoreEl.textContent = correct;
+      barEl.style.width = (total ? (answered / total) * 100 : 0) + '%';
+    }
+
+    items.forEach(function (item) {
+      var correctIndex = parseInt(item.getAttribute('data-correct'), 10);
+      var opts = item.querySelectorAll('.opt');
+      var exp  = item.querySelector('.explanation');
+
+      opts.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          if (item.dataset.solved === '1') return;
+          item.dataset.solved = '1';
+
+          var i = parseInt(btn.getAttribute('data-i'), 10);
+          opts.forEach(function (b) { b.classList.add('disabled'); });
+
+          if (i === correctIndex) {
+            btn.classList.add('correct');
+            correct++;
+          } else {
+            btn.classList.add('wrong');
+            if (opts[correctIndex]) opts[correctIndex].classList.add('correct');
+          }
+
+          answered++;
+          if (exp) exp.classList.add('show');
+          updateUI();
+        });
+      });
+    });
+
+    resetBtn.addEventListener('click', function () {
+      items.forEach(function (item) {
+        delete item.dataset.solved;
+        item.querySelectorAll('.opt').forEach(function (b) {
+          b.classList.remove('correct', 'wrong', 'disabled');
+        });
+        var exp = item.querySelector('.explanation');
+        if (exp) exp.classList.remove('show');
+      });
+      answered = 0;
+      correct  = 0;
+      updateUI();
+    });
+
+    updateUI();
+  })();
+
+  /* =========================================================
+     GERAÇÃO DOS SLIDES EM PDF · CAPA "Software" · TEMA VERDE
+     Cabeçalho: IFMS - Professor Junior
+     ========================================================= */
+  (function () {
+
+    function slidesData() {
+      return [
+        {
+          title: 'Processo de Software',
+          items: [
+            { t:'p', v:'Como o software é produzido: conjunto de atividades, métodos e ferramentas que transformam requisitos em software funcionando.' },
+            { t:'h', v:'Agenda' },
+            { t:'b', v:[
+              'O que é processo de software',
+              'Atividades fundamentais',
+              'Modelos de ciclo de vida',
+              'Metodologias tradicionais e ágeis',
+              'Scrum em resumo',
+              'Requisitos e entregáveis',
+              'Exemplo do dia a dia',
+              'Referências'
+            ]}
+          ]
+        },
+        {
+          title: 'O que é processo de software?',
+          items: [
+            { t:'b', v:[
+              'Conjunto estruturado de atividades, métodos e ferramentas.',
+              'Define quem faz o quê, quando, como e com quais artefatos.',
+              'Atividades fundamentais: especificação, projeto, implementação, validação e evolução.',
+              'Cada atividade produz entregáveis concretos.',
+              'Modelos de ciclo de vida: cascata, incremental, espiral, iterativo.',
+              'Metodologias: tradicionais (preditivas) ou ágeis (adaptativas).'
+            ]},
+            { t:'code', v:'// Contrato de uma fase do processo\npublic interface FaseProcesso {\n    String nome();\n    void executar();\n    String entregavel();\n}\n\npublic class Especificacao implements FaseProcesso {\n    @Override\n    public String nome() {\n        return "Especificação de Requisitos";\n    }\n\n    @Override\n    public void executar() {\n        System.out.println("Levantando requisitos...");\n    }\n\n    @Override\n    public String entregavel() {\n        return "SRS — Documento de Requisitos";\n    }\n}' }
+          ]
+        },
+        {
+          title: 'Atividades fundamentais',
+          items: [
+            { t:'h', v:'1. Especificação de Requisitos' },
+            { t:'b', v:[
+              'O que o sistema deve fazer.',
+              'Elicitação com stakeholders.',
+              'Entregável: SRS, casos de uso, histórias.'
+            ]},
+            { t:'h', v:'2. Projeto (Design)' },
+            { t:'b', v:[
+              'Como o sistema será estruturado.',
+              'Arquitetura, diagramas UML, protótipos.',
+              'Entregável: documento de arquitetura.'
+            ]},
+            { t:'h', v:'3. Implementação' },
+            { t:'b', v:[
+              'Codificação, build e deploy.',
+              'Entregável: código-fonte + build.'
+            ]},
+            { t:'h', v:'4. Validação' },
+            { t:'b', v:[
+              'Testes e homologação com o cliente.',
+              'Entregável: relatório de testes + aceite.'
+            ]},
+            { t:'h', v:'5. Evolução (Manutenção)' },
+            { t:'b', v:[
+              'Correções e melhorias após a entrega.',
+              'Entregável: versões incrementais.'
+            ]}
+          ]
+        },
+        {
+          title: 'Modelos de ciclo de vida',
+          items: [
+            { t:'h', v:'Cascata (Waterfall)' },
+            { t:'b', v:[
+              'Fases sequenciais, uma após a outra.',
+              'Documentação extensa em cada fase.',
+              'Mudanças de requisitos são difíceis.',
+              'Bom para requisitos estáveis.'
+            ]},
+            { t:'h', v:'Incremental / Iterativo' },
+            { t:'b', v:[
+              'Divide o projeto em incrementos entregáveis.',
+              'Cada iteração gera valor e permite feedback.',
+              'Requisitos podem evoluir.',
+              'Bom para projetos grandes ou com incerteza.'
+            ]},
+            { t:'h', v:'Espiral' },
+            { t:'b', v:[
+              'Combina iteratividade com análise de riscos.',
+              'Ideal para projetos de alto risco.',
+              'Cada volta do ciclo inclui planejamento, análise de risco, engenharia e avaliação.'
+            ]}
+          ]
+        },
+        {
+          title: 'Metodologias tradicionais × ágeis',
+          items: [
+            { t:'h', v:'Tradicional (preditiva)' },
+            { t:'b', v:[
+              'Planejamento extenso antes de codificar.',
+              'Documentação abrangente como entregável.',
+              'Contratos rígidos de escopo e prazo.',
+              'Foco em processos e ferramentas.',
+              'Exemplos: Cascata, RUP, PMBOK.'
+            ]},
+            { t:'h', v:'Ágil (adaptativa)' },
+            { t:'b', v:[
+              'Iterações curtas com entregas frequentes.',
+              'Documentação enxuta, sob demanda.',
+              'Escopo adaptável, contratos flexíveis.',
+              'Foco em indivíduos e colaboração.',
+              'Exemplos: Scrum, XP, Kanban.'
+            ]},
+            { t:'h', v:'Manifesto Ágil (2001)' },
+            { t:'b', v:[
+              'Indivíduos e interações > processos e ferramentas.',
+              'Software funcionando > documentação abrangente.',
+              'Colaboração com o cliente > negociação contratual.',
+              'Responder a mudanças > seguir um plano.'
+            ]}
+          ]
+        },
+        {
+          title: 'Scrum em resumo',
+          items: [
+            { t:'h', v:'Papéis' },
+            { t:'b', v:[
+              'Product Owner — maximiza valor, gerencia o Product Backlog.',
+              'Scrum Master — facilita o processo, remove impedimentos.',
+              'Dev Team — constrói o incremento.'
+            ]},
+            { t:'h', v:'Artefatos' },
+            { t:'b', v:[
+              'Product Backlog — lista priorizada do produto.',
+              'Sprint Backlog — itens escolhidos para a Sprint.',
+              'Incremento — resultado utilizável da Sprint.'
+            ]},
+            { t:'h', v:'Cerimônias' },
+            { t:'b', v:[
+              'Sprint Planning — planeja a Sprint.',
+              'Daily Scrum — 15 min, alinhamento diário.',
+              'Sprint Review — demonstração do incremento.',
+              'Retrospective — melhoria contínua do time.'
+            ]}
+          ]
+        },
+        {
+          title: 'Requisitos e entregáveis',
+          items: [
+            { t:'h', v:'Requisitos funcionais (RF)' },
+            { t:'b', v:['Dizem o que o sistema faz.', 'Ex.: o cliente pode agendar um horário.'] },
+            { t:'h', v:'Requisitos não funcionais (RNF)' },
+            { t:'b', v:['Dizem como o sistema se comporta: desempenho, segurança, usabilidade.', 'Ex.: a tela principal carrega em até 2 segundos.'] },
+            { t:'h', v:'Um bom requisito' },
+            { t:'b', v:['Claro, testável, viável, priorizado e rastreável.', 'História de usuário: Como [papel], quero [ação], para [benefício].'] }
+          ]
+        },
+        {
+          title: 'Exemplo do dia a dia: app de agendamento',
+          items: [
+            { t:'b', v:[
+              'Especificação: entrevistas mostram que o problema é marcar horário por telefone.',
+              'Projeto: protótipo das telas, arquitetura simples e modelo de dados.',
+              'Implementação: primeira função (agendar), revisão entre colegas, publicação em teste.',
+              'Validação: testes automáticos e uso real por dois barbeiros durante uma semana.',
+              'Evolução: pedido de pagamento antecipado volta ao backlog e o ciclo recomeça.'
+            ]}
+          ]
+        },
+        {
+          title: 'Boas práticas',
+          items: [
+            { t:'b', v:[
+              'Escolha o modelo de ciclo de vida adequado ao contexto (estabilidade dos requisitos, tamanho, risco).',
+              'Combine modelos: planejamento arquitetural + ciclos curtos de entrega.',
+              'Documente o essencial, não o excesso.',
+              'Envolva o cliente desde a especificação até a validação.',
+              'Automatize testes e integração contínua (CI/CD).',
+              'Mantenha um Product Backlog priorizado e vivo.',
+              'Realize retrospectivas periódicas para melhorar o processo.',
+              'Meça: prazo, qualidade, custo e satisfação do cliente.'
+            ]}
+          ]
+        },
+        {
+          title: 'Referências',
+          items: [
+            { t:'h', v:'Bibliografia básica' },
+            { t:'b', v:[
+              'SOMMERVILLE, I. Engenharia de Software. 10ª Ed. São Paulo: Pearson, 2019.',
+              'PRESSMAN, R. S.; MAXIM, B. R. Engenharia de Software: Uma Abordagem Profissional. 8ª Ed. Porto Alegre: AMGH, 2016.',
+              'PAULA FILHO, W. P. Engenharia de Software: Fundamentos, Métodos e Padrões. 3ª Ed. Rio de Janeiro: LTC, 2009.'
+            ]},
+            { t:'h', v:'Bibliografia complementar' },
+            { t:'b', v:[
+              'BECK, K. et al. Manifesto para Desenvolvimento Ágil de Software. 2001.',
+              'SCHWABER, K.; SUTHERLAND, J. O Guia do Scrum. Scrum.org, 2020.',
+              'FOWLER, M. UML Essencial. 3ª Ed. Porto Alegre: Bookman, 2005.',
+              'BOOCH, G.; RUMBAUGH, J.; JACOBSON, I. UML: Guia do Usuário. 2ª Ed. Elsevier, 2006.',
+              'LARMAN, C. Utilizando UML e Padrões. 3ª Ed. Bookman, 2007.',
+              'WAZLAWICK, R. S. Análise e Design Orientados a Objetos. 3ª Ed. Elsevier, 2018.'
+            ]}
+          ]
+        }
+      ];
+    }
+
+    function gerarSlides() {
+      var jsPDF = window.jspdf.jsPDF;
+      var doc = new jsPDF({ orientation:'landscape', unit:'mm', format:'a4' });
+      var W = doc.internal.pageSize.getWidth();
+      var H = doc.internal.pageSize.getHeight();
+      var MX = 14;
+      var CW = W - MX * 2;
+
+      var y = 0, iniciado = false, pagina = 0, tituloAtual = '';
+
+      /* ---------- Rodapé ---------- */
+      function rodape() {
+        doc.setDrawColor(220, 230, 220);
+        doc.setLineWidth(0.3);
+        doc.line(MX, H - 13, W - MX, H - 13);
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(8);
+        doc.setTextColor(120, 140, 130);
+        doc.text('IFMS - Professor Junior', MX, H - 8.5);
+        doc.text(String(pagina), W - MX, H - 8.5, { align: 'right' });
+      }
+
+      /* ---------- Capa verde com título Software ---------- */
+      function capa() {
+        iniciado = true;
+        pagina = 1;
+
+        doc.setFillColor(21, 128, 61);
+        doc.rect(0, 0, W, H, 'F');
+
+        doc.setFillColor(34, 197, 94);
+        doc.circle(W - 22, 18, 38, 'F');
+        doc.setFillColor(22, 101, 52);
+        doc.circle(24, H - 18, 46, 'F');
+
+        doc.setTextColor(255, 255, 255);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(58);
+        doc.text('Software', W / 2, H / 2 - 8, { align: 'center' });
+
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(20);
+        doc.text('Processo de Software', W / 2, H / 2 + 12, { align: 'center' });
+
+        doc.setFontSize(12);
+        doc.text('IFMS - Professor Junior', W / 2, H / 2 + 28, { align: 'center' });
+
+        doc.setFontSize(9);
+        doc.text('Slides de apresentação', W / 2, H / 2 + 37, { align: 'center' });
+      }
+
+      /* ---------- Nova página ---------- */
+      function novaPagina(titulo, continuacao) {
+        if (iniciado) {
+          if (pagina > 1) rodape();
+          doc.addPage();
+        }
+        iniciado = true;
+        pagina++;
+        tituloAtual = titulo;
+
+        doc.setFillColor(255, 255, 255);
+        doc.rect(0, 0, W, H, 'F');
+
+        doc.setFillColor(21, 128, 61);
+        doc.rect(0, 0, W, 14, 'F');
+        doc.setFillColor(34, 197, 94);
+        doc.rect(0, 14, W, 1.2, 'F');
+
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(10);
+        doc.setTextColor(255, 255, 255);
+        doc.text('IFMS - Professor Junior', MX, 9.2);
+
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(8.5);
+        doc.text('Processo de Software', W - MX, 9.2, { align: 'right' });
+
+        doc.setTextColor(17, 26, 43);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(20);
+        var linhasTitulo = doc.splitTextToSize(titulo, CW);
+        doc.text(linhasTitulo[0] || '', MX, 33);
+        if (linhasTitulo[1]) {
+          doc.setFontSize(15);
+          doc.text(linhasTitulo[1], MX, 40);
+          doc.setFillColor(21, 128, 61);
+          doc.rect(MX, 44, 26, 1.4, 'F');
+          y = 54;
+        } else {
+          doc.setFillColor(21, 128, 61);
+          doc.rect(MX, 37.5, 26, 1.4, 'F');
+          y = 48;
+        }
+
+        if (continuacao) {
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(9);
+          doc.setTextColor(120, 135, 160);
+          doc.text('(continuação)', W - MX, 33, { align: 'right' });
+        }
+      }
+
+      /* ---------- Texto ---------- */
+      function texto(t, opts) {
+        opts = opts || {};
+        var size  = opts.size  || 11;
+        var font  = opts.font  || 'helvetica';
+        var style = opts.style || 'normal';
+        var color = opts.color || [40, 52, 72];
+        var indent = opts.indent || 0;
+        var width = opts.width || (CW - indent);
+        var lh = size * 0.3528 * (opts.lh || 1.45);
+
+        doc.setFont(font, style);
+        doc.setFontSize(size);
+        doc.setTextColor(color[0], color[1], color[2]);
+
+        var linhas = doc.splitTextToSize(t, width);
+        linhas.forEach(function (linha) {
+          if (y + lh > H - 18) {
+            novaPagina(tituloAtual, true);
+            doc.setFont(font, style);
+            doc.setFontSize(size);
+            doc.setTextColor(color[0], color[1], color[2]);
+          }
+          doc.text(linha, MX + indent, y);
+          y += lh;
+        });
+
+        y += (opts.gap === undefined ? 2.5 : opts.gap);
+      }
+
+      /* ---------- Bullet ---------- */
+      function bullet(t) {
+        if (y + 6 > H - 18) novaPagina(tituloAtual, true);
+        doc.setFillColor(21, 128, 61);
+        doc.circle(MX + 1.6, y - 1.2, 0.95, 'F');
+        texto(t, { indent: 5.5, width: CW - 5.5, gap: 2.4 });
+      }
+
+      /* ---------- Montagem ---------- */
+      capa();
+
+      slidesData().forEach(function (slide) {
+        novaPagina(slide.title, false);
+
+        (slide.items || []).forEach(function (it) {
+          if (it.t === 'p') {
+            texto(it.v, { size: 11.5, color: [70, 85, 110], lh: 1.5 });
+          } else if (it.t === 'h') {
+            y += 1.5;
+            texto(it.v, { size: 12.5, style: 'bold', color: [30, 41, 59], gap: 2 });
+          } else if (it.t === 'b') {
+            it.v.forEach(bullet);
+          }
+        });
+      });
+
+      rodape();
+      doc.save('processo-de-software-ifms-professor-junior.pdf');
+    }
+
+    /* ---------- Botão PDF ---------- */
+    var btn = document.getElementById('pdf-btn');
+    btn.addEventListener('click', function () {
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        alert('A biblioteca de PDF não foi carregada. Verifique a conexão com a internet e recarregue a página.');
+        return;
+      }
+      var original = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span><span>Gerando...</span>';
+      window.setTimeout(function () {
+        try {
+          gerarSlides();
+        } catch (e) {
+          console.error(e);
+          alert('Não foi possível gerar o PDF: ' + (e && e.message ? e.message : e));
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = original;
+        }
+      }, 80);
+    });
+  })();
+</script>
+</body>
+</html>

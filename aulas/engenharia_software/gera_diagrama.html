@@ -1,0 +1,1385 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modelador UML (Casos de Uso & Classes) — IFMS · Professor Junior</title>
+<meta name="description" content="Ferramenta web interativa para criação de Diagramas de Caso de Uso e Diagramas de Classes UML com exportação e importação em JSON.">
+<style>
+  :root{
+    --bg:            #f4f6fb;
+    --surface:       #ffffff;
+    --surface-2:     #f8fafc;
+    --text:          #111a2b;
+    --muted:         #5b6b82;
+    --border:        #dce3ef;
+    --brand:         #4f46e5;
+    --brand-2:       #0ea5e9;
+    --brand-soft:    rgba(79,70,229,.10);
+    --grid-dot:      #cbd5e1;
+    --shadow:        0 1px 2px rgba(16,24,40,.04), 0 8px 24px rgba(16,24,40,.06);
+    --radius:        16px;
+  }
+  html[data-theme="dark"]{
+    --bg:            #0b1020;
+    --surface:       #141c33;
+    --surface-2:     #10172b;
+    --text:          #e8edf9;
+    --muted:         #9aa9c4;
+    --border:        #26314f;
+    --brand:         #8b8cf7;
+    --brand-2:       #38bdf8;
+    --brand-soft:    rgba(139,140,247,.16);
+    --grid-dot:      #293556;
+    --shadow:        0 1px 2px rgba(0,0,0,.45), 0 8px 24px rgba(0,0,0,.35);
+  }
+
+  *,*::before,*::after{ box-sizing:border-box; }
+  body{
+    margin:0;
+    font-family:"Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    color:var(--text);
+    background:var(--bg);
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    transition:background-color .25s ease, color .25s ease;
+    display:flex;
+    flex-direction:column;
+    min-height:100vh;
+  }
+  a{ color:inherit; text-decoration:none; }
+
+  .topbar{
+    position:sticky; top:0; z-index:60;
+    background:color-mix(in srgb, var(--surface) 88%, transparent);
+    backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--border);
+  }
+  .topbar-inner{
+    width:min(1440px, 100% - 2rem);
+    margin-inline:auto;
+    display:flex; align-items:center; justify-content:space-between; gap:.75rem;
+    padding:.6rem 0;
+    flex-wrap:wrap;
+  }
+  .brand{ display:inline-flex; align-items:center; gap:.6rem; font-weight:700; font-size:.95rem; }
+  .brand-mark{
+    display:grid; place-items:center; width:36px; height:36px; border-radius:11px;
+    background:linear-gradient(135deg, var(--brand), var(--brand-2));
+    color:#fff; font-size:.88rem; font-weight:800;
+    box-shadow:0 6px 16px rgba(79,70,229,.32);
+  }
+
+  .mode-switch{
+    display:inline-flex; padding:4px; border-radius:12px;
+    background:var(--bg); border:1px solid var(--border); gap:4px;
+  }
+  .mode-btn{
+    border:0; background:transparent; color:var(--muted);
+    padding:.45rem .9rem; border-radius:9px; font-weight:700; font-size:.82rem;
+    cursor:pointer; font-family:inherit; transition:all .2s;
+  }
+  .mode-btn.active{
+    background:linear-gradient(135deg, var(--brand), var(--brand-2));
+    color:#fff; box-shadow:0 4px 12px rgba(79,70,229,.28);
+  }
+
+  .topbar-actions{ display:flex; align-items:center; gap:.45rem; flex-wrap:wrap; }
+  .btn-tool{
+    display:inline-flex; align-items:center; gap:.4rem;
+    padding:.48rem .85rem; border-radius:10px;
+    border:1px solid var(--border); background:var(--surface); color:var(--text);
+    font-weight:600; font-size:.8rem; font-family:inherit;
+    cursor:pointer; transition:all .18s; white-space:nowrap;
+  }
+  .btn-tool:hover{ border-color:var(--brand); color:var(--brand); transform:translateY(-1px); }
+  .btn-tool svg{ width:15px; height:15px; }
+
+  .btn-export{
+    background:linear-gradient(135deg, #15803d, #22c55e);
+    color:#fff; border:0; box-shadow:0 6px 16px rgba(21,128,61,.26);
+  }
+  .btn-export:hover{ color:#fff; box-shadow:0 10px 20px rgba(21,128,61,.36); }
+
+  .btn-import{
+    background:var(--brand-soft); color:var(--brand); border-color:transparent;
+  }
+  .btn-import:hover{ background:var(--brand); color:#fff; }
+
+  .theme-toggle{
+    display:grid; place-items:center; width:36px; height:36px; border-radius:10px;
+    border:1px solid var(--border); background:var(--surface); color:var(--muted);
+    cursor:pointer; transition:all .2s;
+  }
+  .theme-toggle:hover{ color:var(--brand); border-color:var(--brand); }
+  .theme-toggle svg{ width:18px; height:18px; }
+  .icon-moon{ display:none; }
+  html[data-theme="dark"] .icon-moon{ display:block; }
+  html[data-theme="dark"] .icon-sun{ display:none; }
+
+  .workspace{
+    width:min(1440px, 100% - 2rem);
+    margin:1rem auto;
+    display:grid;
+    grid-template-columns:265px 1fr 310px;
+    gap:1rem;
+    flex:1;
+    align-items:stretch;
+  }
+  @media (max-width:1100px){
+    .workspace{ grid-template-columns:230px 1fr; }
+    .props-panel{ grid-column:1 / -1; }
+  }
+  @media (max-width:740px){
+    .workspace{ grid-template-columns:1fr; }
+  }
+
+  .card{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:1rem;
+    display:flex;
+    flex-direction:column;
+  }
+  .card-title{
+    margin:0 0 .7rem;
+    font-size:.8rem;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    color:var(--muted);
+    font-weight:800;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+  }
+
+  .palette-group{ display:grid; gap:.45rem; margin-bottom:1rem; }
+  .pal-btn{
+    display:flex; align-items:center; gap:.65rem;
+    width:100%; padding:.55rem .7rem; border-radius:11px;
+    border:1px solid var(--border); background:var(--surface-2); color:var(--text);
+    font-size:.83rem; font-weight:600; font-family:inherit; text-align:left;
+    cursor:pointer; transition:all .18s;
+  }
+  .pal-btn:hover{ border-color:var(--brand); background:var(--brand-soft); color:var(--brand); }
+  .pal-btn.active{
+    border-color:var(--brand); background:var(--brand); color:#fff;
+  }
+  .pal-sub{
+    display:block; font-size:.71rem; font-weight:500; opacity:.82; line-height:1.25;
+  }
+  .pal-icon{
+    width:28px; height:28px; border-radius:8px;
+    background:var(--brand-soft); color:var(--brand);
+    display:grid; place-items:center; flex:0 0 auto;
+  }
+  .pal-btn.active .pal-icon{ background:rgba(255,255,255,.2); color:#fff; }
+  .pal-icon svg{ width:17px; height:17px; }
+
+  .hint-box{
+    margin-top:auto;
+    padding:.75rem;
+    border-radius:12px;
+    background:var(--brand-soft);
+    border-left:3px solid var(--brand);
+    font-size:.79rem;
+    color:var(--text);
+    line-height:1.45;
+  }
+  .hint-box strong{ color:var(--brand); display:block; margin-bottom:.2rem; }
+
+  .canvas-card{ padding:0; overflow:hidden; position:relative; min-height:580px; }
+  .canvas-toolbar{
+    display:flex; align-items:center; justify-content:space-between; gap:.5rem;
+    padding:.6rem 1rem; border-bottom:1px solid var(--border);
+    background:var(--surface-2); flex-wrap:wrap;
+  }
+  .status-pill{
+    display:inline-flex; align-items:center; gap:.4rem;
+    font-size:.8rem; font-weight:600; color:var(--muted);
+  }
+  .status-dot{ width:8px; height:8px; border-radius:50%; background:#22c55e; }
+  .status-pill.connecting{ color:var(--brand); }
+  .status-pill.connecting .status-dot{ background:var(--brand); animation:pulse 1s infinite; }
+  @keyframes pulse{ 0%,100%{opacity:1} 50%{opacity:.3} }
+
+  .canvas-wrap{
+    flex:1;
+    position:relative;
+    background-image:radial-gradient(var(--grid-dot) 1.2px, transparent 1.2px);
+    background-size:20px 20px;
+    overflow:hidden;
+    user-select:none;
+  }
+  svg#uml-canvas{
+    width:100%;
+    height:100%;
+    min-height:540px;
+    display:block;
+    cursor:default;
+  }
+
+  .uml-node{ cursor:grab; }
+  .uml-node:active{ cursor:grabbing; }
+  .uml-node.selected .sel-ring{ stroke:var(--brand); stroke-width:2.5; stroke-dasharray:5 3; }
+  .uml-edge{ cursor:pointer; }
+  .uml-edge:hover .edge-visible, .uml-edge.selected .edge-visible{ stroke:var(--brand); stroke-width:2.5; }
+  .uml-text{ fill:var(--text); font-family:"Segoe UI", system-ui, sans-serif; font-size:13px; pointer-events:none; }
+  .uml-text-bold{ font-weight:700; }
+  .uml-text-muted{ fill:var(--muted); font-size:11.5px; }
+  .uml-stereo{ fill:var(--brand); font-weight:700; font-size:11.5px; }
+  .uml-shape-fill{ fill:var(--surface); stroke:var(--text); stroke-width:1.8; }
+  .uml-boundary-fill{ fill:color-mix(in srgb, var(--brand) 4%, transparent); stroke:var(--muted); stroke-width:1.8; stroke-dasharray:6 4; }
+
+  .form-group{ margin-bottom:.8rem; }
+  .form-group label{
+    display:block; font-size:.77rem; font-weight:700; color:var(--muted);
+    margin-bottom:.28rem;
+  }
+  .form-control{
+    width:100%; padding:.5rem .7rem; border-radius:10px;
+    border:1px solid var(--border); background:var(--surface-2); color:var(--text);
+    font-family:inherit; font-size:.85rem;
+    transition:border-color .2s;
+  }
+  .form-control:focus{ outline:none; border-color:var(--brand); }
+  textarea.form-control{
+    font-family:"Consolas", monospace; font-size:.8rem; resize:vertical; min-height:82px; line-height:1.45;
+  }
+  .btn-secondary{
+    width:100%; padding:.5rem; border-radius:10px; border:1px solid var(--border);
+    background:var(--brand-soft); color:var(--brand); font-weight:700; font-size:.81rem;
+    cursor:pointer; font-family:inherit; transition:all .18s; margin-bottom:.45rem;
+  }
+  .btn-secondary:hover{ background:var(--brand); color:#fff; }
+  .btn-danger{
+    width:100%; padding:.52rem; border-radius:10px; border:1px solid rgba(239,68,68,.35);
+    background:rgba(239,68,68,.10); color:#ef4444; font-weight:700; font-size:.81rem;
+    cursor:pointer; font-family:inherit; transition:all .18s; margin-top:.3rem;
+  }
+  .btn-danger:hover{ background:#ef4444; color:#fff; }
+
+  .uml-rule-note{
+    padding:.6rem .75rem; border-radius:10px; background:var(--surface-2);
+    border:1px solid var(--border); font-size:.78rem; color:var(--muted);
+    margin-bottom:.8rem; line-height:1.4;
+  }
+  .uml-rule-note strong{ color:var(--text); }
+
+  .empty-props{
+    text-align:center; padding:1.8rem .8rem; color:var(--muted); font-size:.85rem;
+  }
+
+  .modal-backdrop{
+    position:fixed; inset:0; background:rgba(11,16,32,.6);
+    backdrop-filter:blur(4px); display:none; place-items:center; z-index:100; padding:1rem;
+  }
+  .modal-backdrop.open{ display:grid; }
+  .modal{
+    width:min(680px, 100%); background:var(--surface); border:1px solid var(--border);
+    border-radius:18px; box-shadow:0 24px 60px rgba(0,0,0,.35); padding:1.3rem;
+  }
+  .modal-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:.8rem; }
+  .modal-head h3{ margin:0; font-size:1.05rem; }
+  .json-box{
+    width:100%; height:300px; font-family:"Consolas", monospace; font-size:.8rem;
+    background:var(--surface-2); color:var(--text); border:1px solid var(--border);
+    border-radius:12px; padding:.8rem; resize:vertical;
+  }
+  .modal-foot{ display:flex; justify-content:flex-end; gap:.5rem; margin-top:.8rem; }
+
+  .toast{
+    position:fixed; bottom:20px; right:20px; z-index:120;
+    background:var(--text); color:var(--surface);
+    padding:.65rem 1rem; border-radius:12px; font-size:.84rem; font-weight:600;
+    box-shadow:0 10px 25px rgba(0,0,0,.25);
+    opacity:0; transform:translateY(10px); pointer-events:none;
+    transition:all .25s ease;
+  }
+  .toast.show{ opacity:1; transform:none; }
+
+  .footer{
+    border-top:1px solid var(--border); padding:1rem 0; color:var(--muted); font-size:.82rem;
+    background:var(--surface);
+  }
+  .footer-inner{
+    width:min(1440px, 100% - 2rem); margin-inline:auto;
+    display:flex; justify-content:space-between; flex-wrap:wrap; gap:.5rem;
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="brand-mark">UML</span>
+      <span>Modelador de Requisitos & Classes</span>
+    </div>
+
+    <div class="mode-switch" role="tablist" aria-label="Tipo de Diagrama">
+      <button class="mode-btn active" id="btn-mode-usecase" type="button">Caso de Uso</button>
+      <button class="mode-btn" id="btn-mode-class" type="button">Diagrama de Classes</button>
+    </div>
+
+    <div class="topbar-actions">
+      <button class="btn-tool" id="btn-load-sample" type="button" title="Carregar exemplo pronto">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4"/></svg>
+        Exemplo
+      </button>
+
+      <button class="btn-tool" id="btn-view-json" type="button" title="Visualizar ou colar código JSON">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+        Ver JSON
+      </button>
+
+      <label class="btn-tool btn-import" title="Importar diagrama de um arquivo .json">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        Importar .JSON
+        <input type="file" id="file-import" accept=".json,application/json" hidden>
+      </label>
+
+      <button class="btn-tool btn-export" id="btn-export-json" type="button" title="Baixar diagrama em arquivo .json">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Exportar .JSON
+      </button>
+
+      <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Alternar tema">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="workspace">
+
+  <aside class="card">
+    <div class="card-title">Elementos UML</div>
+    <div id="palette-elements" class="palette-group"></div>
+
+    <div class="card-title">Relacionamentos</div>
+    <div id="palette-relations" class="palette-group"></div>
+
+    <div class="hint-box" id="palette-hint"></div>
+  </aside>
+
+  <section class="card canvas-card">
+    <div class="canvas-toolbar">
+      <div class="status-pill" id="canvas-status">
+        <span class="status-dot"></span>
+        <span id="status-text">Modo seleção: arraste ou clique para editar</span>
+      </div>
+      <div style="display:flex; gap:.4rem;">
+        <button class="btn-tool" id="btn-export-png" type="button">Salvar PNG</button>
+        <button class="btn-tool" id="btn-clear" type="button">Limpar Quadro</button>
+      </div>
+    </div>
+
+    <div class="canvas-wrap" id="canvas-wrap">
+      <svg id="uml-canvas" viewBox="0 0 920 600" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <!-- Seta aberta UML (Dependência: include / extend) -->
+          <marker id="arrow-open" viewBox="0 0 14 14" refX="12" refY="7" markerWidth="11" markerHeight="11" orient="auto">
+            <path d="M2 2 L12 7 L2 12" fill="none" stroke="context-stroke" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </marker>
+          <marker id="arrow-open-brand" viewBox="0 0 14 14" refX="12" refY="7" markerWidth="11" markerHeight="11" orient="auto">
+            <path d="M2 2 L12 7 L2 12" fill="none" stroke="#4f46e5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </marker>
+          <!-- Triângulo Herança (vazio) -->
+          <marker id="arrow-inherit" viewBox="0 0 14 14" refX="12" refY="7" markerWidth="11" markerHeight="11" orient="auto">
+            <polygon points="2,2 12,7 2,12" fill="var(--surface)" stroke="context-stroke" stroke-width="1.8"/>
+          </marker>
+          <!-- Losango Agregação (vazio) -->
+          <marker id="diamond-agg" viewBox="0 0 18 12" refX="2" refY="6" markerWidth="13" markerHeight="10" orient="auto">
+            <polygon points="2,6 9,2 16,6 9,10" fill="var(--surface)" stroke="context-stroke" stroke-width="1.6"/>
+          </marker>
+          <!-- Losango Composição (cheio) -->
+          <marker id="diamond-comp" viewBox="0 0 18 12" refX="2" refY="6" markerWidth="13" markerHeight="10" orient="auto">
+            <polygon points="2,6 9,2 16,6 9,10" fill="context-stroke" stroke="context-stroke" stroke-width="1.6"/>
+          </marker>
+        </defs>
+        <g id="layer-boundaries"></g>
+        <g id="layer-edges"></g>
+        <g id="layer-nodes"></g>
+      </svg>
+    </div>
+  </section>
+
+  <aside class="card props-panel">
+    <div class="card-title">Propriedades</div>
+    <div id="props-content"></div>
+  </aside>
+
+</main>
+
+<div class="modal-backdrop" id="json-modal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Estrutura JSON do Diagrama</h3>
+      <button class="btn-tool" id="btn-close-modal" type="button">Fechar</button>
+    </div>
+    <p style="margin:0 0 .6rem; font-size:.84rem; color:var(--muted);">
+      Você pode copiar este JSON ou colar um JSON válido abaixo e clicar em <strong>Renderizar JSON</strong>.
+    </p>
+    <textarea class="json-box" id="json-textarea" spellcheck="false"></textarea>
+    <div class="modal-foot">
+      <button class="btn-tool" id="btn-copy-json" type="button">Copiar JSON</button>
+      <button class="btn-tool btn-export" id="btn-apply-json" type="button">Renderizar JSON</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <span>IFMS · Professor Junior — Modelagem de Requisitos (UML)</span>
+    <span>Suporta exportação e leitura bidirecional em <code>.json</code></span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  const root = document.documentElement;
+  const themeBtn = document.getElementById('theme-toggle');
+  const savedTheme = localStorage.getItem('es-theme');
+  if (savedTheme) root.setAttribute('data-theme', savedTheme);
+  themeBtn.addEventListener('click', () => {
+    const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    localStorage.setItem('es-theme', next);
+  });
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.classList.remove('show'), 2800);
+  }
+
+  let state = {
+    diagramType: 'usecase',
+    title: 'Sistema de Biblioteca',
+    nodes: [],
+    edges: []
+  };
+
+  let selected = null;
+  let pendingRelType = null;
+  let connectSourceId = null;
+
+  const svg = document.getElementById('uml-canvas');
+  const layerBoundaries = document.getElementById('layer-boundaries');
+  const layerEdges = document.getElementById('layer-edges');
+  const layerNodes = document.getElementById('layer-nodes');
+
+  function uid(prefix) {
+    return prefix + '_' + Math.random().toString(36).slice(2, 8);
+  }
+
+  const CONFIG = {
+    usecase: {
+      elements: [
+        { type: 'actor', label: 'Ator', sub: 'Usuário ou sistema externo', icon: '<circle cx="12" cy="6" r="3"/><path d="M12 9v6M8 12h8M12 15l-3 5M12 15l3 5"/>' },
+        { type: 'usecase', label: 'Caso de Uso', sub: 'Funcionalidade do sistema', icon: '<ellipse cx="12" cy="12" rx="9" ry="5.5"/>' },
+        { type: 'boundary', label: 'Fronteira do Sistema', sub: 'Delimita o escopo', icon: '<rect x="4" y="4" width="16" height="16" rx="2" stroke-dasharray="3 2"/>' }
+      ],
+      relations: [
+        { type: 'association', label: 'Associação', sub: 'Ator ↔ Caso de Uso', icon: '<line x1="4" y1="18" x2="20" y2="6"/>' },
+        { type: 'include', label: '«include»', sub: 'Base ➔ Incluído (obrigatório)', icon: '<line x1="4" y1="18" x2="20" y2="6" stroke-dasharray="3 2"/><polyline points="14 6 20 6 20 12"/>' },
+        { type: 'extend', label: '«extend»', sub: 'Extensor ➔ Base (opcional)', icon: '<line x1="4" y1="18" x2="20" y2="6" stroke-dasharray="3 2"/><polyline points="14 6 20 6 20 12"/>' }
+      ],
+      hint: `<strong>Regra UML (Include × Extend):</strong>
+        • <b>«include»</b>: seta sai do <u>Base</u> para o <u>Incluído</u> (sempre executado).<br>
+        • <b>«extend»</b>: seta sai da <u>Extensão</u> para o <u>Base</u> (execução opcional/condicional).`
+    },
+    class: {
+      elements: [
+        { type: 'class', label: 'Classe UML', sub: 'Atributos e operações', icon: '<rect x="4" y="4" width="16" height="16" rx="2"/><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="14" x2="20" y2="14"/>' },
+        { type: 'interface', label: 'Interface', sub: 'Contrato «interface»', icon: '<rect x="4" y="4" width="16" height="16" rx="2" stroke-dasharray="3 2"/><line x1="4" y1="10" x2="20" y2="10"/>' }
+      ],
+      relations: [
+        { type: 'association', label: 'Associação', sub: 'Vínculo estrutural (1..*)', icon: '<line x1="4" y1="18" x2="20" y2="6"/>' },
+        { type: 'inheritance', label: 'Herança', sub: 'Subclasse ➔ Superclasse', icon: '<line x1="4" y1="18" x2="15" y2="9"/><polygon points="15,9 20,6 18,12"/>' },
+        { type: 'aggregation', label: 'Agregação', sub: 'Todo ◇— Parte independente', icon: '<polygon points="4,18 8,14 11,17 7,20"/><line x1="11" y1="15" x2="20" y2="6"/>' },
+        { type: 'composition', label: 'Composição', sub: 'Todo ◆— Parte dependente', icon: '<polygon points="4,18 8,14 11,17 7,20" fill="currentColor"/><line x1="11" y1="15" x2="20" y2="6"/>' }
+      ],
+      hint: `<strong>Como usar:</strong>
+        1. Adicione classes e edite atributos (<code>-</code> privado, <code>+</code> público) e métodos.<br>
+        2. Conecte origem e destino para definir herança, agregação ou composição.`
+    }
+  };
+
+  function renderPalette() {
+    const cfg = CONFIG[state.diagramType];
+    const elBox = document.getElementById('palette-elements');
+    const relBox = document.getElementById('palette-relations');
+    document.getElementById('palette-hint').innerHTML = cfg.hint;
+
+    elBox.innerHTML = cfg.elements.map(item => `
+      <button class="pal-btn" type="button" data-add="${item.type}">
+        <span class="pal-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${item.icon}</svg></span>
+        <span>+ ${item.label}<small class="pal-sub">${item.sub}</small></span>
+      </button>
+    `).join('');
+
+    relBox.innerHTML = cfg.relations.map(rel => `
+      <button class="pal-btn ${pendingRelType === rel.type ? 'active' : ''}" type="button" data-rel="${rel.type}">
+        <span class="pal-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${rel.icon}</svg></span>
+        <span>${rel.label}<small class="pal-sub">${rel.sub}</small></span>
+      </button>
+    `).join('');
+
+    elBox.querySelectorAll('[data-add]').forEach(btn => {
+      btn.addEventListener('click', () => addNode(btn.dataset.add));
+    });
+
+    relBox.querySelectorAll('[data-rel]').forEach(btn => {
+      btn.addEventListener('click', () => toggleConnectMode(btn.dataset.rel));
+    });
+  }
+
+  function toggleConnectMode(relType) {
+    if (pendingRelType === relType) {
+      pendingRelType = null;
+      connectSourceId = null;
+      updateStatus('Modo seleção: arraste ou clique para editar', false);
+    } else {
+      pendingRelType = relType;
+      connectSourceId = null;
+      const tip = relType === 'include'
+        ? 'Conectando «include»: clique no Caso de Uso BASE (origem)'
+        : relType === 'extend'
+        ? 'Conectando «extend»: clique no Caso de Uso EXTENSOR (origem)'
+        : `Conectando (${relType}): clique no elemento de ORIGEM`;
+      updateStatus(tip, true);
+    }
+    renderPalette();
+  }
+
+  function updateStatus(text, isConnecting) {
+    const pill = document.getElementById('canvas-status');
+    document.getElementById('status-text').textContent = text;
+    pill.classList.toggle('connecting', !!isConnecting);
+  }
+
+  function addNode(type) {
+    pendingRelType = null;
+    connectSourceId = null;
+    renderPalette();
+    updateStatus('Modo seleção: arraste ou clique para editar', false);
+
+    const offset = (state.nodes.length % 6) * 28;
+    let node;
+
+    if (type === 'actor') {
+      node = { id: uid('act'), type: 'actor', name: 'Usuário', x: 110 + offset, y: 170 + offset };
+    } else if (type === 'usecase') {
+      node = { id: uid('uc'), type: 'usecase', name: 'Realizar Operação', extensionPoint: '', x: 370 + offset, y: 160 + offset };
+    } else if (type === 'boundary') {
+      node = { id: uid('bnd'), type: 'boundary', name: 'Sistema Web', x: 230, y: 45, w: 460, h: 490 };
+    } else if (type === 'class') {
+      node = {
+        id: uid('cls'), type: 'class', name: 'NovaClasse',
+        x: 220 + offset, y: 120 + offset,
+        attributes: ['- id: int', '- nome: String'],
+        methods: ['+ salvar(): void']
+      };
+    } else if (type === 'interface') {
+      node = {
+        id: uid('int'), type: 'interface', name: 'IRepositorio',
+        x: 480 + offset, y: 120 + offset,
+        attributes: [],
+        methods: ['+ buscarPorId(id: int): Object']
+      };
+    }
+
+    state.nodes.push(node);
+    selected = { kind: 'node', id: node.id };
+    renderAll();
+  }
+
+  function getNodeBox(n) {
+    if (n.type === 'actor') {
+      return { shape: 'rect', cx: n.x, cy: n.y, w: 62, h: 86 };
+    }
+    if (n.type === 'usecase') {
+      const labelLen = (n.name || '').length;
+      const w = Math.max(154, labelLen * 8.1 + 38);
+      const h = n.extensionPoint ? 70 : 58;
+      return { shape: 'ellipse', cx: n.x, cy: n.y, w, h };
+    }
+    if (n.type === 'boundary') {
+      return { shape: 'rect', cx: n.x + n.w / 2, cy: n.y + n.h / 2, w: n.w, h: n.h };
+    }
+    if (n.type === 'class' || n.type === 'interface') {
+      const lines = [n.name || '', ...(n.attributes || []), ...(n.methods || [])];
+      const maxChars = Math.max(14, ...lines.map(s => s.length));
+      const w = Math.max(180, maxChars * 7.6 + 28);
+      const headerH = n.type === 'interface' ? 44 : 32;
+      const attrH = Math.max(24, (n.attributes?.length || 0) * 19 + 12);
+      const methH = Math.max(24, (n.methods?.length || 0) * 19 + 12);
+      const h = headerH + attrH + methH;
+      return { shape: 'rect', cx: n.x + w / 2, cy: n.y + h / 2, w, h, headerH, attrH, methH };
+    }
+    return { shape: 'rect', cx: n.x, cy: n.y, w: 100, h: 50 };
+  }
+
+  /* Calcula ponto exato de interseção na borda (elipse ou retângulo) */
+  function getBorderPoint(box, targetX, targetY) {
+    const dx = targetX - box.cx;
+    const dy = targetY - box.cy;
+    if (dx === 0 && dy === 0) return { x: box.cx, y: box.cy };
+
+    const rx = box.w / 2;
+    const ry = box.h / 2;
+
+    if (box.shape === 'ellipse') {
+      const angle = Math.atan2(dy, dx);
+      return {
+        x: box.cx + rx * Math.cos(angle),
+        y: box.cy + ry * Math.sin(angle)
+      };
+    } else {
+      const scale = 1 / Math.max(Math.abs(dx) / rx, Math.abs(dy) / ry);
+      return {
+        x: box.cx + dx * scale,
+        y: box.cy + dy * scale
+      };
+    }
+  }
+
+  function renderDiagram() {
+    layerBoundaries.innerHTML = '';
+    layerEdges.innerHTML = '';
+    layerNodes.innerHTML = '';
+
+    state.nodes.filter(n => n.type === 'boundary').forEach(n => renderNode(n, layerBoundaries));
+    state.edges.forEach(edge => renderEdge(edge));
+    state.nodes.filter(n => n.type !== 'boundary').forEach(n => renderNode(n, layerNodes));
+  }
+
+  function renderAll() {
+    renderDiagram();
+    renderProperties();
+  }
+
+  function svgEl(tag, attrs = {}) {
+    const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+    return el;
+  }
+
+  function renderNode(n, targetLayer) {
+    const isSel = selected && selected.kind === 'node' && selected.id === n.id;
+    const g = svgEl('g', {
+      class: `uml-node ${isSel ? 'selected' : ''}`,
+      'data-id': n.id
+    });
+
+    if (n.type === 'actor') {
+      g.appendChild(svgEl('rect', { x: n.x - 32, y: n.y - 42, width: 64, height: 88, fill: 'transparent', class: 'sel-ring', rx: 8 }));
+      g.appendChild(svgEl('circle', { cx: n.x, cy: n.y - 26, r: 11, class: 'uml-shape-fill' }));
+      g.appendChild(svgEl('path', {
+        d: `M${n.x} ${n.y - 15} V${n.y + 10} M${n.x - 18} ${n.y - 4} H${n.x + 18} M${n.x} ${n.y + 10} L${n.x - 14} ${n.y + 28} M${n.x} ${n.y + 10} L${n.x + 14} ${n.y + 28}`,
+        stroke: 'var(--text)', 'stroke-width': 2, fill: 'none', 'stroke-linecap': 'round'
+      }));
+      const txt = svgEl('text', { x: n.x, y: n.y + 44, 'text-anchor': 'middle', class: 'uml-text uml-text-bold' });
+      txt.textContent = n.name;
+      g.appendChild(txt);
+    }
+
+    else if (n.type === 'usecase') {
+      const box = getNodeBox(n);
+      g.appendChild(svgEl('ellipse', {
+        cx: n.x, cy: n.y, rx: box.w / 2, ry: box.h / 2,
+        class: 'uml-shape-fill sel-ring'
+      }));
+
+      if (n.extensionPoint) {
+        const title = svgEl('text', { x: n.x, y: n.y - 8, 'text-anchor': 'middle', class: 'uml-text uml-text-bold' });
+        title.textContent = n.name;
+        g.appendChild(title);
+
+        g.appendChild(svgEl('line', {
+          x1: n.x - box.w * 0.36, y1: n.y + 1,
+          x2: n.x + box.w * 0.36, y2: n.y + 1,
+          stroke: 'var(--border)', 'stroke-width': 1.2
+        }));
+
+        const ep = svgEl('text', { x: n.x, y: n.y + 16, 'text-anchor': 'middle', class: 'uml-text uml-text-muted' });
+        ep.textContent = `ep: ${n.extensionPoint}`;
+        g.appendChild(ep);
+      } else {
+        const txt = svgEl('text', { x: n.x, y: n.y + 4, 'text-anchor': 'middle', class: 'uml-text uml-text-bold' });
+        txt.textContent = n.name;
+        g.appendChild(txt);
+      }
+    }
+
+    else if (n.type === 'boundary') {
+      g.appendChild(svgEl('rect', {
+        x: n.x, y: n.y, width: n.w, height: n.h, rx: 12,
+        class: 'uml-boundary-fill sel-ring'
+      }));
+      const txt = svgEl('text', { x: n.x + n.w / 2, y: n.y + 22, 'text-anchor': 'middle', class: 'uml-text uml-text-bold' });
+      txt.textContent = n.name;
+      g.appendChild(txt);
+    }
+
+    else if (n.type === 'class' || n.type === 'interface') {
+      const box = getNodeBox(n);
+      g.appendChild(svgEl('rect', {
+        x: n.x, y: n.y, width: box.w, height: box.h, rx: 6,
+        class: 'uml-shape-fill sel-ring'
+      }));
+
+      if (n.type === 'interface') {
+        const stereo = svgEl('text', { x: n.x + box.w / 2, y: n.y + 16, 'text-anchor': 'middle', class: 'uml-text uml-text-muted' });
+        stereo.textContent = '«interface»';
+        g.appendChild(stereo);
+        const title = svgEl('text', { x: n.x + box.w / 2, y: n.y + 33, 'text-anchor': 'middle', class: 'uml-text uml-text-bold' });
+        title.textContent = n.name;
+        g.appendChild(title);
+      } else {
+        const title = svgEl('text', { x: n.x + box.w / 2, y: n.y + 21, 'text-anchor': 'middle', class: 'uml-text uml-text-bold' });
+        title.textContent = n.name;
+        g.appendChild(title);
+      }
+
+      const y1 = n.y + box.headerH;
+      g.appendChild(svgEl('line', { x1: n.x, y1: y1, x2: n.x + box.w, y2: y1, stroke: 'var(--text)', 'stroke-width': 1.4 }));
+
+      (n.attributes || []).forEach((attr, idx) => {
+        const t = svgEl('text', { x: n.x + 10, y: y1 + 17 + idx * 19, class: 'uml-text' });
+        t.textContent = attr;
+        g.appendChild(t);
+      });
+
+      const y2 = y1 + box.attrH;
+      g.appendChild(svgEl('line', { x1: n.x, y1: y2, x2: n.x + box.w, y2: y2, stroke: 'var(--text)', 'stroke-width': 1.4 }));
+
+      (n.methods || []).forEach((meth, idx) => {
+        const t = svgEl('text', { x: n.x + 10, y: y2 + 17 + idx * 19, class: 'uml-text' });
+        t.textContent = meth;
+        g.appendChild(t);
+      });
+    }
+
+    g.addEventListener('mousedown', e => handleNodeMouseDown(e, n));
+    targetLayer.appendChild(g);
+  }
+
+  function renderEdge(edge) {
+    const src = state.nodes.find(n => n.id === edge.from);
+    const dst = state.nodes.find(n => n.id === edge.to);
+    if (!src || !dst) return;
+
+    const b1 = getNodeBox(src);
+    const b2 = getNodeBox(dst);
+
+    const p1 = getBorderPoint(b1, b2.cx, b2.cy);
+    const p2 = getBorderPoint(b2, b1.cx, b1.cy);
+
+    const isSel = selected && selected.kind === 'edge' && selected.id === edge.id;
+    const strokeColor = isSel ? 'var(--brand)' : 'var(--text)';
+
+    const g = svgEl('g', {
+      class: `uml-edge ${isSel ? 'selected' : ''}`
+    });
+
+    const lineAttrs = {
+      x1: p1.x, y1: p1.y, x2: p2.x, y2: p2.y,
+      stroke: strokeColor,
+      'stroke-width': isSel ? 2.4 : 1.8,
+      class: 'edge-visible'
+    };
+
+    if (edge.type === 'include' || edge.type === 'extend') {
+      lineAttrs['stroke-dasharray'] = '6 4';
+      lineAttrs['marker-end'] = isSel ? 'url(#arrow-open-brand)' : 'url(#arrow-open)';
+    } else if (edge.type === 'inheritance') {
+      lineAttrs['marker-end'] = 'url(#arrow-inherit)';
+    } else if (edge.type === 'aggregation') {
+      lineAttrs['marker-start'] = 'url(#diamond-agg)';
+    } else if (edge.type === 'composition') {
+      lineAttrs['marker-start'] = 'url(#diamond-comp)';
+    }
+
+    // Área invisível de clique ampliada
+    g.appendChild(svgEl('line', { x1: p1.x, y1: p1.y, x2: p2.x, y2: p2.y, stroke: 'transparent', 'stroke-width': 16 }));
+    g.appendChild(svgEl('line', lineAttrs));
+
+    // Texto do estereótipo / rótulo com fundo limpo (pill) para não ser cortado pela linha
+    let displayLabel = '';
+    if (edge.type === 'include') {
+      displayLabel = edge.label && edge.label !== '<<include>>' ? `«include» ${edge.label}` : '«include»';
+    } else if (edge.type === 'extend') {
+      displayLabel = edge.label && edge.label !== '<<extend>>' ? `«extend» ${edge.label}` : '«extend»';
+    } else {
+      displayLabel = edge.label || '';
+    }
+
+    if (displayLabel) {
+      const mx = (p1.x + p2.x) / 2;
+      const my = (p1.y + p2.y) / 2;
+      const pillW = displayLabel.length * 6.8 + 16;
+      const pillH = 20;
+
+      g.appendChild(svgEl('rect', {
+        x: mx - pillW / 2,
+        y: my - pillH / 2,
+        width: pillW,
+        height: pillH,
+        rx: 6,
+        fill: 'var(--surface)',
+        stroke: isSel ? 'var(--brand)' : 'var(--border)',
+        'stroke-width': 1
+      }));
+
+      const txt = svgEl('text', {
+        x: mx,
+        y: my + 4,
+        'text-anchor': 'middle',
+        class: (edge.type === 'include' || edge.type === 'extend') ? 'uml-text uml-stereo' : 'uml-text uml-text-muted'
+      });
+      txt.textContent = displayLabel;
+      g.appendChild(txt);
+    }
+
+    // Condição opcional do <<extend>> exibida perto da seta
+    if (edge.type === 'extend' && edge.condition) {
+      const mx = (p1.x + p2.x) / 2;
+      const my = (p1.y + p2.y) / 2 + 18;
+      const condTxt = svgEl('text', { x: mx, y: my, 'text-anchor': 'middle', class: 'uml-text uml-text-muted' });
+      condTxt.textContent = `[${edge.condition}]`;
+      g.appendChild(condTxt);
+    }
+
+    if (edge.cardFrom) {
+      const c1 = svgEl('text', { x: p1.x + 12, y: p1.y - 8, class: 'uml-text uml-text-bold' });
+      c1.textContent = edge.cardFrom;
+      g.appendChild(c1);
+    }
+    if (edge.cardTo) {
+      const c2 = svgEl('text', { x: p2.x - 16, y: p2.y - 8, class: 'uml-text uml-text-bold' });
+      c2.textContent = edge.cardTo;
+      g.appendChild(c2);
+    }
+
+    g.addEventListener('mousedown', e => {
+      e.stopPropagation();
+      selected = { kind: 'edge', id: edge.id };
+      renderAll();
+    });
+
+    layerEdges.appendChild(g);
+  }
+
+  let draggingNode = null;
+  let dragOffset = { x: 0, y: 0 };
+
+  function getSvgPoint(evt) {
+    const pt = svg.createSVGPoint();
+    pt.x = evt.clientX;
+    pt.y = evt.clientY;
+    return pt.matrixTransform(svg.getScreenCTM().inverse());
+  }
+
+  function handleNodeMouseDown(e, node) {
+    e.stopPropagation();
+
+    if (pendingRelType) {
+      if (!connectSourceId) {
+        connectSourceId = node.id;
+        selected = { kind: 'node', id: node.id };
+        const nextTip = pendingRelType === 'include'
+          ? `Base "${node.name}" selecionada. Clique agora no Caso de Uso INCLUÍDO (destino)`
+          : pendingRelType === 'extend'
+          ? `Extensor "${node.name}" selecionado. Clique agora no Caso de Uso BASE (destino)`
+          : `Origem "${node.name}" selecionada. Agora clique no DESTINO`;
+        updateStatus(nextTip, true);
+        renderAll();
+      } else if (connectSourceId !== node.id) {
+        const newEdge = {
+          id: uid('rel'),
+          type: pendingRelType,
+          from: connectSourceId,
+          to: node.id,
+          label: '',
+          condition: '',
+          cardFrom: state.diagramType === 'class' && pendingRelType === 'association' ? '1' : '',
+          cardTo: state.diagramType === 'class' && pendingRelType === 'association' ? '0..*' : ''
+        };
+        state.edges.push(newEdge);
+        selected = { kind: 'edge', id: newEdge.id };
+        pendingRelType = null;
+        connectSourceId = null;
+        updateStatus('Relacionamento criado!', false);
+        renderPalette();
+        renderAll();
+      }
+      return;
+    }
+
+    const changedSelection = !selected || selected.kind !== 'node' || selected.id !== node.id;
+    selected = { kind: 'node', id: node.id };
+    draggingNode = node;
+    const p = getSvgPoint(e);
+    dragOffset.x = p.x - node.x;
+    dragOffset.y = p.y - node.y;
+
+    if (changedSelection) {
+      renderAll();
+    } else {
+      renderDiagram();
+    }
+  }
+
+  window.addEventListener('mousemove', e => {
+    if (!draggingNode) return;
+    const p = getSvgPoint(e);
+    draggingNode.x = Math.round(p.x - dragOffset.x);
+    draggingNode.y = Math.round(p.y - dragOffset.y);
+    renderDiagram();
+  });
+
+  window.addEventListener('mouseup', () => {
+    draggingNode = null;
+  });
+
+  svg.addEventListener('mousedown', () => {
+    selected = null;
+    if (pendingRelType) {
+      pendingRelType = null;
+      connectSourceId = null;
+      updateStatus('Modo seleção: arraste ou clique para editar', false);
+      renderPalette();
+    }
+    renderAll();
+  });
+
+  /* ===================== PAINEL DE PROPRIEDADES ===================== */
+  function renderProperties() {
+    const box = document.getElementById('props-content');
+
+    if (!selected) {
+      box.innerHTML = `
+        <div class="form-group">
+          <label>Título do Diagrama</label>
+          <input class="form-control" id="prop-diag-title" value="${escapeHtml(state.title)}">
+        </div>
+        <div class="empty-props" style="padding:1.2rem .5rem">
+          Clique em um elemento ou seta no quadro para editar suas propriedades, ou use os botões ao topo para exportar/importar <strong>.json</strong>.
+        </div>`;
+      document.getElementById('prop-diag-title').addEventListener('input', e => {
+        state.title = e.target.value;
+      });
+      return;
+    }
+
+    if (selected.kind === 'node') {
+      const n = state.nodes.find(item => item.id === selected.id);
+      if (!n) return;
+
+      let extraHtml = '';
+      if (n.type === 'usecase') {
+        extraHtml = `
+          <div class="form-group">
+            <label>Ponto de Extensão (Opcional)</label>
+            <input class="form-control" id="prop-ext-point" value="${escapeHtml(n.extensionPoint || '')}" placeholder="Ex.: pagamento com atraso">
+          </div>`;
+      } else if (n.type === 'boundary') {
+        extraHtml = `
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:.5rem;">
+            <div class="form-group">
+              <label>Largura (px)</label>
+              <input type="number" class="form-control" id="prop-w" value="${n.w}">
+            </div>
+            <div class="form-group">
+              <label>Altura (px)</label>
+              <input type="number" class="form-control" id="prop-h" value="${n.h}">
+            </div>
+          </div>`;
+      } else if (n.type === 'class' || n.type === 'interface') {
+        extraHtml = `
+          <div class="form-group">
+            <label>Atributos (1 por linha)</label>
+            <textarea class="form-control" id="prop-attrs" placeholder="- nome: String">${escapeHtml((n.attributes || []).join('\n'))}</textarea>
+          </div>
+          <div class="form-group">
+            <label>Métodos (1 por linha)</label>
+            <textarea class="form-control" id="prop-meths" placeholder="+ calcular(): double">${escapeHtml((n.methods || []).join('\n'))}</textarea>
+          </div>`;
+      }
+
+      box.innerHTML = `
+        <div class="form-group">
+          <label>Tipo do Elemento</label>
+          <input class="form-control" value="${n.type.toUpperCase()}" disabled>
+        </div>
+        <div class="form-group">
+          <label>Nome / Rótulo</label>
+          <input class="form-control" id="prop-name" value="${escapeHtml(n.name)}">
+        </div>
+        ${extraHtml}
+        <button class="btn-danger" id="btn-delete-item" type="button">Excluir Elemento</button>
+      `;
+
+      document.getElementById('prop-name').addEventListener('input', e => {
+        n.name = e.target.value;
+        renderDiagram();
+      });
+
+      if (n.type === 'usecase') {
+        document.getElementById('prop-ext-point').addEventListener('input', e => {
+          n.extensionPoint = e.target.value;
+          renderDiagram();
+        });
+      }
+      if (n.type === 'boundary') {
+        document.getElementById('prop-w').addEventListener('input', e => {
+          n.w = Math.max(120, +e.target.value || 300);
+          renderDiagram();
+        });
+        document.getElementById('prop-h').addEventListener('input', e => {
+          n.h = Math.max(120, +e.target.value || 300);
+          renderDiagram();
+        });
+      }
+      if (n.type === 'class' || n.type === 'interface') {
+        document.getElementById('prop-attrs').addEventListener('input', e => {
+          n.attributes = e.target.value.split('\n').filter(l => l.trim() !== '');
+          renderDiagram();
+        });
+        document.getElementById('prop-meths').addEventListener('input', e => {
+          n.methods = e.target.value.split('\n').filter(l => l.trim() !== '');
+          renderDiagram();
+        });
+      }
+
+      document.getElementById('btn-delete-item').addEventListener('click', () => {
+        state.nodes = state.nodes.filter(item => item.id !== n.id);
+        state.edges = state.edges.filter(ed => ed.from !== n.id && ed.to !== n.id);
+        selected = null;
+        renderAll();
+      });
+    }
+
+    else if (selected.kind === 'edge') {
+      const edge = state.edges.find(item => item.id === selected.id);
+      if (!edge) return;
+
+      const srcNode = state.nodes.find(n => n.id === edge.from);
+      const dstNode = state.nodes.find(n => n.id === edge.to);
+
+      let semanticaNote = '';
+      if (edge.type === 'include') {
+        semanticaNote = `<div class="uml-rule-note"><strong>«include» (Inclusão Obrigatória):</strong><br><b>${escapeHtml(srcNode?.name || '')}</b> sempre inclui <b>${escapeHtml(dstNode?.name || '')}</b>.</div>`;
+      } else if (edge.type === 'extend') {
+        semanticaNote = `<div class="uml-rule-note"><strong>«extend» (Extensão Opcional):</strong><br><b>${escapeHtml(srcNode?.name || '')}</b> estende o comportamento de <b>${escapeHtml(dstNode?.name || '')}</b> sob condição.</div>`;
+      }
+
+      box.innerHTML = `
+        <div class="form-group">
+          <label>Tipo de Relacionamento</label>
+          <select class="form-control" id="prop-edge-type">
+            ${CONFIG[state.diagramType].relations.map(r => `<option value="${r.type}" ${edge.type === r.type ? 'selected' : ''}>${r.label}</option>`).join('')}
+          </select>
+        </div>
+        ${semanticaNote}
+        ${edge.type === 'extend' ? `
+        <div class="form-group">
+          <label>Condição da Extensão [opcional]</label>
+          <input class="form-control" id="prop-edge-cond" value="${escapeHtml(edge.condition || '')}" placeholder="Ex.: diasAtraso > 0">
+        </div>` : ''}
+        <div class="form-group">
+          <label>Rótulo Adicional (Opcional)</label>
+          <input class="form-control" id="prop-edge-label" value="${escapeHtml(edge.label || '')}" placeholder="${edge.type === 'include' || edge.type === 'extend' ? 'Já exibe «' + edge.type + '» automaticamente' : 'Ex.: realiza'}">
+        </div>
+        ${state.diagramType === 'class' ? `
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:.5rem;">
+          <div class="form-group">
+            <label>Card. Origem</label>
+            <input class="form-control" id="prop-card-from" value="${escapeHtml(edge.cardFrom || '')}" placeholder="1">
+          </div>
+          <div class="form-group">
+            <label>Card. Destino</label>
+            <input class="form-control" id="prop-card-to" value="${escapeHtml(edge.cardTo || '')}" placeholder="0..*">
+          </div>
+        </div>` : ''}
+        <button class="btn-secondary" id="btn-swap-edge" type="button">⇄ Inverter Direção da Seta</button>
+        <button class="btn-danger" id="btn-delete-edge" type="button">Excluir Conexão</button>
+      `;
+
+      document.getElementById('prop-edge-type').addEventListener('change', e => {
+        edge.type = e.target.value;
+        edge.label = '';
+        renderAll();
+      });
+
+      if (edge.type === 'extend') {
+        document.getElementById('prop-edge-cond').addEventListener('input', e => {
+          edge.condition = e.target.value;
+          renderDiagram();
+        });
+      }
+
+      document.getElementById('prop-edge-label').addEventListener('input', e => {
+        edge.label = e.target.value;
+        renderDiagram();
+      });
+
+      if (state.diagramType === 'class') {
+        document.getElementById('prop-card-from').addEventListener('input', e => { edge.cardFrom = e.target.value; renderDiagram(); });
+        document.getElementById('prop-card-to').addEventListener('input', e => { edge.cardTo = e.target.value; renderDiagram(); });
+      }
+
+      document.getElementById('btn-swap-edge').addEventListener('click', () => {
+        const tmp = edge.from;
+        edge.from = edge.to;
+        edge.to = tmp;
+        renderAll();
+      });
+
+      document.getElementById('btn-delete-edge').addEventListener('click', () => {
+        state.edges = state.edges.filter(item => item.id !== edge.id);
+        selected = null;
+        renderAll();
+      });
+    }
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));
+  }
+
+  function loadSample(type) {
+    selected = null;
+    pendingRelType = null;
+    connectSourceId = null;
+
+    if (type === 'usecase') {
+      state = {
+        diagramType: 'usecase',
+        title: 'Sistema de Biblioteca (Casos de Uso)',
+        nodes: [
+          { id: 'bnd_1', type: 'boundary', name: 'Sistema de Biblioteca', x: 215, y: 35, w: 500, h: 525 },
+          { id: 'act_1', type: 'actor', name: 'Leitor', x: 100, y: 185 },
+          { id: 'act_2', type: 'actor', name: 'Bibliotecário', x: 820, y: 310 },
+          { id: 'uc_1', type: 'usecase', name: 'Consultar Acervo', extensionPoint: '', x: 350, y: 105 },
+          { id: 'uc_2', type: 'usecase', name: 'Emprestar Livro', extensionPoint: '', x: 350, y: 225 },
+          { id: 'uc_3', type: 'usecase', name: 'Validar Pendências', extensionPoint: '', x: 590, y: 225 },
+          { id: 'uc_4', type: 'usecase', name: 'Devolver Livro', extensionPoint: 'atraso', x: 350, y: 385 },
+          { id: 'uc_5', type: 'usecase', name: 'Calcular Multa', extensionPoint: '', x: 595, y: 485 }
+        ],
+        edges: [
+          { id: 'r1', type: 'association', from: 'act_1', to: 'uc_1', label: '' },
+          { id: 'r2', type: 'association', from: 'act_1', to: 'uc_2', label: '' },
+          { id: 'r3', type: 'association', from: 'act_2', to: 'uc_2', label: '' },
+          { id: 'r4', type: 'association', from: 'act_2', to: 'uc_4', label: '' },
+          { id: 'r5', type: 'include', from: 'uc_2', to: 'uc_3', label: '' },
+          { id: 'r6', type: 'extend', from: 'uc_5', to: 'uc_4', label: '', condition: 'diasAtraso > 0' }
+        ]
+      };
+    } else {
+      state = {
+        diagramType: 'class',
+        title: 'Sistema de Pedidos (Classes)',
+        nodes: [
+          {
+            id: 'cls_1', type: 'class', name: 'Cliente', x: 80, y: 110,
+            attributes: ['- id: int', '- nome: String', '- cpf: String'],
+            methods: ['+ cadastrar(): void', '+ consultarPedidos(): List']
+          },
+          {
+            id: 'cls_2', type: 'class', name: 'Pedido', x: 380, y: 110,
+            attributes: ['- numero: int', '- data: Date', '- valorTotal: double'],
+            methods: ['+ calcularTotal(): double', '+ finalizar(): boolean']
+          },
+          {
+            id: 'cls_3', type: 'class', name: 'ItemPedido', x: 660, y: 120,
+            attributes: ['- quantidade: int', '- precoUnitario: double'],
+            methods: ['+ subtotal(): double']
+          },
+          {
+            id: 'cls_4', type: 'class', name: 'ClienteVIP', x: 80, y: 360,
+            attributes: ['- descontoPadrao: double'],
+            methods: ['+ aplicarCashback(): void']
+          }
+        ],
+        edges: [
+          { id: 'e1', type: 'association', from: 'cls_1', to: 'cls_2', label: 'realiza', cardFrom: '1', cardTo: '0..*' },
+          { id: 'e2', type: 'composition', from: 'cls_2', to: 'cls_3', label: 'contém', cardFrom: '1', cardTo: '1..*' },
+          { id: 'e3', type: 'inheritance', from: 'cls_4', to: 'cls_1', label: '', cardFrom: '', cardTo: '' }
+        ]
+      };
+    }
+
+    syncModeButtons();
+    renderPalette();
+    renderAll();
+  }
+
+  function syncModeButtons() {
+    document.getElementById('btn-mode-usecase').classList.toggle('active', state.diagramType === 'usecase');
+    document.getElementById('btn-mode-class').classList.toggle('active', state.diagramType === 'class');
+  }
+
+  function getExportPayload() {
+    return {
+      schema: 'ifms-uml-model-v1',
+      exportedAt: new Date().toISOString(),
+      diagramType: state.diagramType,
+      title: state.title,
+      nodes: state.nodes,
+      edges: state.edges
+    };
+  }
+
+  function loadFromJsonObject(data) {
+    if (!data || !Array.isArray(data.nodes) || !Array.isArray(data.edges)) {
+      throw new Error('Estrutura JSON inválida: esperado "nodes" e "edges".');
+    }
+    state = {
+      diagramType: data.diagramType === 'class' ? 'class' : 'usecase',
+      title: data.title || 'Diagrama Importado',
+      nodes: data.nodes,
+      edges: data.edges
+    };
+    selected = null;
+    pendingRelType = null;
+    connectSourceId = null;
+    syncModeButtons();
+    renderPalette();
+    renderAll();
+  }
+
+  document.getElementById('btn-export-json').addEventListener('click', () => {
+    const jsonStr = JSON.stringify(getExportPayload(), null, 2);
+    const blob = new Blob([jsonStr], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const slug = (state.title || 'diagrama-uml').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    a.href = url;
+    a.download = `${slug}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('Arquivo .json exportado com sucesso!');
+  });
+
+  document.getElementById('file-import').addEventListener('change', e => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      try {
+        const parsed = JSON.parse(ev.target.result);
+        loadFromJsonObject(parsed);
+        showToast(`Diagrama "${state.title}" carregado!`);
+      } catch (err) {
+        alert('Erro ao ler o arquivo JSON: ' + err.message);
+      }
+      e.target.value = '';
+    };
+    reader.readAsText(file);
+  });
+
+  const modal = document.getElementById('json-modal');
+  const jsonTextarea = document.getElementById('json-textarea');
+
+  document.getElementById('btn-view-json').addEventListener('click', () => {
+    jsonTextarea.value = JSON.stringify(getExportPayload(), null, 2);
+    modal.classList.add('open');
+  });
+  document.getElementById('btn-close-modal').addEventListener('click', () => modal.classList.remove('open'));
+  modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('open'); });
+
+  document.getElementById('btn-copy-json').addEventListener('click', () => {
+    navigator.clipboard.writeText(jsonTextarea.value);
+    showToast('JSON copiado para a área de transferência!');
+  });
+
+  document.getElementById('btn-apply-json').addEventListener('click', () => {
+    try {
+      const parsed = JSON.parse(jsonTextarea.value);
+      loadFromJsonObject(parsed);
+      modal.classList.remove('open');
+      showToast('Diagrama atualizado a partir do JSON!');
+    } catch (err) {
+      alert('JSON inválido: ' + err.message);
+    }
+  });
+
+  document.getElementById('btn-export-png').addEventListener('click', () => {
+    const clone = svg.cloneNode(true);
+    const styles = getComputedStyle(document.documentElement);
+    const bg = styles.getPropertyValue('--surface').trim() || '#ffffff';
+    const fg = styles.getPropertyValue('--text').trim() || '#111a2b';
+    const muted = styles.getPropertyValue('--muted').trim() || '#5b6b82';
+    const border = styles.getPropertyValue('--border').trim() || '#dce3ef';
+
+    let xml = new XMLSerializer().serializeToString(clone)
+      .replace(/var\(--surface\)/g, bg)
+      .replace(/var\(--text\)/g, fg)
+      .replace(/var\(--muted\)/g, muted)
+      .replace(/var\(--border\)/g, border)
+      .replace(/var\(--brand\)/g, '#4f46e5')
+      .replace(/context-stroke/g, fg);
+
+    const img = new Image();
+    const svgBlob = new Blob([xml], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(svgBlob);
+
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 1840;
+      canvas.height = 1200;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(url);
+
+      const a = document.createElement('a');
+      a.download = 'diagrama-uml.png';
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+      showToast('Imagem PNG salva!');
+    };
+    img.src = url;
+  });
+
+  document.getElementById('btn-mode-usecase').addEventListener('click', () => {
+    if (state.diagramType === 'usecase') return;
+    loadSample('usecase');
+  });
+
+  document.getElementById('btn-mode-class').addEventListener('click', () => {
+    if (state.diagramType === 'class') return;
+    loadSample('class');
+  });
+
+  document.getElementById('btn-load-sample').addEventListener('click', () => {
+    loadSample(state.diagramType);
+    showToast('Exemplo padrão restaurado.');
+  });
+
+  document.getElementById('btn-clear').addEventListener('click', () => {
+    state.nodes = [];
+    state.edges = [];
+    selected = null;
+    renderAll();
+    showToast('Quadro limpo.');
+  });
+
+  loadSample('usecase');
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,396 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Educação Digital: Moodle — IFMS · Professor Junior</title><meta name="description" content="Material didático sobre Ambiente Virtual de Aprendizagem, Moodle, comunicação, atividades e acompanhamento acadêmico."><style>
+  /* ===================== TOKENS ===================== */
+  :root{
+    --bg:            #f4f6fb;
+    --surface:       #ffffff;
+    --text:          #111a2b;
+    --muted:         #5b6b82;
+    --border:        #e2e8f2;
+    --brand:         #4f46e5;
+    --brand-2:       #0ea5e9;
+    --brand-soft:    rgba(79,70,229,.10);
+    --shadow:        0 1px 2px rgba(16,24,40,.04), 0 8px 24px rgba(16,24,40,.06);
+    --shadow-hover:  0 2px 4px rgba(16,24,40,.06), 0 18px 40px rgba(79,70,229,.18);
+    --radius:        18px;
+    --code-bg:       #0f172a;
+    --code-text:     #e2e8f0;
+  }
+  html[data-theme="dark"]{
+    --bg:            #0b1020;
+    --surface:       #141c33;
+    --text:          #e8edf9;
+    --muted:         #9aa9c4;
+    --border:        #26314f;
+    --brand:         #8b8cf7;
+    --brand-2:       #38bdf8;
+    --brand-soft:    rgba(139,140,247,.16);
+    --shadow:        0 1px 2px rgba(0,0,0,.45), 0 8px 24px rgba(0,0,0,.35);
+    --shadow-hover:  0 2px 6px rgba(0,0,0,.5), 0 18px 40px rgba(56,189,248,.20);
+    --code-bg:       #0a1124;
+    --code-text:     #dbe4f5;
+  }
+
+  /* ===================== BASE ===================== */
+  *,*::before,*::after{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  body{
+    margin:0;
+    font-family:"Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    color:var(--text);
+    background:
+      radial-gradient(900px 520px at 88% -10%, var(--brand-soft), transparent 60%),
+      radial-gradient(700px 420px at -10% 8%, rgba(14,165,233,.12), transparent 60%),
+      var(--bg);
+    background-attachment:fixed;
+    line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+    transition:background-color .3s ease, color .3s ease;
+  }
+  .container{ width:min(1120px, 100% - 2.5rem); margin-inline:auto; }
+  a{ color:inherit; text-decoration:none; }
+  section[id]{ scroll-margin-top:100px; }
+  h2,h3{ letter-spacing:-.02em; }
+
+  /* ===================== TOPBAR ===================== */
+  .topbar{
+    position:sticky; top:0; z-index:60;
+    background:color-mix(in srgb, var(--bg) 82%, transparent);
+    backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--border);
+  }
+  .topbar-inner{ display:flex; align-items:center; justify-content:space-between; gap:.75rem; padding:.65rem 0; }
+  .brand{ display:inline-flex; align-items:center; gap:.6rem; font-weight:700; font-size:.96rem; white-space:nowrap; }
+  .brand-mark{
+    display:grid; place-items:center; width:38px; height:38px; border-radius:12px;
+    background:linear-gradient(135deg, var(--brand), var(--brand-2));
+    color:#fff; font-size:.9rem; font-weight:800;
+    box-shadow:0 8px 20px rgba(79,70,229,.35);
+    flex:0 0 auto;
+  }
+  .topbar-actions{ display:flex; align-items:center; gap:.5rem; }
+  .nav{ display:flex; gap:.05rem; margin-right:.35rem; }
+  .nav a{
+    padding:.42rem .55rem; border-radius:10px; font-size:.8rem; font-weight:600;
+    color:var(--muted); transition:background-color .2s, color .2s; white-space:nowrap;
+  }
+  .nav a:hover{ background:var(--brand-soft); color:var(--brand); }
+
+  .theme-toggle{
+    display:grid; place-items:center;
+    width:40px; height:40px; border-radius:12px; flex:0 0 auto;
+    border:1px solid var(--border); background:var(--surface); color:var(--muted);
+    cursor:pointer; transition:border-color .2s, color .2s, transform .2s;
+  }
+  .theme-toggle:hover{ color:var(--brand); border-color:var(--brand); transform:translateY(-1px); }
+  .theme-toggle svg{ width:19px; height:19px; }
+  .icon-moon{ display:none; }
+  html[data-theme="dark"] .icon-moon{ display:block; }
+  html[data-theme="dark"] .icon-sun{ display:none; }
+  #fs-btn .icon-collapse{ display:none; }
+  #fs-btn.is-fs .icon-collapse{ display:block; }
+  #fs-btn.is-fs .icon-expand{ display:none; }
+
+  .action-btn{
+    display:inline-flex; align-items:center; gap:.45rem;
+    padding:.55rem .95rem; border-radius:12px; border:0;
+    background:linear-gradient(135deg, #15803d, #22c55e);
+    color:#fff; font-weight:700; font-size:.85rem; font-family:inherit;
+    cursor:pointer; box-shadow:0 8px 18px rgba(21,128,61,.30);
+    transition:transform .2s, box-shadow .2s;
+    white-space:nowrap;
+  }
+  .action-btn:hover{ transform:translateY(-1px); box-shadow:0 12px 24px rgba(21,128,61,.40); }
+  .action-btn:disabled{ opacity:.8; cursor:progress; transform:none; }
+  .action-btn svg{ width:16px; height:16px; }
+  .spinner{
+    width:14px; height:14px; border-radius:50%; display:inline-block;
+    border:2px solid rgba(255,255,255,.35); border-top-color:#fff;
+    animation:spin .7s linear infinite; vertical-align:-2px;
+  }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+
+  /* ===================== HERO ===================== */
+  .hero{ padding:clamp(2.6rem, 6.5vw, 4.8rem) 0 clamp(1.6rem, 3.5vw, 2.6rem); }
+  .eyebrow{
+    display:inline-block; padding:.4rem .85rem; border-radius:999px;
+    background:var(--brand-soft); color:var(--brand);
+    font-size:.76rem; font-weight:700; letter-spacing:.09em; text-transform:uppercase;
+  }
+  .hero h1{
+    margin:1rem 0 .9rem; font-size:clamp(2rem, 5.2vw, 3.3rem);
+    line-height:1.12; letter-spacing:-.035em; font-weight:800;
+  }
+  .grad{ background:linear-gradient(115deg, var(--brand), var(--brand-2)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .lead{ max-width:66ch; margin:0 0 1.7rem; font-size:clamp(1rem, 1.5vw, 1.1rem); color:var(--muted); }
+  .hero-actions{ display:flex; flex-wrap:wrap; gap:.7rem; }
+
+  .btn{
+    display:inline-flex; align-items:center; gap:.5rem;
+    padding:.75rem 1.25rem; border-radius:12px; font-weight:700; font-size:.92rem;
+    transition:transform .2s, box-shadow .2s, border-color .2s, color .2s;
+  }
+  .btn svg{ width:16px; height:16px; }
+  .btn-primary{ background:linear-gradient(135deg, var(--brand), var(--brand-2)); color:#fff; box-shadow:0 10px 24px rgba(79,70,229,.32); }
+  .btn-primary:hover{ transform:translateY(-2px); box-shadow:0 14px 30px rgba(79,70,229,.42); }
+  .btn-ghost{ background:var(--surface); color:var(--text); border:1px solid var(--border); }
+  .btn-ghost:hover{ transform:translateY(-2px); border-color:var(--brand); color:var(--brand); }
+
+  .chips{ display:flex; flex-wrap:wrap; gap:.5rem; margin-top:1.6rem; }
+  .chip{
+    padding:.34rem .75rem; border-radius:999px;
+    background:var(--surface); border:1px solid var(--border);
+    font-size:.79rem; font-weight:600; color:var(--muted);
+  }
+
+  /* ===================== SEÇÕES ===================== */
+  .section{ padding:clamp(1.8rem, 4vw, 2.8rem) 0; }
+  .section-head{ margin-bottom:1.5rem; }
+  .section-head h2{ margin:0 0 .4rem; font-size:clamp(1.45rem, 2.8vw, 1.95rem); font-weight:800; }
+  .section-head h2::after{
+    content:""; display:block; width:52px; height:4px; margin-top:.7rem; border-radius:999px;
+    background:linear-gradient(90deg, var(--brand), var(--brand-2));
+  }
+  .section-head p{ margin:.85rem 0 0; color:var(--muted); max-width:72ch; }
+
+  .panel{
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--radius); box-shadow:var(--shadow);
+    padding:1.45rem 1.5rem 1.3rem;
+  }
+  .panel + .panel{ margin-top:1.1rem; }
+  .panel h3{ margin:0 0 .8rem; font-size:1.05rem; font-weight:750; }
+
+  .doc-grid{ display:grid; gap:1.1rem; grid-template-columns:1.05fr .95fr; align-items:start; }
+  @media (max-width:900px){ .doc-grid{ grid-template-columns:1fr; } }
+
+  /* listas */
+  .clean{ margin:0; padding:0; list-style:none; display:grid; gap:.7rem; }
+  .clean li{ position:relative; padding-left:1.15rem; color:var(--muted); font-size:.94rem; }
+  .clean li::before{
+    content:""; position:absolute; left:0; top:.6em;
+    width:6px; height:6px; border-radius:50%;
+    background:var(--brand); opacity:.6;
+  }
+  .clean strong{ color:var(--text); }
+
+  /* tabela */
+  .table-wrap{ overflow-x:auto; border-radius:12px; border:1px solid var(--border); }
+  table{ width:100%; border-collapse:collapse; font-size:.88rem; min-width:520px; }
+  th,td{ padding:.65rem .85rem; text-align:left; border-bottom:1px solid var(--border); vertical-align:top; }
+  th{ background:var(--brand-soft); color:var(--brand); font-size:.78rem; text-transform:uppercase; letter-spacing:.06em; }
+  tbody tr:last-child td{ border-bottom:0; }
+  td code{ font-family:"Consolas",monospace; font-size:.85em; color:var(--brand); }
+
+  /* código */
+  pre.code{
+    margin:0; padding:1.1rem 1.15rem; border-radius:14px;
+    background:var(--code-bg); color:var(--code-text);
+    font-family:"Consolas","Fira Code",ui-monospace,Menlo,monospace;
+    font-size:.82rem; line-height:1.62; overflow-x:auto;
+    border:1px solid rgba(148,163,184,.16);
+    tab-size:4;
+  }
+  pre.code code{ font-family:inherit; }
+  .k{ color:#c084fc; }
+  .s{ color:#86efac; }
+  .c{ color:#94a3b8; font-style:italic; }
+  .t{ color:#7dd3fc; }
+  .n{ color:#fcd34d; }
+  .m{ color:#f0abfc; }
+  .a{ color:#fbbf24; }  /* anotação */
+
+  .note{
+    border-left:4px solid var(--brand);
+    background:var(--brand-soft);
+    padding:.85rem 1rem; border-radius:0 12px 12px 0;
+    font-size:.9rem; color:var(--text);
+  }
+  .note strong{ color:var(--brand); }
+  .note.warn{
+    border-left-color:#ef4444;
+    background:rgba(239,68,68,.10);
+  }
+  .note.warn strong{ color:#ef4444; }
+  .note.good{
+    border-left-color:#22c55e;
+    background:rgba(34,197,94,.10);
+  }
+  .note.good strong{ color:#16a34a; }
+
+  kbd{display:inline-block;padding:.12rem .42rem;border:1px solid var(--border);border-bottom-width:2px;border-radius:6px;background:var(--bg);color:var(--text);font:600 .78rem/1.5 "Consolas",monospace;white-space:nowrap}
+
+  /* ===================== DIAGRAMA ===================== */
+  .diagram{
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--radius); box-shadow:var(--shadow);
+    padding:1rem; margin:0; overflow-x:auto;
+  }
+  .diagram svg{ display:block; width:100%; height:auto; min-width:660px; }
+  .diagram figcaption{ margin-top:.7rem; font-size:.82rem; color:var(--muted); }
+  .diagram figcaption strong{ color:var(--text); }
+
+  /* ===================== QUIZ ===================== */
+  .quiz-bar{
+    position:sticky; top:70px; z-index:30;
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:14px; padding:.85rem 1rem; margin-bottom:1.2rem;
+    box-shadow:var(--shadow);
+  }
+  .quiz-bar-info{ display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-bottom:.6rem; font-size:.9rem; color:var(--muted); }
+  .quiz-bar-info strong{ color:var(--brand); font-size:1.05rem; }
+  .quiz-reset{
+    padding:.4rem .85rem; border-radius:9px; border:1px solid var(--border);
+    background:var(--surface); color:var(--muted); font-weight:600;
+    font-size:.8rem; cursor:pointer; font-family:inherit;
+    transition:color .2s, border-color .2s;
+  }
+  .quiz-reset:hover{ color:var(--brand); border-color:var(--brand); }
+  .progress{ height:8px; background:var(--border); border-radius:999px; overflow:hidden; }
+  .progress-fill{
+    height:100%; width:0;
+    background:linear-gradient(90deg, var(--brand), var(--brand-2));
+    border-radius:999px; transition:width .35s ease;
+  }
+
+  .quiz-item{
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:16px; padding:1.15rem 1.25rem; box-shadow:var(--shadow);
+  }
+  .quiz-item + .quiz-item{ margin-top:.9rem; }
+  .quiz-q{ margin:0 0 .9rem; font-weight:600; font-size:.98rem; line-height:1.55; }
+  .quiz-num{
+    display:inline-grid; place-items:center;
+    min-width:28px; height:24px; padding:0 .35rem; border-radius:6px;
+    background:var(--brand-soft); color:var(--brand);
+    font-size:.76rem; font-weight:800; margin-right:.45rem; vertical-align:1px;
+  }
+  .quiz-opts{ display:grid; gap:.55rem; grid-template-columns:1fr 1fr; }
+  .opt{
+    display:flex; align-items:center; gap:.6rem;
+    padding:.65rem .8rem; border-radius:11px;
+    border:1px solid var(--border); background:var(--surface); color:var(--text);
+    font-size:.87rem; text-align:left; cursor:pointer;
+    font-family:inherit; line-height:1.4;
+    transition:border-color .2s, background-color .2s, transform .15s;
+  }
+  .opt:hover:not(.disabled){ border-color:var(--brand); background:var(--brand-soft); transform:translateY(-1px); }
+  .opt-letter{
+    display:inline-grid; place-items:center;
+    width:24px; height:24px; border-radius:7px;
+    background:var(--brand-soft); color:var(--brand);
+    font-weight:800; font-size:.75rem; flex:0 0 auto;
+  }
+  .opt.disabled{ cursor:default; }
+  .opt.correct{ border-color:#22c55e; background:rgba(34,197,94,.12); }
+  .opt.correct .opt-letter{ background:#22c55e; color:#fff; }
+  .opt.wrong{ border-color:#ef4444; background:rgba(239,68,68,.10); }
+  .opt.wrong .opt-letter{ background:#ef4444; color:#fff; }
+  .explanation{
+    display:none; margin:.9rem 0 0;
+    padding:.7rem .9rem; border-radius:10px;
+    background:var(--brand-soft); border-left:3px solid var(--brand);
+    font-size:.85rem; color:var(--text);
+  }
+  .explanation.show{ display:block; }
+  @media (max-width:720px){ .quiz-opts{ grid-template-columns:1fr; } }
+
+  /* footer */
+  .footer{ margin-top:2rem; border-top:1px solid var(--border); padding:1.8rem 0 2.4rem; color:var(--muted); font-size:.86rem; }
+  .footer-inner{ display:flex; flex-wrap:wrap; gap:.6rem 1.5rem; align-items:center; justify-content:space-between; }
+
+  /* animação */
+  .js .reveal{ opacity:0; transform:translateY(16px); }
+  .js .reveal.in{ opacity:1; transform:none; transition:opacity .55s ease, transform .55s cubic-bezier(.22,.75,.35,1); }
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior:auto; }
+    .js .reveal{ opacity:1 !important; transform:none !important; transition:none !important; }
+    *{ animation:none !important; }
+  }
+
+  /* responsivo */
+  @media (max-width:1140px){ .nav{ display:none; } }
+  @media (max-width:900px){ .action-btn span{ display:none; } .action-btn{ padding:.55rem .7rem; } }
+  @media (max-width:560px){
+    .brand-text{ display:none; }
+    .hero-actions .btn{ flex:1 1 100%; justify-content:center; }
+    .quiz-bar{ top:64px; }
+  }
+
+.topic-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+.topic-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:1.15rem;box-shadow:var(--shadow)}
+.topic-card h3{margin:.2rem 0 .5rem}.topic-card p{margin:0;color:var(--muted);font-size:.9rem}
+@media(max-width:850px){.topic-grid{grid-template-columns:1fr 1fr}}@media(max-width:560px){.topic-grid{grid-template-columns:1fr}}
+.browser-window{border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface)}
+.browser-toolbar{padding:.7rem;background:var(--brand-soft);display:flex;gap:.45rem;align-items:center}
+.browser-dot{width:9px;height:9px;border-radius:50%;background:var(--brand)}
+.browser-address{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:7px;padding:.35rem .65rem;color:var(--muted);font-size:.82rem}
+.browser-body{padding:1rem}.url-part{display:inline-block;padding:.45rem .6rem;margin:.2rem;border-radius:8px;background:var(--brand-soft);font-family:monospace;color:var(--brand);font-weight:700}
+
+.browser-diagram{border:1px solid var(--border);border-radius:13px;overflow:hidden;background:var(--surface);position:relative;box-shadow:var(--shadow);margin-top:1rem}
+.bd-tabs{height:42px;background:var(--brand-soft);display:flex;align-items:end;padding:0 .6rem;gap:.35rem;color:var(--muted);font-size:.78rem}.bd-tab{padding:.55rem .8rem;border-radius:8px 8px 0 0;background:var(--surface);border:1px solid var(--border);border-bottom:0}.bd-tab.active{font-weight:700;color:var(--text)}.bd-window-controls{margin-left:auto;align-self:center;padding:0 .5rem}
+.bd-navigation{display:flex;align-items:center;gap:.35rem;padding:.55rem .7rem;border-bottom:1px solid var(--border)}.bd-icon{width:30px;height:30px;border:1px solid var(--border);border-radius:7px;background:var(--surface);color:var(--text);font-size:1rem}.bd-address{flex:1;min-width:0;padding:.48rem .7rem;border:1px solid var(--border);border-radius:20px;background:var(--bg);font-size:.8rem;color:var(--muted);overflow:hidden;white-space:nowrap}.bd-lock{color:#16a34a;margin-right:.35rem}.bd-bookmarks{display:flex;gap:1.1rem;padding:.45rem .9rem;border-bottom:1px solid var(--border);font-size:.72rem;color:var(--muted);overflow:hidden;white-space:nowrap}.bd-page{position:relative;min-height:210px;padding:2rem 1rem;text-align:center;background:linear-gradient(145deg,var(--surface),var(--bg))}.bd-search-logo{font-size:1.35rem;font-weight:800;letter-spacing:.12em;color:var(--brand);margin:.7rem 0}.bd-search-box{max-width:420px;margin:.7rem auto 1.2rem;padding:.75rem 1rem;text-align:left;border:1px solid var(--border);border-radius:25px;background:var(--surface);color:var(--muted);font-size:.85rem;box-shadow:0 3px 12px #0000000b}.bd-page p{font-size:.8rem;color:var(--muted)}.bd-target{position:relative;display:inline-flex;align-items:center}.bd-callout{position:absolute;z-index:4;top:-12px;right:-10px;width:23px;height:23px;display:grid;place-items:center;border-radius:50%;background:#f59e0b;color:#172033;font-weight:800;font-size:.74rem;border:2px solid white;box-shadow:0 2px 6px #0003;line-height:1}.bd-tabs .bd-callout{top:-9px;right:-8px}.bd-address-wrap{position:relative;flex:1;min-width:0}.bd-address-wrap .bd-callout{top:-10px;left:48%;right:auto}.bd-bookmarks .bd-callout{top:-10px;left:50%;right:auto}.bd-page .bd-callout{top:12px;right:12px}.bd-menu-panel{position:absolute;right:8px;top:79px;z-index:5;display:grid;gap:0;min-width:190px;padding:.35rem;background:var(--surface);border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow);text-align:left;font-size:.76rem;color:var(--text)}.bd-menu-panel span{position:relative;display:flex;align-items:center;min-height:35px;padding:.35rem 2rem .35rem .65rem;border-radius:6px;white-space:nowrap}.bd-menu-panel span+span{border-top:1px solid var(--border)}.bd-menu-panel .bd-callout{top:5px;right:5px;width:21px;height:21px}
+
+.bd-legend{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:1rem}.bd-legend button{border:1px solid var(--border);background:var(--bg);color:var(--text);border-radius:20px;padding:.42rem .7rem;font-size:.78rem;cursor:pointer}.bd-legend button.active{background:var(--brand);color:white;border-color:var(--brand)}.bd-explanation{margin-top:.65rem;padding:.8rem 1rem;border-left:4px solid var(--brand);border-radius:8px;background:var(--brand-soft);font-size:.9rem;min-height:52px}
+@media(max-width:560px){.bd-tabs{height:36px}.bd-navigation{gap:.2rem;padding:.4rem}.bd-icon{width:25px;height:27px}.bd-address{font-size:.68rem;padding:.4rem}.bd-bookmarks{gap:.65rem;font-size:.65rem}.bd-page{min-height:190px}.bd-callout{width:21px;height:21px;font-size:.68rem}.bd-legend button{font-size:.72rem}}
+
+.folder-tree{font-size:.95rem;line-height:2}.tree-child{padding-left:1.5rem}.tree-grand{padding-left:3rem}.muted{color:var(--muted);font-size:.88rem}.permission-row{display:flex;gap:.8rem;align-items:flex-start;padding:.8rem 0;border-bottom:1px solid var(--border)}.permission-icon{display:grid;place-items:center;flex:0 0 38px;height:38px;border-radius:10px;background:var(--brand-soft);color:var(--brand);font-size:1.1rem}.permission-row p{margin:.2rem 0 0;color:var(--muted);font-size:.9rem}.permission-result{padding:1rem;border:1px solid var(--border);border-left:4px solid var(--brand);border-radius:10px;background:var(--brand-soft)}.permission-result p{margin:.35rem 0 0}.flow-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.8rem;margin-top:1rem}.flow-step{padding:1rem;border:1px solid var(--border);border-radius:12px;background:var(--bg)}.flow-step span{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--brand);color:white;font-weight:800;margin-bottom:.6rem}.flow-step p{font-size:.88rem;color:var(--muted);margin:.35rem 0 0}@media(max-width:720px){.flow-grid{grid-template-columns:1fr 1fr}}@media(max-width:480px){.flow-grid{grid-template-columns:1fr}}
+
+  .moodle-mock{border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface);font-size:.84rem}
+  .moodle-top{display:flex;align-items:center;gap:.55rem;padding:.7rem .85rem;background:#263b70;color:#fff}
+  .moodle-logo{display:grid;place-items:center;width:27px;height:27px;border-radius:8px;background:#fff;color:#263b70;font-weight:800}
+  .moodle-user{margin-left:auto;font-size:.76rem}
+  .moodle-body{display:grid;grid-template-columns: minmax(105px,.7fr) 2fr;min-height:240px}
+  .moodle-side{padding:.85rem .65rem;background:color-mix(in srgb,var(--brand-soft) 55%,var(--surface));display:flex;flex-direction:column;gap:.8rem;font-size:.76rem}
+  .moodle-course{padding:.9rem;min-width:0}.moodle-course small{color:var(--muted)}
+  .moodle-course h3{margin:.35rem 0 .8rem}.moodle-topic{border:1px solid var(--border);border-radius:9px;padding:.65rem;margin:.55rem 0}
+  .moodle-topic p{margin:.3rem 0;font-size:.8rem}
+  .schedule{display:grid;gap:.55rem}.schedule div{display:grid;grid-template-columns: minmax(105px,.8fr) 2fr;gap:.7rem;padding:.65rem .75rem;border:1px solid var(--border);border-radius:10px}
+  .schedule strong{color:var(--brand)}.schedule span{font-size:.9rem}
+  @media(max-width:520px){.moodle-body{grid-template-columns:1fr}.moodle-side{display:grid;grid-template-columns:repeat(2,1fr)}.schedule div{grid-template-columns:1fr;gap:.15rem}}
+</style></head><body id="top"><nav class="topbar"><div class="container topbar-inner"><a class="brand" href="#top"><span class="brand-mark">J</span><span class="brand-text">Informática · Educação Digital</span></a><div class="topbar-actions"><div class="nav"><a href="#ava">AVA</a><a href="#acesso">Acesso</a><a href="#perfil">Comunicação</a><a href="#tarefas">Tarefas</a><a href="#participacao">Participação</a><a href="#questionario">Questionário</a></div><button id="fs-btn" class="theme-toggle" type="button" aria-label="Tela cheia" title="Tela cheia"><svg class="icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg><svg class="icon-collapse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3v3a2 2 0 0 1-2 2H3M16 3v3a2 2 0 0 0 2 2h3M8 21v-3a2 2 0 0 0-2-2H3M16 21v-3a2 2 0 0 0 2 2h3"/></svg></button><button id="pdf-btn" class="action-btn" type="button"><span>Slides PDF</span></button><button id="theme-toggle" class="theme-toggle" type="button" aria-label="Alternar tema claro/escuro"><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button></div></div></nav>
+<header class="hero"><div class="container"><span class="eyebrow">Aula · Informática básica</span><h1><span class="grad">Educação digital: Moodle</span></h1><p class="lead">Conheça o Ambiente Virtual de Aprendizagem, aprenda a navegar pelo Moodle, utilizar ferramentas de comunicação, enviar tarefas e acompanhar notas e prazos.</p><div class="hero-actions"><a class="btn btn-primary" href="#ava">Começar a estudar →</a><a class="btn btn-ghost" href="#questionario">Ir ao questionário</a></div><div class="chips"><span class="chip">Ambiente Virtual de Aprendizagem</span><span class="chip">Moodle</span><span class="chip">Comunicação</span><span class="chip">Atividades online</span></div></div></header>
+<main>
+<section class="section" id="ava"><div class="container"><div class="section-head"><h2>1. Características e finalidade de um Ambiente Virtual de Aprendizagem</h2><p>Um Ambiente Virtual de Aprendizagem (AVA) é um sistema online que organiza recursos, atividades e interações de um curso. Ele amplia as possibilidades de ensino e aprendizagem para além da sala de aula presencial.</p></div>
+<div class="doc-grid"><div class="panel reveal"><h3>Para que serve um AVA?</h3><ul class="clean"><li><strong>Organizar o curso:</strong> reunir disciplinas, tópicos, materiais, atividades e orientações.</li><li><strong>Disponibilizar conteúdos:</strong> permitir acesso a textos, apresentações, vídeos, links e outros materiais.</li><li><strong>Promover interação:</strong> oferecer fóruns, mensagens, tarefas e outras formas de comunicação.</li><li><strong>Acompanhar a aprendizagem:</strong> registrar entregas, notas, feedbacks e prazos.</li></ul><div class="note"><strong>Importante:</strong> o AVA não substitui a participação do estudante nem o planejamento do professor. É o ambiente digital que apoia e organiza o processo de ensino e aprendizagem.</div></div>
+<div class="panel reveal"><h3>O que é o Moodle?</h3><p>O <strong>Moodle</strong> é uma plataforma de código aberto utilizada para criar e administrar cursos online. Instituições de ensino podem configurar o ambiente de acordo com suas necessidades.</p><div class="topic-grid" style="grid-template-columns:1fr 1fr"><div class="topic-card"><h3>Conteúdo</h3><p>Materiais de estudo e links organizados por disciplina ou tópico.</p></div><div class="topic-card"><h3>Atividades</h3><p>Tarefas, questionários, fóruns e outras atividades avaliativas.</p></div><div class="topic-card"><h3>Comunicação</h3><p>Mensagens, avisos e discussões entre participantes.</p></div><div class="topic-card"><h3>Acompanhamento</h3><p>Notas, feedbacks, conclusão de atividades e prazos.</p></div></div></div></div></div></section>
+
+<section class="section" id="acesso"><div class="container"><div class="section-head"><h2>2. Acesso ao Moodle e navegação pelas disciplinas</h2><p>O acesso costuma ser feito pelo endereço institucional do Moodle, utilizando as credenciais fornecidas pela instituição. A aparência e os menus podem variar conforme a configuração de cada instalação.</p></div>
+<div class="doc-grid"><div class="panel reveal"><h3>Etapas para acessar</h3><div class="flow-grid"><div class="flow-step"><span>1</span><strong>Acessar</strong><p>Abra o endereço do Moodle informado pela instituição.</p></div><div class="flow-step"><span>2</span><strong>Entrar</strong><p>Informe usuário e senha institucionais.</p></div><div class="flow-step"><span>3</span><strong>Localizar</strong><p>Abra o painel e encontre suas disciplinas.</p></div><div class="flow-step"><span>4</span><strong>Explorar</strong><p>Consulte tópicos, materiais, atividades e avisos.</p></div></div><div class="note"><strong>Segurança:</strong> não compartilhe sua senha. Em computadores compartilhados, encerre a sessão ao terminar.</div></div>
+<div class="panel reveal"><h3>Exemplo ilustrativo de navegação</h3><div class="moodle-mock"><div class="moodle-top"><span class="moodle-logo">M</span><strong>Meu Moodle</strong><span class="moodle-user">Estudante ▾</span></div><div class="moodle-body"><aside class="moodle-side"><strong>Menu</strong><span>⌂ Painel</span><span>▦ Meus cursos</span><span>▤ Calendário</span><span>✉ Mensagens</span></aside><div class="moodle-course"><small>Meus cursos / Informática Básica</small><h3>Informática Básica</h3><div class="moodle-topic"><strong>Geral</strong><p>📢 Avisos e orientações iniciais</p></div><div class="moodle-topic"><strong>Unidade 1 — Introdução</strong><p>📄 Material de estudo</p><p>▶ Videoaula</p><p>📝 Atividade 1</p></div><div class="moodle-topic"><strong>Unidade 2 — Ferramentas digitais</strong><p>📄 Texto de apoio</p><p>💬 Fórum de discussão</p></div></div></div></div><p class="muted" style="margin-top:.7rem">Tela esquemática para fins didáticos; os nomes e a disposição dos elementos podem ser diferentes no Moodle utilizado pela sua instituição.</p></div></div></div></section>
+
+<section class="section" id="perfil"><div class="container"><div class="section-head"><h2>3. Perfil, mensagens, fóruns e materiais didáticos</h2><p>O Moodle reúne ferramentas para identificação do participante, comunicação e acesso aos recursos disponibilizados pelos professores.</p></div>
+<div class="topic-grid"><article class="topic-card reveal"><h3>👤 Perfil</h3><p>Apresenta informações da conta, como nome e, conforme as configurações, foto, descrição e preferências.</p><p><strong>Boa prática:</strong> mantenha os dados solicitados pela instituição atualizados e adequados ao contexto acadêmico.</p></article><article class="topic-card reveal"><h3>✉ Mensagens</h3><p>Permitem comunicação direta entre participantes, quando esse recurso está habilitado.</p><p><strong>Boa prática:</strong> escreva mensagens objetivas, identifique a disciplina e mantenha linguagem respeitosa.</p></article><article class="topic-card reveal"><h3>💬 Fóruns</h3><p>Espaços de discussão organizados por assunto. Os participantes podem publicar mensagens e responder às contribuições dos colegas.</p><p><strong>Boa prática:</strong> leia as orientações, contribua com argumentos e evite mensagens fora do tema.</p></article><article class="topic-card reveal"><h3>📚 Materiais didáticos</h3><p>Podem incluir arquivos PDF, textos, apresentações, vídeos, páginas, links e livros digitais.</p><p><strong>Boa prática:</strong> acompanhe os tópicos na ordem indicada e observe instruções e datas.</p></article></div>
+<div class="panel reveal" style="margin-top:1rem"><h3>Mensagem ou fórum: qual utilizar?</h3><div class="permission-row"><span class="permission-icon">✉</span><div><strong>Mensagem</strong><p>Mais adequada para uma comunicação direta com uma pessoa ou grupo, conforme as opções disponíveis.</p></div></div><div class="permission-row"><span class="permission-icon">💬</span><div><strong>Fórum</strong><p>Mais adequado para discussões sobre um tema, nas quais as contribuições podem ser lidas e debatidas pelos participantes do curso.</p></div></div></div></div></section>
+
+<section class="section" id="tarefas"><div class="container"><div class="section-head"><h2>4. Envio de tarefas e acompanhamento de notas e prazos</h2><p>As atividades do Moodle podem solicitar o envio de arquivos, respostas online ou a realização de questionários. É importante acompanhar as instruções e confirmar se a entrega foi registrada.</p></div>
+<div class="doc-grid"><div class="panel reveal"><h3>Como enviar uma tarefa</h3><div class="flow-grid"><div class="flow-step"><span>1</span><strong>Abrir</strong><p>Entre na atividade correspondente à disciplina.</p></div><div class="flow-step"><span>2</span><strong>Ler</strong><p>Confira enunciado, formato, prazo e critérios.</p></div><div class="flow-step"><span>3</span><strong>Enviar</strong><p>Anexe o arquivo ou preencha a resposta solicitada.</p></div><div class="flow-step"><span>4</span><strong>Confirmar</strong><p>Finalize o envio e verifique o status da submissão.</p></div></div><div class="note"><strong>Atenção:</strong> salvar um rascunho pode não significar que a tarefa foi enviada. Verifique se o Moodle apresenta o status de envio ou confirmação de submissão.</div></div>
+<div class="panel reveal"><h3>Notas, feedbacks e prazos</h3><ul class="clean"><li><strong>Notas:</strong> consulte a área de notas para acompanhar os resultados registrados pelo professor.</li><li><strong>Feedback:</strong> leia comentários e orientações para compreender o resultado e melhorar trabalhos futuros.</li><li><strong>Prazo:</strong> observe a data e o horário limite, considerando o fuso horário configurado no ambiente.</li><li><strong>Status:</strong> confira se a atividade está pendente, enviada, atrasada ou avaliada.</li></ul><div class="note">A disponibilidade de notas, feedbacks e opções de reenvio depende da configuração da atividade e das decisões do professor.</div></div></div></div></section>
+
+<section class="section" id="participacao"><div class="container"><div class="section-head"><h2>5. Participação em atividades e comunicação no ambiente virtual</h2><p>O aproveitamento do AVA depende de acesso frequente, participação responsável e comunicação clara com professores e colegas.</p></div>
+<div class="doc-grid"><div class="panel reveal"><h3>Boas práticas de participação</h3><ul class="clean"><li>Acesse o ambiente regularmente para consultar avisos e atualizações.</li><li>Verifique o calendário e organize as atividades conforme os prazos.</li><li>Leia os materiais e as orientações antes de iniciar uma tarefa.</li><li>Participe dos fóruns com contribuições relacionadas ao tema.</li><li>Use mensagens com assunto claro, saudação e identificação da disciplina.</li><li>Respeite opiniões diferentes e mantenha linguagem adequada.</li><li>Não publique dados pessoais, senhas ou informações de terceiros.</li><li>Em caso de dificuldade técnica, comunique o professor ou suporte institucional com antecedência.</li></ul></div>
+<div class="panel reveal"><h3>Exemplo de rotina semanal</h3><div class="schedule"><div><strong>Segunda-feira</strong><span>Consultar avisos, calendário e materiais novos.</span></div><div><strong>Terça-feira</strong><span>Estudar os conteúdos da unidade.</span></div><div><strong>Quarta-feira</strong><span>Participar do fórum e interagir com a turma.</span></div><div><strong>Quinta-feira</strong><span>Realizar atividades e revisar as respostas.</span></div><div><strong>Sexta-feira</strong><span>Conferir envios, notas, feedbacks e próximos prazos.</span></div></div><p class="muted" style="margin-top:.8rem">Exemplo de organização: adapte a rotina à carga horária e aos prazos reais de cada disciplina.</p></div></div></div></section>
+
+<section class="section" id="questionario"><div class="container"><div class="section-head"><h2>6. Questionário de fixação</h2><p>Responda às questões para verificar sua compreensão sobre AVA, Moodle, comunicação, atividades e acompanhamento acadêmico.</p></div><div class="quiz-bar"><div class="quiz-bar-info"><span>Acertos: <strong id="quiz-score">0</strong> / <span id="quiz-total">0</span></span><button class="quiz-reset" id="quiz-reset" type="button">Reiniciar</button></div><div class="progress"><div class="progress-fill" id="quiz-progress"></div></div></div>
+<article class="quiz-item reveal" data-correct="1"><p class="quiz-q"><span class="quiz-num">01</span>Qual é a finalidade principal de um Ambiente Virtual de Aprendizagem?</p><div class="quiz-opts"><button class="opt" type="button" data-i="0"><span class="opt-letter">A</span>Substituir todos os professores por sistemas automáticos</button><button class="opt" type="button" data-i="1"><span class="opt-letter">B</span>Organizar conteúdos, atividades e interações de um curso</button><button class="opt" type="button" data-i="2"><span class="opt-letter">C</span>Servir apenas para armazenar arquivos pessoais</button><button class="opt" type="button" data-i="3"><span class="opt-letter">D</span>Impedir a comunicação entre estudantes</button></div><p class="explanation">O AVA reúne recursos e atividades para apoiar e organizar o processo de ensino e aprendizagem.</p></article>
+<article class="quiz-item reveal" data-correct="2"><p class="quiz-q"><span class="quiz-num">02</span>O que é o Moodle?</p><div class="quiz-opts"><button class="opt" type="button" data-i="0"><span class="opt-letter">A</span>Um navegador de Internet</button><button class="opt" type="button" data-i="1"><span class="opt-letter">B</span>Um sistema operacional</button><button class="opt" type="button" data-i="2"><span class="opt-letter">C</span>Uma plataforma de gerenciamento de aprendizagem</button><button class="opt" type="button" data-i="3"><span class="opt-letter">D</span>Um editor exclusivo de imagens</button></div><p class="explanation">Moodle é uma plataforma utilizada para criar, organizar e administrar cursos e atividades online.</p></article>
+<article class="quiz-item reveal" data-correct="0"><p class="quiz-q"><span class="quiz-num">03</span>Qual é a forma adequada de acessar o Moodle institucional?</p><div class="quiz-opts"><button class="opt" type="button" data-i="0"><span class="opt-letter">A</span>Utilizar o endereço informado pela instituição e as credenciais fornecidas</button><button class="opt" type="button" data-i="1"><span class="opt-letter">B</span>Usar a senha de outro estudante</button><button class="opt" type="button" data-i="2"><span class="opt-letter">C</span>Entrar sem autenticação em qualquer disciplina</button><button class="opt" type="button" data-i="3"><span class="opt-letter">D</span>Compartilhar publicamente seus dados de acesso</button></div><p class="explanation">O acesso institucional utiliza o endereço oficial e as credenciais atribuídas ao participante.</p></article>
+<article class="quiz-item reveal" data-correct="3"><p class="quiz-q"><span class="quiz-num">04</span>Qual recurso é mais apropriado para uma discussão coletiva sobre determinado assunto?</p><div class="quiz-opts"><button class="opt" type="button" data-i="0"><span class="opt-letter">A</span>Perfil</button><button class="opt" type="button" data-i="1"><span class="opt-letter">B</span>Área de notas</button><button class="opt" type="button" data-i="2"><span class="opt-letter">C</span>Download</button><button class="opt" type="button" data-i="3"><span class="opt-letter">D</span>Fórum</button></div><p class="explanation">O fórum permite publicar contribuições e responder às mensagens dos participantes em torno de um tema.</p></article>
+<article class="quiz-item reveal" data-correct="1"><p class="quiz-q"><span class="quiz-num">05</span>Qual é uma função do perfil no Moodle?</p><div class="quiz-opts"><button class="opt" type="button" data-i="0"><span class="opt-letter">A</span>Alterar as notas de todos os estudantes</button><button class="opt" type="button" data-i="1"><span class="opt-letter">B</span>Apresentar informações da conta do participante</button><button class="opt" type="button" data-i="2"><span class="opt-letter">C</span>Enviar automaticamente todas as tarefas</button><button class="opt" type="button" data-i="3"><span class="opt-letter">D</span>Excluir disciplinas do curso</button></div><p class="explanation">O perfil reúne informações da conta, conforme os campos e permissões definidos pela instituição.</p></article>
+<article class="quiz-item reveal" data-correct="2"><p class="quiz-q"><span class="quiz-num">06</span>Antes de enviar uma tarefa, o estudante deve:</p><div class="quiz-opts"><button class="opt" type="button" data-i="0"><span class="opt-letter">A</span>Ignorar o enunciado e enviar qualquer arquivo</button><button class="opt" type="button" data-i="1"><span class="opt-letter">B</span>Enviar somente uma mensagem ao colega</button><button class="opt" type="button" data-i="2"><span class="opt-letter">C</span>Conferir instruções, formato solicitado e prazo</button><button class="opt" type="button" data-i="3"><span class="opt-letter">D</span>Esperar o prazo terminar</button></div><p class="explanation">Ler as instruções e verificar o prazo evita erros de formato e atrasos na submissão.</p></article>
+<article class="quiz-item reveal" data-correct="0"><p class="quiz-q"><span class="quiz-num">07</span>Após anexar um arquivo em uma tarefa, qual cuidado é importante?</p><div class="quiz-opts"><button class="opt" type="button" data-i="0"><span class="opt-letter">A</span>Confirmar a submissão e verificar o status do envio</button><button class="opt" type="button" data-i="1"><span class="opt-letter">B</span>Fechar o navegador imediatamente, sem verificar</button><button class="opt" type="button" data-i="2"><span class="opt-letter">C</span>Apagar o arquivo enviado</button><button class="opt" type="button" data-i="3"><span class="opt-letter">D</span>Compartilhar a senha com o professor</button></div><p class="explanation">Em algumas atividades, anexar o arquivo pode salvar apenas um rascunho. É necessário finalizar e conferir o status.</p></article>
+<article class="quiz-item reveal" data-correct="3"><p class="quiz-q"><span class="quiz-num">08</span>Onde o estudante pode acompanhar os resultados de atividades avaliativas?</p><div class="quiz-opts"><button class="opt" type="button" data-i="0"><span class="opt-letter">A</span>Somente no perfil</button><button class="opt" type="button" data-i="1"><span class="opt-letter">B</span>No menu de downloads do navegador</button><button class="opt" type="button" data-i="2"><span class="opt-letter">C</span>Em qualquer fórum, sem relação com a atividade</button><button class="opt" type="button" data-i="3"><span class="opt-letter">D</span>Na área de notas, quando disponibilizada</button></div><p class="explanation">A área de notas permite consultar resultados e, conforme a configuração, feedbacks do professor.</p></article>
+<article class="quiz-item reveal" data-correct="1"><p class="quiz-q"><span class="quiz-num">09</span>Qual comportamento demonstra boa comunicação no ambiente virtual?</p><div class="quiz-opts"><button class="opt" type="button" data-i="0"><span class="opt-letter">A</span>Enviar mensagens sem contexto e em tom ofensivo</button><button class="opt" type="button" data-i="1"><span class="opt-letter">B</span>Escrever com clareza, respeito e identificação da disciplina</button><button class="opt" type="button" data-i="2"><span class="opt-letter">C</span>Publicar dados pessoais de colegas</button><button class="opt" type="button" data-i="3"><span class="opt-letter">D</span>Usar o fórum para assuntos sem relação com o curso</button></div><p class="explanation">A comunicação clara, respeitosa e contextualizada facilita a interação acadêmica.</p></article>
+<article class="quiz-item reveal" data-correct="2"><p class="quiz-q"><span class="quiz-num">10</span>Qual atitude ajuda o estudante a não perder prazos?</p><div class="quiz-opts"><button class="opt" type="button" data-i="0"><span class="opt-letter">A</span>Acessar o Moodle somente no fim do semestre</button><button class="opt" type="button" data-i="1"><span class="opt-letter">B</span>Ignorar avisos e calendário</button><button class="opt" type="button" data-i="2"><span class="opt-letter">C</span>Consultar regularmente o ambiente e organizar uma rotina de estudos</button><button class="opt" type="button" data-i="3"><span class="opt-letter">D</span>Depender exclusivamente de lembretes de colegas</button></div><p class="explanation">A consulta frequente ao ambiente e o planejamento das atividades ajudam a acompanhar prazos e atualizações.</p></article>
+</div></section></main>
+<footer class="footer"><div class="container footer-inner"><span><strong>IFMS · Professor Junior</strong></span><span>Material didático · Educação digital: Moodle</span><a href="#top">Voltar ao início ↑</a></div></footer><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script>
+document.documentElement.classList.add('js');
+(function(){var root=document.documentElement,btn=document.getElementById('theme-toggle'),saved=null;try{saved=localStorage.getItem('oo-theme')}catch(e){}if(saved)root.setAttribute('data-theme',saved);else if(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)root.setAttribute('data-theme','dark');btn.addEventListener('click',function(){var next=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',next);try{localStorage.setItem('oo-theme',next)}catch(e){}})})();
+(function(){var btn=document.getElementById('fs-btn');function active(){return document.fullscreenElement||document.webkitFullscreenElement}btn.addEventListener('click',function(){var on=!!active(),fn=on?(document.exitFullscreen||document.webkitExitFullscreen):(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen);if(fn){var p=fn.call(on?document:document.documentElement);if(p&&p.catch)p.catch(function(){})}});function sync(){var on=!!active();btn.classList.toggle('is-fs',on);btn.title=on?'Sair da tela cheia':'Tela cheia'}document.addEventListener('fullscreenchange',sync);document.addEventListener('webkitfullscreenchange',sync)})();
+(function(){var els=document.querySelectorAll('.reveal');if(!('IntersectionObserver'in window)){els.forEach(function(e){e.classList.add('in')});return}var io=new IntersectionObserver(function(entries){entries.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.08});els.forEach(function(e){io.observe(e)})})();
+(function(){var sel=document.getElementById('role-select'),out=document.getElementById('role-result');if(!sel||!out)return;var data={viewer:['Visualizador','Esta pessoa pode abrir e ler o arquivo, mas não pode alterar o conteúdo.'],commenter:['Comentador','Esta pessoa pode ler o arquivo e inserir comentários ou sugestões, sem modificar diretamente o conteúdo principal.'],editor:['Editor','Esta pessoa pode modificar o conteúdo. Dependendo do serviço, também poderá organizar ou compartilhar o arquivo.']};sel.addEventListener('change',function(){var x=data[sel.value];out.innerHTML='<strong>'+x[0]+'</strong><p>'+x[1]+'</p>'})})();
+(function(){var items=document.querySelectorAll('.quiz-item'),total=items.length,answered=0,correct=0,score=document.getElementById('quiz-score'),totalEl=document.getElementById('quiz-total'),bar=document.getElementById('quiz-progress');totalEl.textContent=total;function update(){score.textContent=correct;bar.style.width=(answered/total*100)+'%'}items.forEach(function(item){var right=+item.dataset.correct,opts=item.querySelectorAll('.opt');opts.forEach(function(btn){btn.addEventListener('click',function(){if(item.dataset.solved)return;item.dataset.solved='1';var i=+btn.dataset.i;opts.forEach(function(b){b.classList.add('disabled')});if(i===right){btn.classList.add('correct');correct++}else{btn.classList.add('wrong');opts[right].classList.add('correct')}answered++;item.querySelector('.explanation').classList.add('show');update()})})});document.getElementById('quiz-reset').addEventListener('click',function(){items.forEach(function(item){delete item.dataset.solved;item.querySelectorAll('.opt').forEach(function(b){b.classList.remove('correct','wrong','disabled')});item.querySelector('.explanation').classList.remove('show')});answered=correct=0;update()});update()})();
+(function(){var btn=document.getElementById('pdf-btn');btn.addEventListener('click',function(){if(!window.jspdf||!window.jspdf.jsPDF){alert('A biblioteca de PDF não foi carregada. Verifique a conexão.');return}var old=btn.innerHTML;btn.disabled=true;btn.innerHTML='<span class="spinner"></span><span>Gerando...</span>';try{var doc=new window.jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4'}),W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight(),page=0;function start(title){if(page)doc.addPage();page++;doc.setFillColor(21,128,61);doc.rect(0,0,W,14,'F');doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(10);doc.text('IFMS - Professor Junior',14,9);doc.setTextColor(20,35,55);doc.setFontSize(21);doc.text(title,14,31);doc.setDrawColor(34,197,94);doc.line(14,37,W-14,37);doc.setFontSize(8);doc.setTextColor(120,130,145);doc.text(String(page),W-14,H-8,{align:'right'})}function bullets(title,lines){start(title);var y=50;doc.setFont('helvetica','normal');doc.setFontSize(15);doc.setTextColor(45,58,75);lines.forEach(function(t){doc.splitTextToSize('• '+t,W-34).forEach(function(line){if(y>H-20){start(title+' (continuação)');y=50}doc.text(line,17,y);y+=8});y+=3})}
+doc.setFillColor(9,35,28);doc.rect(0,0,W,H,'F');doc.setFillColor(21,128,61);doc.circle(W-25,25,48,'F');doc.setFillColor(34,197,94);doc.circle(W-48,H-12,34,'F');doc.setFillColor(16,75,53);doc.circle(12,H-8,44,'F');doc.setTextColor(187,247,208);doc.setFont('helvetica','bold');doc.setFontSize(11);doc.text('IFMS  |  INFORMÁTICA BÁSICA',18,28);doc.setTextColor(255,255,255);doc.setFontSize(30);doc.text('Educação digital:',18,65);doc.text('Moodle e AVA',18,79);doc.setTextColor(220,252,231);doc.setFont('helvetica','normal');doc.setFontSize(15);doc.text('Navegação, comunicação e atividades',18,96);doc.text('no ambiente virtual de aprendizagem',18,105);doc.setDrawColor(134,239,172);doc.setLineWidth(1);doc.line(18,118,105,118);doc.setFontSize(11);doc.setTextColor(255,255,255);doc.text('Material didático  •  Professor Junior',18,132);doc.setFontSize(9);doc.setTextColor(187,247,208);doc.text('Apresentação de apoio à aula',18,H-15);page=1;
+bullets('1. Características e finalidade de um AVA',['AVA organiza conteúdos, atividades e interações de um curso.','Permite disponibilizar materiais e promover comunicação entre participantes.','Apoia o acompanhamento de tarefas, notas, feedbacks e prazos.','Moodle é uma plataforma de gerenciamento de aprendizagem de código aberto.']);bullets('2. Acesso ao Moodle e navegação',['Acesse o endereço oficial informado pela instituição.','Entre com as credenciais institucionais; nunca compartilhe sua senha.','Localize as disciplinas no painel ou em Meus cursos.','Explore tópicos, materiais, avisos, atividades e calendário.']);bullets('3. Perfil, mensagens, fóruns e materiais',['Perfil: informações da conta do participante.','Mensagens: comunicação direta, quando habilitada.','Fóruns: discussões coletivas sobre temas do curso.','Materiais: textos, PDFs, apresentações, vídeos e links.']);bullets('4. Envio de tarefas e acompanhamento',['Leia o enunciado, formato solicitado, critérios e prazo.','Anexe o arquivo ou preencha a resposta solicitada.','Finalize a submissão e confirme o status do envio.','Consulte notas e feedbacks quando forem disponibilizados.']);bullets('5. Participação e comunicação',['Acesse o ambiente regularmente e consulte avisos e calendário.','Participe dos fóruns com respeito e contribuições relacionadas ao tema.','Use mensagens claras, objetivas e contextualizadas.','Organize uma rotina de estudos e proteja dados pessoais.']);doc.save('educacao-digital-moodle-ifms.pdf')}catch(e){console.error(e);alert('Erro ao gerar PDF: '+e.message)}finally{btn.disabled=false;btn.innerHTML=old}})})();
+</script></body></html>

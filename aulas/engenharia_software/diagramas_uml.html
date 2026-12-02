@@ -1,0 +1,475 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Diagramas UML: Classes e Casos de Uso</title><meta name="description" content="Material didático sobre diagramas de classes e casos de uso da UML."><style>
+  /* ===================== TOKENS ===================== */
+  :root{
+    --bg:            #f4f6fb;
+    --surface:       #ffffff;
+    --text:          #111a2b;
+    --muted:         #5b6b82;
+    --border:        #e2e8f2;
+    --brand:         #4f46e5;
+    --brand-2:       #0ea5e9;
+    --brand-soft:    rgba(79,70,229,.10);
+    --shadow:        0 1px 2px rgba(16,24,40,.04), 0 8px 24px rgba(16,24,40,.06);
+    --shadow-hover:  0 2px 4px rgba(16,24,40,.06), 0 18px 40px rgba(79,70,229,.18);
+    --radius:        18px;
+          }
+  html[data-theme="dark"]{
+    --bg:            #0b1020;
+    --surface:       #141c33;
+    --text:          #e8edf9;
+    --muted:         #9aa9c4;
+    --border:        #26314f;
+    --brand:         #8b8cf7;
+    --brand-2:       #38bdf8;
+    --brand-soft:    rgba(139,140,247,.16);
+    --shadow:        0 1px 2px rgba(0,0,0,.45), 0 8px 24px rgba(0,0,0,.35);
+    --shadow-hover:  0 2px 6px rgba(0,0,0,.5), 0 18px 40px rgba(56,189,248,.20);
+  }
+
+  /* ===================== BASE ===================== */
+  *,*::before,*::after{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  body{
+    margin:0;
+    font-family:"Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    color:var(--text);
+    background:
+      radial-gradient(900px 520px at 88% -10%, var(--brand-soft), transparent 60%),
+      radial-gradient(700px 420px at -10% 8%, rgba(14,165,233,.12), transparent 60%),
+      var(--bg);
+    background-attachment:fixed;
+    line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+    transition:background-color .3s ease, color .3s ease;
+  }
+  .container{ width:min(1120px, 100% - 2.5rem); margin-inline:auto; }
+  a{ color:inherit; text-decoration:none; }
+  section[id]{ scroll-margin-top:100px; }
+  h2,h3{ letter-spacing:-.02em; }
+
+  /* ===================== TOPBAR ===================== */
+  .topbar{
+    position:sticky; top:0; z-index:60;
+    background:color-mix(in srgb, var(--bg) 82%, transparent);
+    backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--border);
+  }
+  .topbar-inner{ display:flex; align-items:center; justify-content:space-between; gap:.75rem; padding:.65rem 0; }
+  .brand{ display:inline-flex; align-items:center; gap:.6rem; font-weight:700; font-size:.96rem; white-space:nowrap; }
+  .brand-mark{
+    display:grid; place-items:center; width:38px; height:38px; border-radius:12px;
+    background:linear-gradient(135deg, var(--brand), var(--brand-2));
+    color:#fff; font-size:.9rem; font-weight:800;
+    box-shadow:0 8px 20px rgba(79,70,229,.35);
+    flex:0 0 auto;
+  }
+  .topbar-actions{ display:flex; align-items:center; gap:.5rem; }
+  .nav{ display:flex; gap:.05rem; margin-right:.35rem; }
+  .nav a{
+    padding:.42rem .55rem; border-radius:10px; font-size:.8rem; font-weight:600;
+    color:var(--muted); transition:background-color .2s, color .2s; white-space:nowrap;
+  }
+  .nav a:hover{ background:var(--brand-soft); color:var(--brand); }
+
+  .theme-toggle{
+    display:grid; place-items:center;
+    width:40px; height:40px; border-radius:12px; flex:0 0 auto;
+    border:1px solid var(--border); background:var(--surface); color:var(--muted);
+    cursor:pointer; transition:border-color .2s, color .2s, transform .2s;
+  }
+  .theme-toggle:hover{ color:var(--brand); border-color:var(--brand); transform:translateY(-1px); }
+  .theme-toggle svg{ width:19px; height:19px; }
+  .icon-moon{ display:none; }
+  html[data-theme="dark"] .icon-moon{ display:block; }
+  html[data-theme="dark"] .icon-sun{ display:none; }
+  #fs-btn .icon-collapse{ display:none; }
+  #fs-btn.is-fs .icon-collapse{ display:block; }
+  #fs-btn.is-fs .icon-expand{ display:none; }
+
+  .action-btn{
+    display:inline-flex; align-items:center; gap:.45rem;
+    padding:.55rem .95rem; border-radius:12px; border:0;
+    background:linear-gradient(135deg, #15803d, #22c55e);
+    color:#fff; font-weight:700; font-size:.85rem; font-family:inherit;
+    cursor:pointer; box-shadow:0 8px 18px rgba(21,128,61,.30);
+    transition:transform .2s, box-shadow .2s;
+    white-space:nowrap;
+  }
+  .action-btn:hover{ transform:translateY(-1px); box-shadow:0 12px 24px rgba(21,128,61,.40); }
+  .action-btn:disabled{ opacity:.8; cursor:progress; transform:none; }
+  .action-btn svg{ width:16px; height:16px; }
+  .spinner{
+    width:14px; height:14px; border-radius:50%; display:inline-block;
+    border:2px solid rgba(255,255,255,.35); border-top-color:#fff;
+    animation:spin .7s linear infinite; vertical-align:-2px;
+  }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+
+  /* ===================== HERO ===================== */
+  .hero{ padding:clamp(2.6rem, 6.5vw, 4.8rem) 0 clamp(1.6rem, 3.5vw, 2.6rem); }
+  .eyebrow{
+    display:inline-block; padding:.4rem .85rem; border-radius:999px;
+    background:var(--brand-soft); color:var(--brand);
+    font-size:.76rem; font-weight:700; letter-spacing:.09em; text-transform:uppercase;
+  }
+  .hero h1{
+    margin:1rem 0 .9rem; font-size:clamp(2rem, 5.2vw, 3.3rem);
+    line-height:1.12; letter-spacing:-.035em; font-weight:800;
+  }
+  .grad{ background:linear-gradient(115deg, var(--brand), var(--brand-2)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .lead{ max-width:66ch; margin:0 0 1.7rem; font-size:clamp(1rem, 1.5vw, 1.1rem); color:var(--muted); }
+  .hero-actions{ display:flex; flex-wrap:wrap; gap:.7rem; }
+
+  .btn{
+    display:inline-flex; align-items:center; gap:.5rem;
+    padding:.75rem 1.25rem; border-radius:12px; font-weight:700; font-size:.92rem;
+    transition:transform .2s, box-shadow .2s, border-color .2s, color .2s;
+  }
+  .btn svg{ width:16px; height:16px; }
+  .btn-primary{ background:linear-gradient(135deg, var(--brand), var(--brand-2)); color:#fff; box-shadow:0 10px 24px rgba(79,70,229,.32); }
+  .btn-primary:hover{ transform:translateY(-2px); box-shadow:0 14px 30px rgba(79,70,229,.42); }
+  .btn-ghost{ background:var(--surface); color:var(--text); border:1px solid var(--border); }
+  .btn-ghost:hover{ transform:translateY(-2px); border-color:var(--brand); color:var(--brand); }
+
+  .chips{ display:flex; flex-wrap:wrap; gap:.5rem; margin-top:1.6rem; }
+  .chip{
+    padding:.34rem .75rem; border-radius:999px;
+    background:var(--surface); border:1px solid var(--border);
+    font-size:.79rem; font-weight:600; color:var(--muted);
+  }
+
+  /* ===================== SEÇÕES ===================== */
+  .section{ padding:clamp(1.8rem, 4vw, 2.8rem) 0; }
+  .section-head{ margin-bottom:1.5rem; }
+  .section-head h2{ margin:0 0 .4rem; font-size:clamp(1.45rem, 2.8vw, 1.95rem); font-weight:800; }
+  .section-head h2::after{
+    content:""; display:block; width:52px; height:4px; margin-top:.7rem; border-radius:999px;
+    background:linear-gradient(90deg, var(--brand), var(--brand-2));
+  }
+  .section-head p{ margin:.85rem 0 0; color:var(--muted); max-width:72ch; }
+
+  .panel{
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--radius); box-shadow:var(--shadow);
+    padding:1.45rem 1.5rem 1.3rem;
+  }
+  .panel + .panel{ margin-top:1.1rem; }
+  .panel h3{ margin:0 0 .8rem; font-size:1.05rem; font-weight:750; }
+
+  .doc-grid{ display:grid; gap:1.1rem; grid-template-columns:1.05fr .95fr; align-items:start; }
+  @media (max-width:900px){ .doc-grid{ grid-template-columns:1fr; } }
+
+  /* listas */
+  .clean{ margin:0; padding:0; list-style:none; display:grid; gap:.7rem; }
+  .clean li{ position:relative; padding-left:1.15rem; color:var(--muted); font-size:.94rem; }
+  .clean li::before{
+    content:""; position:absolute; left:0; top:.6em;
+    width:6px; height:6px; border-radius:50%;
+    background:var(--brand); opacity:.6;
+  }
+  .clean strong{ color:var(--text); }
+
+  /* tabela */
+  .table-wrap{ overflow-x:auto; border-radius:12px; border:1px solid var(--border); }
+  table{ width:100%; border-collapse:collapse; font-size:.88rem; min-width:520px; }
+  th,td{ padding:.65rem .85rem; text-align:left; border-bottom:1px solid var(--border); vertical-align:top; }
+  th{ background:var(--brand-soft); color:var(--brand); font-size:.78rem; text-transform:uppercase; letter-spacing:.06em; }
+  tbody tr:last-child td{ border-bottom:0; }
+  td code{ font-family:"Consolas",monospace; font-size:.85em; color:var(--brand); }
+
+
+  .note{
+    border-left:4px solid var(--brand);
+    background:var(--brand-soft);
+    padding:.85rem 1rem; border-radius:0 12px 12px 0;
+    font-size:.9rem; color:var(--text);
+  }
+  .note strong{ color:var(--brand); }
+  .note.warn{
+    border-left-color:#ef4444;
+    background:rgba(239,68,68,.10);
+  }
+  .note.warn strong{ color:#ef4444; }
+  .note.good{
+    border-left-color:#22c55e;
+    background:rgba(34,197,94,.10);
+  }
+  .note.good strong{ color:#16a34a; }
+
+
+  /* ===================== ILUSTRAÇÕES ===================== */
+  .il{display:block;width:100%;height:auto}
+  .bk{fill:var(--brand)}.sk{fill:var(--brand-2)}.so{fill:var(--brand-soft)}.su{fill:var(--surface)}
+  .ln{stroke:var(--muted);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .yl{fill:#fbbf24}.gr{fill:#22c55e}.rd{fill:#ef4444}.pk{fill:#f9a8d4}.wt{fill:#7dd3fc}.sn{fill:#f1c9a5}
+  .tx{fill:var(--text);font:700 12px "Segoe UI",system-ui,sans-serif}
+  .tm{fill:var(--muted);font:600 11px "Segoe UI",system-ui,sans-serif}
+  .wh{fill:#fff;font:700 11px "Segoe UI",system-ui,sans-serif}
+  .nt{fill:#1f2937;font:600 11px "Segoe UI",system-ui,sans-serif}
+  .fig{margin:0}
+  .fig figcaption{font-size:.8rem;color:var(--muted);margin-top:.4rem;text-align:center}
+  .hero-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:2.2rem;align-items:center}
+  .hero-art{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:1rem}
+  @media (max-width:900px){.hero-grid{grid-template-columns:1fr}.hero-art{max-width:420px}}
+  .act{display:grid;grid-template-columns:84px 1fr;gap:1.1rem;align-items:start}
+  .act-ic{width:84px;height:84px;border-radius:20px;background:var(--brand-soft);padding:10px}
+  .act h3{margin:0}
+  .act .q{color:var(--brand);font-weight:700;font-size:.92rem;margin:.1rem 0 .55rem}
+  .act p{margin:0;color:var(--muted);font-size:.94rem}
+  .cols{display:grid;gap:1rem 1.6rem;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));margin-top:1.1rem}
+  .cols h4{margin:0 0 .45rem;font-size:.86rem}
+  .cols p{margin:0;color:var(--muted);font-size:.9rem}
+  .grid3{display:grid;gap:1.1rem;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin-top:1.1rem}
+  .grid3 .panel{margin:0}
+  .tag{display:inline-block;padding:.15rem .6rem;border-radius:999px;background:var(--brand-soft);color:var(--brand);font-size:.78rem;font-weight:700}
+  .role{display:flex;gap:.9rem;align-items:flex-start}
+  .role svg{width:56px;height:56px;flex:0 0 auto}
+  .role p{margin:0;color:var(--muted);font-size:.9rem}
+  .role h3{margin:0 0 .2rem}
+  .mini h3{margin:0 0 .15rem}
+  .mini .tag{margin-bottom:.5rem}
+  .mini p{margin:0;color:var(--muted);font-size:.9rem}
+  .steps{display:grid;gap:.9rem;margin:0;padding:0;list-style:none}
+  .steps li{display:grid;grid-template-columns:56px 1fr;gap:.9rem;align-items:center}
+  .steps svg{width:56px;height:56px;border-radius:14px;background:var(--brand-soft);padding:6px}
+  .steps p{margin:0;color:var(--muted);font-size:.92rem}
+  .steps strong{color:var(--text)}
+
+  /* ===================== QUIZ ===================== */
+  .quiz-bar{
+    position:sticky; top:70px; z-index:30;
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:14px; padding:.85rem 1rem; margin-bottom:1.2rem;
+    box-shadow:var(--shadow);
+  }
+  .quiz-bar-info{ display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-bottom:.6rem; font-size:.9rem; color:var(--muted); }
+  .quiz-bar-info strong{ color:var(--brand); font-size:1.05rem; }
+  .quiz-reset{
+    padding:.4rem .85rem; border-radius:9px; border:1px solid var(--border);
+    background:var(--surface); color:var(--muted); font-weight:600;
+    font-size:.8rem; cursor:pointer; font-family:inherit;
+    transition:color .2s, border-color .2s;
+  }
+  .quiz-reset:hover{ color:var(--brand); border-color:var(--brand); }
+  .progress{ height:8px; background:var(--border); border-radius:999px; overflow:hidden; }
+  .progress-fill{
+    height:100%; width:0;
+    background:linear-gradient(90deg, var(--brand), var(--brand-2));
+    border-radius:999px; transition:width .35s ease;
+  }
+
+  .quiz-item{
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:16px; padding:1.15rem 1.25rem; box-shadow:var(--shadow);
+  }
+  .quiz-item + .quiz-item{ margin-top:.9rem; }
+  .quiz-q{ margin:0 0 .9rem; font-weight:600; font-size:.98rem; line-height:1.55; }
+  .quiz-num{
+    display:inline-grid; place-items:center;
+    min-width:28px; height:24px; padding:0 .35rem; border-radius:6px;
+    background:var(--brand-soft); color:var(--brand);
+    font-size:.76rem; font-weight:800; margin-right:.45rem; vertical-align:1px;
+  }
+  .quiz-opts{ display:grid; gap:.55rem; grid-template-columns:1fr 1fr; }
+  .opt{
+    display:flex; align-items:center; gap:.6rem;
+    padding:.65rem .8rem; border-radius:11px;
+    border:1px solid var(--border); background:var(--surface); color:var(--text);
+    font-size:.87rem; text-align:left; cursor:pointer;
+    font-family:inherit; line-height:1.4;
+    transition:border-color .2s, background-color .2s, transform .15s;
+  }
+  .opt:hover:not(.disabled){ border-color:var(--brand); background:var(--brand-soft); transform:translateY(-1px); }
+  .opt-letter{
+    display:inline-grid; place-items:center;
+    width:24px; height:24px; border-radius:7px;
+    background:var(--brand-soft); color:var(--brand);
+    font-weight:800; font-size:.75rem; flex:0 0 auto;
+  }
+  .opt.disabled{ cursor:default; }
+  .opt.correct{ border-color:#22c55e; background:rgba(34,197,94,.12); }
+  .opt.correct .opt-letter{ background:#22c55e; color:#fff; }
+  .opt.wrong{ border-color:#ef4444; background:rgba(239,68,68,.10); }
+  .opt.wrong .opt-letter{ background:#ef4444; color:#fff; }
+  .explanation{
+    display:none; margin:.9rem 0 0;
+    padding:.7rem .9rem; border-radius:10px;
+    background:var(--brand-soft); border-left:3px solid var(--brand);
+    font-size:.85rem; color:var(--text);
+  }
+  .explanation.show{ display:block; }
+  @media (max-width:720px){ .quiz-opts{ grid-template-columns:1fr; } }
+
+  /* footer */
+  .footer{ margin-top:2rem; border-top:1px solid var(--border); padding:1.8rem 0 2.4rem; color:var(--muted); font-size:.86rem; }
+  .footer-inner{ display:flex; flex-wrap:wrap; gap:.6rem 1.5rem; align-items:center; justify-content:space-between; }
+
+  /* animação */
+  .js .reveal{ opacity:0; transform:translateY(16px); }
+  .js .reveal.in{ opacity:1; transform:none; transition:opacity .55s ease, transform .55s cubic-bezier(.22,.75,.35,1); }
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior:auto; }
+    .js .reveal{ opacity:1 !important; transform:none !important; transition:none !important; }
+    *{ animation:none !important; }
+  }
+
+  /* responsivo */
+  @media (max-width:1140px){ .nav{ display:none; } }
+  @media (max-width:900px){ .action-btn span{ display:none; } .action-btn{ padding:.55rem .7rem; } }
+  @media (max-width:560px){
+    .brand-text{ display:none; }
+    .hero-actions .btn{ flex:1 1 100%; justify-content:center; }
+    .quiz-bar{ top:64px; }
+  }
+
+.diagram-box{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1rem;overflow-x:auto}
+.diagram-box svg{display:block;width:100%;height:auto;min-width:560px}
+.uml-class{fill:var(--surface);stroke:var(--brand);stroke-width:2}
+.uml-title{fill:var(--brand-soft);stroke:var(--brand);stroke-width:2}
+.uml-text{fill:var(--text);font:600 12px "Segoe UI",system-ui,sans-serif}
+.uml-small{fill:var(--muted);font:600 10px "Segoe UI",system-ui,sans-serif}
+.uml-line{stroke:var(--muted);stroke-width:1.8;fill:none}
+.uml-dash{stroke:var(--brand-2);stroke-width:1.8;stroke-dasharray:6 4;fill:none}
+.uml-use{fill:var(--brand-soft);stroke:var(--brand);stroke-width:2}
+.actor{stroke:var(--text);stroke-width:2;fill:none;stroke-linecap:round}
+.quiz-q{border:1px solid var(--border);border-radius:14px;padding:1rem;margin:.9rem 0;background:var(--surface)}
+.quiz-q h3{font-size:.98rem;margin:0 0 .75rem}
+.option{display:flex;gap:.6rem;align-items:flex-start;padding:.55rem .65rem;border:1px solid var(--border);border-radius:9px;margin:.4rem 0;cursor:pointer;color:var(--muted)}
+.option:hover{border-color:var(--brand);background:var(--brand-soft)}
+.option input{margin-top:.3rem;accent-color:var(--brand)}
+.feedback{display:none;margin-top:.65rem;padding:.7rem .85rem;border-radius:9px;font-size:.88rem}
+.feedback.ok{display:block;background:rgba(34,197,94,.12);border-left:4px solid #22c55e}
+.feedback.no{display:block;background:rgba(239,68,68,.10);border-left:4px solid #ef4444}
+.quiz-actions{display:flex;gap:.7rem;flex-wrap:wrap;margin-top:1rem}
+.quiz-result{font-weight:800;color:var(--brand);margin-top:1rem}
+@media print{.topbar,.hero-actions,.quiz-actions{display:none!important}.panel,.hero-art{break-inside:avoid;box-shadow:none}body{background:#fff;color:#111}}
+</style></head><body>
+<header class="topbar"><div class="container topbar-inner">
+<a class="brand" href="#inicio"><span class="brand-mark">UML</span><span>Engenharia de Software</span></a>
+<div class="topbar-actions"><nav class="nav"><a href="#uml">UML</a><a href="#classes">Classes</a><a href="#casos">Casos de uso</a><a href="#comparacao">Comparação</a><a href="#quiz">Quiz</a></nav>
+<button class="theme-toggle" id="theme-btn" title="Alternar tema">◐</button><button class="theme-toggle" id="fs-btn" title="Tela cheia">⛶</button></div>
+</div></header>
+<main id="inicio">
+<section class="hero"><div class="container hero-grid"><div>
+<span class="eyebrow">Modelagem de sistemas · UML</span>
+<h1>Diagramas de <span class="grad">Classes e Casos de Uso</span></h1>
+<p class="lead">A UML oferece diferentes perspectivas para representar um sistema. Neste material, estudaremos o diagrama de casos de uso, que descreve funcionalidades sob a perspectiva externa, e o diagrama de classes, que representa a estrutura estática do sistema.</p>
+<div class="hero-actions"><a class="btn btn-primary" href="#classes">Começar a estudar →</a><a class="btn btn-ghost" href="#quiz">Ir para o questionário</a></div>
+<div class="chips"><span class="chip">UML</span><span class="chip">Requisitos</span><span class="chip">Estrutura</span><span class="chip">Comportamento</span></div>
+</div><div class="hero-art"><svg class="il" viewBox="0 0 420 245" role="img" aria-label="Exemplos de diagramas UML">
+<rect x="15" y="15" width="180" height="215" rx="14" class="so" stroke="var(--brand)"/><text x="105" y="40" text-anchor="middle" class="tx">Diagrama de classes</text>
+<rect x="43" y="62" width="124" height="130" rx="6" class="su" stroke="var(--brand)" stroke-width="2"/><rect x="43" y="62" width="124" height="30" class="bk"/><text x="105" y="82" text-anchor="middle" class="wh">Cliente</text><path d="M43 102H167M43 145H167" class="ln"/><text x="53" y="119" class="tm">- nome</text><text x="53" y="136" class="tm">- email</text><text x="53" y="164" class="tm">+ cadastrar()</text><text x="53" y="181" class="tm">+ consultar()</text>
+<rect x="225" y="15" width="180" height="215" rx="14" class="so" stroke="var(--brand-2)"/><text x="315" y="40" text-anchor="middle" class="tx">Casos de uso</text><circle cx="252" cy="100" r="10" class="ln"/><path d="M252 110v32m-15-18h30m-15 18-12 18m12-18 12 18" class="ln"/><ellipse cx="337" cy="92" rx="52" ry="20" class="su" stroke="var(--brand-2)" stroke-width="2"/><text x="337" y="96" text-anchor="middle" class="tm">Cadastrar</text><ellipse cx="337" cy="155" rx="52" ry="20" class="su" stroke="var(--brand-2)" stroke-width="2"/><text x="337" y="159" text-anchor="middle" class="tm">Consultar</text><path d="M267 112 285 100M267 130 285 150" class="ln"/></svg></div>
+</div></section>
+
+<section class="section" id="uml"><div class="container">
+<div class="section-head"><h2>1. O que é UML?</h2><p>Uma linguagem visual padronizada para especificar, visualizar, projetar e documentar elementos de sistemas.</p></div>
+<div class="doc-grid">
+<article class="panel"><h3>Unified Modeling Language</h3><p>A <strong>UML (Linguagem de Modelagem Unificada)</strong> é utilizada para representar sistemas, especialmente aqueles desenvolvidos com orientação a objetos.</p><ul class="clean">
+<li><strong>Não é linguagem de programação:</strong> os diagramas representam modelos; não executam o sistema.</li>
+<li><strong>Não é metodologia:</strong> pode ser utilizada em diferentes processos de desenvolvimento.</li>
+<li><strong>Oferece perspectivas diferentes:</strong> cada diagrama evidencia aspectos específicos do sistema.</li></ul></article>
+<article class="panel"><h3>Duas perspectivas complementares</h3><div class="cols"><div><span class="tag">Visão externa</span><h4>Casos de uso</h4><p>Quais funcionalidades o sistema oferece e quem interage com elas?</p></div><div><span class="tag">Visão estrutural</span><h4>Classes</h4><p>Quais classes, atributos, operações e relacionamentos compõem o sistema?</p></div></div>
+<div class="note" style="margin-top:1rem"><strong>Ideia central:</strong> casos de uso ajudam a compreender os serviços esperados; classes ajudam a modelar a estrutura que dará suporte a esses serviços.</div></article>
+</div></div></section>
+
+<section class="section" id="classes"><div class="container">
+<div class="section-head"><h2>2. Diagrama de Classes</h2><p>É um diagrama estrutural da UML. Representa a organização estática do sistema, destacando classes, características e relacionamentos.</p></div>
+<div class="doc-grid">
+<article class="panel"><h3>O que é uma classe?</h3><p>Uma <strong>classe</strong> é uma abstração que descreve um conjunto de objetos com características e comportamentos em comum.</p><ul class="clean">
+<li><strong>Atributos:</strong> dados ou propriedades que descrevem o estado dos objetos, como nome, matrícula e data de cadastro.</li>
+<li><strong>Operações:</strong> serviços ou comportamentos que os objetos podem realizar, como cadastrar(), calcularTotal() ou consultar().</li>
+<li><strong>Objetos:</strong> instâncias concretas de uma classe. Um cliente específico é uma instância da classe Cliente.</li></ul></article>
+<article class="panel"><h3>Notação de uma classe</h3><div class="diagram-box"><svg viewBox="0 0 440 250" role="img" aria-label="Classe Cliente com atributos e operações">
+<rect x="90" y="20" width="260" height="205" rx="5" class="uml-class"/><rect x="90" y="20" width="260" height="42" class="uml-title"/><text x="220" y="46" text-anchor="middle" class="uml-text">Cliente</text><path d="M90 62H350M90 143H350" class="uml-line"/>
+<text x="108" y="85" class="uml-text">- id: int</text><text x="108" y="107" class="uml-text">- nome: String</text><text x="108" y="129" class="uml-text">- email: String</text><text x="108" y="168" class="uml-text">+ cadastrar(): void</text><text x="108" y="190" class="uml-text">+ atualizarDados(): void</text><text x="108" y="212" class="uml-text">+ consultarPedidos(): List</text></svg></div></article>
+</div>
+<div class="panel" style="margin-top:1.1rem"><h3>Visibilidade dos membros</h3><div class="table-wrap"><table><thead><tr><th>Símbolo</th><th>Visibilidade</th><th>Significado</th><th>Exemplo</th></tr></thead><tbody>
+<tr><td><code>+</code></td><td>Público</td><td>Acessível por outras classes.</td><td><code>+ consultar()</code></td></tr><tr><td><code>-</code></td><td>Privado</td><td>Acesso restrito à própria classe.</td><td><code>- senha: String</code></td></tr><tr><td><code>#</code></td><td>Protegido</td><td>Acesso pela classe e suas subclasses.</td><td><code># validar()</code></td></tr><tr><td><code>~</code></td><td>Pacote</td><td>Acesso dentro do mesmo pacote.</td><td><code>~ codigo: int</code></td></tr>
+</tbody></table></div><p class="note" style="margin-top:1rem"><strong>Atenção:</strong> a notação UML é uma convenção de modelagem. A implementação concreta depende da linguagem de programação.</p></div>
+<div class="panel" style="margin-top:1.1rem"><h3>Relacionamentos entre classes</h3><div class="table-wrap"><table><thead><tr><th>Relacionamento</th><th>Notação</th><th>Interpretação</th><th>Exemplo</th></tr></thead><tbody>
+<tr><td><strong>Associação</strong></td><td>Linha contínua</td><td>Objetos de classes diferentes se relacionam.</td><td>Cliente realiza Pedido.</td></tr>
+<tr><td><strong>Agregação</strong></td><td>Losango vazio</td><td>Relação todo-parte fraca; as partes podem existir independentemente.</td><td>Equipe reúne Funcionários.</td></tr>
+<tr><td><strong>Composição</strong></td><td>Losango preenchido</td><td>Relação todo-parte forte; o ciclo de vida da parte está vinculado ao todo no modelo.</td><td>Pedido contém ItensPedido.</td></tr>
+<tr><td><strong>Generalização</strong></td><td>Triângulo vazio</td><td>Especialização/herança: classe específica deriva de uma classe geral.</td><td>Aluno especializa Pessoa.</td></tr>
+<tr><td><strong>Dependência</strong></td><td>Linha tracejada com seta</td><td>Uma classe utiliza ou depende de outra.</td><td>Relatório utiliza ServiçoExportação.</td></tr>
+</tbody></table></div></div>
+<div class="panel" style="margin-top:1.1rem"><h3>Exemplo: sistema de pedidos</h3><p>Um cliente realiza pedidos. Cada pedido contém um ou mais itens, e cada item referencia um produto.</p><div class="diagram-box"><svg viewBox="0 0 780 340" role="img" aria-label="Diagrama de classes de sistema de pedidos">
+<rect x="20" y="20" width="190" height="120" rx="5" class="uml-class"/><rect x="20" y="20" width="190" height="30" class="uml-title"/><text x="115" y="40" text-anchor="middle" class="uml-text">Cliente</text><path d="M20 50H210M20 103H210" class="uml-line"/><text x="32" y="70" class="uml-small">- id: int</text><text x="32" y="88" class="uml-small">- nome: String</text><text x="32" y="124" class="uml-small">+ realizarPedido()</text>
+<rect x="295" y="20" width="190" height="120" rx="5" class="uml-class"/><rect x="295" y="20" width="190" height="30" class="uml-title"/><text x="390" y="40" text-anchor="middle" class="uml-text">Pedido</text><path d="M295 50H485M295 103H485" class="uml-line"/><text x="307" y="70" class="uml-small">- numero: int</text><text x="307" y="88" class="uml-small">- data: Date</text><text x="307" y="124" class="uml-small">+ calcularTotal()</text>
+<rect x="565" y="20" width="190" height="120" rx="5" class="uml-class"/><rect x="565" y="20" width="190" height="30" class="uml-title"/><text x="660" y="40" text-anchor="middle" class="uml-text">ItemPedido</text><path d="M565 50H755M565 103H755" class="uml-line"/><text x="577" y="70" class="uml-small">- quantidade: int</text><text x="577" y="88" class="uml-small">- precoUnitario: decimal</text><text x="577" y="124" class="uml-small">+ subtotal()</text>
+<rect x="565" y="220" width="190" height="105" rx="5" class="uml-class"/><rect x="565" y="220" width="190" height="30" class="uml-title"/><text x="660" y="240" text-anchor="middle" class="uml-text">Produto</text><path d="M565 250H755M565 300H755" class="uml-line"/><text x="577" y="270" class="uml-small">- codigo: int</text><text x="577" y="288" class="uml-small">- descricao: String</text>
+<path d="M210 80H295M485 80H565M660 140V220" class="uml-line"/><text x="220" y="70" class="uml-small">1</text><text x="275" y="70" class="uml-small">0..*</text><text x="492" y="70" class="uml-small">1</text><text x="540" y="70" class="uml-small">1..*</text><text x="670" y="158" class="uml-small">1..*</text><text x="670" y="214" class="uml-small">1</text>
+</svg></div><p class="note" style="margin-top:1rem"><strong>Multiplicidade:</strong> indica quantas instâncias participam de uma relação: <code>1</code> (exatamente uma), <code>0..1</code> (zero ou uma), <code>*</code> (zero ou muitas), <code>1..*</code> (uma ou muitas). O exemplo é conceitual; as regras exatas devem ser validadas conforme o domínio.</p></div>
+<div class="note good" style="margin-top:1.1rem"><strong>Quando utilizar?</strong> Para modelar o domínio do problema, discutir responsabilidades, visualizar relacionamentos e apoiar a implementação orientada a objetos.</div>
+</div></section>
+
+<section class="section" id="casos"><div class="container">
+<div class="section-head"><h2>3. Diagrama de Casos de Uso</h2><p>É um diagrama comportamental da UML que apresenta funcionalidades do sistema a partir da perspectiva dos atores que interagem com ele.</p></div>
+<div class="doc-grid"><article class="panel"><h3>Elementos fundamentais</h3><ul class="clean">
+<li><strong>Ator:</strong> papel desempenhado por uma entidade externa que interage com o sistema. Pode ser pessoa, outro sistema ou dispositivo.</li>
+<li><strong>Caso de uso:</strong> funcionalidade ou objetivo oferecido pelo sistema a um ator; é representado por uma elipse.</li>
+<li><strong>Limite do sistema:</strong> retângulo que delimita o que faz parte do sistema modelado.</li>
+<li><strong>Associação:</strong> linha que indica comunicação entre ator e caso de uso.</li></ul></article>
+<article class="panel"><h3>O que o diagrama responde?</h3><ul class="clean"><li>Quem utiliza ou interage com o sistema?</li><li>Quais objetivos os atores desejam alcançar?</li><li>Quais funcionalidades pertencem ao escopo?</li><li>Quais funcionalidades possuem relações de inclusão ou extensão?</li></ul><div class="note" style="margin-top:1rem"><strong>Importante:</strong> o diagrama não detalha sozinho todos os passos, regras e exceções. A descrição textual complementa cada caso de uso.</div></article></div>
+<div class="panel" style="margin-top:1.1rem"><h3>Exemplo: sistema de biblioteca</h3><p>O leitor pesquisa o catálogo e solicita empréstimos. O bibliotecário registra devoluções e administra o acervo.</p><div class="diagram-box"><svg viewBox="0 0 780 380" role="img" aria-label="Diagrama de casos de uso de uma biblioteca">
+<rect x="190" y="15" width="410" height="345" rx="8" fill="none" stroke="var(--brand)" stroke-width="2"/><text x="395" y="38" text-anchor="middle" class="uml-text">Sistema de Biblioteca</text>
+<g class="actor"><circle cx="75" cy="115" r="13"/><path d="M75 128V185M48 148H102M75 185 52 220M75 185 98 220"/></g><text x="75" y="242" text-anchor="middle" class="uml-text">Leitor</text>
+<g class="actor"><circle cx="700" cy="115" r="13"/><path d="M700 128V185M673 148H727M700 185 677 220M700 185 723 220"/></g><text x="700" y="242" text-anchor="middle" class="uml-text">Bibliotecário</text>
+<ellipse cx="395" cy="95" rx="110" ry="25" class="uml-use"/><text x="395" y="99" text-anchor="middle" class="uml-text">Pesquisar catálogo</text>
+<ellipse cx="395" cy="170" rx="110" ry="25" class="uml-use"/><text x="395" y="174" text-anchor="middle" class="uml-text">Solicitar empréstimo</text>
+<ellipse cx="395" cy="245" rx="110" ry="25" class="uml-use"/><text x="395" y="249" text-anchor="middle" class="uml-text">Registrar devolução</text>
+<ellipse cx="395" cy="315" rx="110" ry="25" class="uml-use"/><text x="395" y="319" text-anchor="middle" class="uml-text">Gerenciar acervo</text>
+<path d="M100 140 285 95M100 160 285 170M675 145 505 245M675 165 505 315" class="uml-line"/>
+</svg></div><p class="note" style="margin-top:1rem"><strong>Leitura:</strong> o Leitor participa de Pesquisar catálogo e Solicitar empréstimo; o Bibliotecário participa de Registrar devolução e Gerenciar acervo. As linhas indicam associações, não a ordem das ações.</p></div>
+<div class="grid3">
+<article class="panel"><span class="tag">«include»</span><h3 style="margin-top:.6rem">Inclusão</h3><p>Um caso de uso incorpora obrigatoriamente o comportamento de outro como parte de sua execução.</p><p><strong>Exemplo:</strong> “Finalizar compra” inclui “Calcular total”.</p><div class="diagram-box"><svg viewBox="0 0 300 90"><ellipse cx="65" cy="45" rx="60" ry="22" class="uml-use"/><text x="65" y="49" text-anchor="middle" class="uml-small">Finalizar compra</text><ellipse cx="235" cy="45" rx="60" ry="22" class="uml-use"/><text x="235" y="49" text-anchor="middle" class="uml-small">Calcular total</text><path d="M125 45H175m-8-5 8 5-8 5" class="uml-dash"/><text x="150" y="30" text-anchor="middle" class="uml-small">«include»</text></svg></div></article>
+<article class="panel"><span class="tag">«extend»</span><h3 style="margin-top:.6rem">Extensão</h3><p>Acrescenta comportamento adicional que pode ocorrer sob determinada condição, estendendo um caso base.</p><p><strong>Exemplo:</strong> “Aplicar cupom” estende “Finalizar compra” se houver cupom válido.</p><div class="diagram-box"><svg viewBox="0 0 300 90"><ellipse cx="65" cy="45" rx="60" ry="22" class="uml-use"/><text x="65" y="49" text-anchor="middle" class="uml-small">Aplicar cupom</text><ellipse cx="235" cy="45" rx="60" ry="22" class="uml-use"/><text x="235" y="49" text-anchor="middle" class="uml-small">Finalizar compra</text><path d="M125 45H175m-8-5 8 5-8 5" class="uml-dash"/><text x="150" y="30" text-anchor="middle" class="uml-small">«extend»</text></svg></div></article>
+<article class="panel"><span class="tag">Generalização</span><h3 style="margin-top:.6rem">Especialização</h3><p>Representa atores ou casos de uso especializados a partir de elementos mais gerais.</p><p><strong>Exemplo:</strong> “Leitor” e “Bibliotecário” podem especializar “Usuário”.</p><div class="diagram-box"><svg viewBox="0 0 300 90"><rect x="95" y="3" width="110" height="30" rx="8" class="uml-use"/><text x="150" y="23" text-anchor="middle" class="uml-small">Usuário</text><rect x="5" y="60" width="110" height="28" rx="8" class="uml-use"/><text x="60" y="79" text-anchor="middle" class="uml-small">Leitor</text><rect x="185" y="60" width="110" height="28" rx="8" class="uml-use"/><text x="240" y="79" text-anchor="middle" class="uml-small">Bibliotecário</text><path d="M60 60 150 38 240 60" class="uml-line"/><path d="M143 43 150 34 157 43" fill="none" stroke="var(--muted)" stroke-width="2"/></svg></div></article>
+</div>
+<div class="panel" style="margin-top:1.1rem"><h3>Descrição textual de um caso de uso</h3><p>O diagrama apresenta uma visão resumida. A descrição textual complementa o modelo com fluxo de eventos, condições e resultados.</p><div class="table-wrap"><table><tbody>
+<tr><th style="width:24%">Identificação</th><td><strong>Solicitar empréstimo</strong></td></tr><tr><th>Ator principal</th><td>Leitor</td></tr><tr><th>Objetivo</th><td>Solicitar o empréstimo de um exemplar disponível.</td></tr><tr><th>Pré-condições</th><td>Leitor cadastrado e autenticado; exemplar disponível.</td></tr><tr><th>Fluxo principal</th><td>1. O leitor seleciona um exemplar.<br>2. O sistema verifica a disponibilidade.<br>3. O sistema registra o empréstimo.<br>4. O sistema informa a data prevista para devolução.</td></tr><tr><th>Fluxo alternativo</th><td>Se o exemplar não estiver disponível, o sistema informa a indisponibilidade e não registra o empréstimo.</td></tr><tr><th>Pós-condições</th><td>Empréstimo registrado e disponibilidade atualizada.</td></tr>
+</tbody></table></div></div>
+<div class="note good" style="margin-top:1.1rem"><strong>Quando utilizar?</strong> Para delimitar escopo, identificar atores, organizar requisitos funcionais e facilitar a comunicação entre desenvolvimento, clientes e usuários.</div>
+</div></section>
+
+<section class="section" id="comparacao"><div class="container">
+<div class="section-head"><h2>4. Classes × Casos de Uso</h2><p>Os diagramas não competem entre si: representam aspectos diferentes e podem ser utilizados em conjunto.</p></div>
+<div class="panel"><div class="table-wrap"><table><thead><tr><th>Aspecto</th><th>Diagrama de Classes</th><th>Diagrama de Casos de Uso</th></tr></thead><tbody>
+<tr><td><strong>Categoria UML</strong></td><td>Estrutural</td><td>Comportamental</td></tr><tr><td><strong>Foco</strong></td><td>Estrutura estática</td><td>Funcionalidades e objetivos dos atores</td></tr><tr><td><strong>Elementos</strong></td><td>Classes, atributos, operações e relações</td><td>Atores, casos de uso e associações</td></tr><tr><td><strong>Pergunta</strong></td><td>Como o sistema está organizado?</td><td>O que o sistema oferece e para quem?</td></tr><tr><td><strong>Uso comum</strong></td><td>Modelagem do domínio e apoio ao projeto</td><td>Levantamento e comunicação de requisitos funcionais</td></tr>
+</tbody></table></div></div>
+<div class="panel" style="margin-top:1.1rem"><h3>Como se complementam?</h3><div class="cols"><div><span class="tag">1 · Requisitos</span><p>Identifique atores e objetivos por meio dos casos de uso.</p></div><div><span class="tag">2 · Domínio</span><p>Identifique conceitos, classes, atributos e relações do problema.</p></div><div><span class="tag">3 · Consistência</span><p>Verifique se a estrutura modelada apoia os cenários funcionais identificados.</p></div></div><div class="note" style="margin-top:1rem"><strong>Exemplo:</strong> no caso de uso “Solicitar empréstimo”, conceitos como Leitor, Exemplar e Empréstimo podem aparecer como classes. Isso não significa que cada caso de uso corresponda a uma única classe.</div></div>
+</div></section>
+
+<section class="section" id="boas-praticas"><div class="container"><div class="section-head"><h2>5. Boas práticas de modelagem</h2><p>Um bom diagrama comunica o modelo com clareza. Mais elementos não significam necessariamente um modelo melhor.</p></div>
+<div class="grid3"><article class="panel"><h3>Clareza</h3><p>Use nomes objetivos e consistentes, como “Registrar devolução”.</p></article><article class="panel"><h3>Escopo</h3><p>Defina claramente o sistema e evite detalhes internos desnecessários no diagrama de casos de uso.</p></article><article class="panel"><h3>Coerência</h3><p>Verifique se multiplicidades, atributos, operações e relações refletem as regras do domínio.</p></article><article class="panel"><h3>Abstração</h3><p>Represente conceitos relevantes sem antecipar todos os detalhes de implementação.</p></article><article class="panel"><h3>Legibilidade</h3><p>Organize os elementos para reduzir cruzamentos e mantenha uma legenda quando necessário.</p></article><article class="panel"><h3>Validação</h3><p>Revise os diagramas com pessoas que conhecem os requisitos e as regras do negócio.</p></article></div>
+</div></section>
+
+<section class="section" id="quiz"><div class="container"><div class="section-head"><h2>6. Questionário de fixação</h2><p>Responda às questões para verificar sua compreensão dos conceitos e das notações apresentados.</p></div><div class="panel">
+<div id="quiz-container"></div><div class="quiz-actions"><button class="btn btn-primary" id="check-quiz">Corrigir respostas</button><button class="btn btn-ghost" id="reset-quiz">Refazer questionário</button></div><p class="quiz-result" id="quiz-result" aria-live="polite"></p>
+</div></div></section>
+</main>
+<footer class="section"><div class="container"><p style="text-align:center;color:var(--muted);font-size:.85rem">Material didático · Engenharia de Software · Diagramas UML</p></div></footer>
+<script>
+const questions=[
+{q:"Qual é o principal objetivo da UML?",a:["Executar programas automaticamente.","Representar e documentar modelos de sistemas por meio de uma linguagem visual padronizada.","Substituir todas as etapas do desenvolvimento.","Definir uma única metodologia ágil."],c:1,e:"A UML é uma linguagem visual de modelagem para especificar, visualizar, projetar e documentar sistemas."},
+{q:"O diagrama de classes é classificado como:",a:["Estrutural.","Comportamental.","Diagrama de implantação exclusivamente.","Diagrama de interação exclusivamente."],c:0,e:"Ele representa a estrutura estática: classes, atributos, operações e relacionamentos."},
+{q:"O que os atributos representam em uma classe?",a:["Os usuários do sistema.","Dados ou propriedades dos objetos.","A ordem dos casos de uso.","Os limites do sistema."],c:1,e:"Atributos descrevem dados ou propriedades associados às instâncias de uma classe."},
+{q:"Qual símbolo indica visibilidade privada?",a:["+","-","#","~"],c:1,e:"O sinal de menos (-) representa visibilidade privada; + público e # protegido."},
+{q:"Qual relacionamento representa herança ou especialização?",a:["Associação.","Agregação.","Generalização.","Dependência."],c:2,e:"Generalização representa uma relação geral-específica, frequentemente usada para modelar herança."},
+{q:"O que significa a multiplicidade 1..*?",a:["Zero ou uma.","Exatamente uma.","Uma ou muitas.","Zero ou muitas."],c:2,e:"1..* indica pelo menos uma instância relacionada, podendo existir várias."},
+{q:"No diagrama de casos de uso, um ator representa:",a:["Uma classe interna.","Um papel externo que interage com o sistema.","Um atributo.","Uma etapa do fluxo."],c:1,e:"O ator é um papel desempenhado por uma entidade externa, como uma pessoa ou outro sistema."},
+{q:"O retângulo que envolve os casos de uso representa:",a:["A classe principal.","A fronteira do sistema modelado.","A base de dados.","A sequência temporal."],c:1,e:"O limite do sistema delimita quais funcionalidades pertencem ao sistema em análise."},
+{q:"Qual a diferença entre «include» e «extend»?",a:["Include é opcional e extend obrigatório.","Include incorpora comportamento obrigatório; extend acrescenta comportamento condicionado.","Ambos indicam herança.","Não há diferença."],c:1,e:"«include» incorpora comportamento obrigatório; «extend» acrescenta comportamento sob determinada condição."},
+{q:"Qual afirmação descreve corretamente os dois diagramas?",a:["Um substitui o outro.","Casos de uso mostram objetivos e funcionalidades; classes mostram a estrutura estática.","Ambos representam apenas dados.","Casos de uso detalham atributos e operações."],c:1,e:"São complementares: casos de uso apoiam a compreensão de requisitos funcionais e classes modelam a estrutura."}
+];
+const quiz=document.getElementById("quiz-container");
+function renderQuiz(){quiz.innerHTML=questions.map((item,i)=>`<div class="quiz-q"><h3>${i+1}. ${item.q}</h3>${item.a.map((ans,j)=>`<label class="option"><input type="radio" name="q${i}" value="${j}"><span>${String.fromCharCode(65+j)}) ${ans}</span></label>`).join("")}<div class="feedback" id="f${i}"></div></div>`).join("");document.getElementById("quiz-result").textContent="";}
+document.getElementById("check-quiz").addEventListener("click",()=>{let score=0,answered=0;questions.forEach((item,i)=>{const selected=document.querySelector(`input[name="q${i}"]:checked`),box=document.getElementById("f"+i);box.className="feedback";if(selected){answered++;if(Number(selected.value)===item.c){score++;box.classList.add("ok");box.innerHTML="<strong>Correto!</strong> "+item.e;}else{box.classList.add("no");box.innerHTML="<strong>Incorreto.</strong> "+item.e;}}else{box.classList.add("no");box.innerHTML="<strong>Não respondida.</strong> "+item.e;}});document.getElementById("quiz-result").textContent=`Resultado: ${score} de ${questions.length} acertos (${Math.round(score/questions.length*100)}%). Respondidas: ${answered}/${questions.length}.`;});
+document.getElementById("reset-quiz").addEventListener("click",renderQuiz);renderQuiz();
+document.getElementById("theme-btn").addEventListener("click",()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme==="dark"?"light":"dark";localStorage.setItem("uml-theme",r.dataset.theme);});
+const saved=localStorage.getItem("uml-theme");if(saved)document.documentElement.dataset.theme=saved;
+document.getElementById("fs-btn").addEventListener("click",async()=>{try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen();}catch(e){console.warn(e);}});
+</script>
+</body></html>

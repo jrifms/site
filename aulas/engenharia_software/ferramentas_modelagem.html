@@ -1,0 +1,1353 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ferramentas para a Modelagem de Requisitos — IFMS · Professor Junior</title>
+<meta name="description" content="Ferramentas para a Modelagem de Requisitos na Engenharia de Software: conceitos, ferramentas CASE, diagramação UML/BPMN, prototipação UI/UX, gestão de requisitos e backlog, critérios de escolha e questionário interativo de 25 questões.">
+<style>
+  /* ===================== TOKENS ===================== */
+  :root{
+    --bg:            #f4f6fb;
+    --surface:       #ffffff;
+    --text:          #111a2b;
+    --muted:         #5b6b82;
+    --border:        #e2e8f2;
+    --brand:         #4f46e5;
+    --brand-2:       #0ea5e9;
+    --brand-soft:    rgba(79,70,229,.10);
+    --shadow:        0 1px 2px rgba(16,24,40,.04), 0 8px 24px rgba(16,24,40,.06);
+    --shadow-hover:  0 2px 4px rgba(16,24,40,.06), 0 18px 40px rgba(79,70,229,.18);
+    --radius:        18px;
+  }
+  html[data-theme="dark"]{
+    --bg:            #0b1020;
+    --surface:       #141c33;
+    --text:          #e8edf9;
+    --muted:         #9aa9c4;
+    --border:        #26314f;
+    --brand:         #8b8cf7;
+    --brand-2:       #38bdf8;
+    --brand-soft:    rgba(139,140,247,.16);
+    --shadow:        0 1px 2px rgba(0,0,0,.45), 0 8px 24px rgba(0,0,0,.35);
+    --shadow-hover:  0 2px 6px rgba(0,0,0,.5), 0 18px 40px rgba(56,189,248,.20);
+  }
+
+  /* ===================== BASE ===================== */
+  *,*::before,*::after{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  body{
+    margin:0;
+    font-family:"Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    color:var(--text);
+    background:
+      radial-gradient(900px 520px at 88% -10%, var(--brand-soft), transparent 60%),
+      radial-gradient(700px 420px at -10% 8%, rgba(14,165,233,.12), transparent 60%),
+      var(--bg);
+    background-attachment:fixed;
+    line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+    transition:background-color .3s ease, color .3s ease;
+  }
+  .container{ width:min(1120px, 100% - 2.5rem); margin-inline:auto; }
+  a{ color:inherit; text-decoration:none; }
+  section[id]{ scroll-margin-top:100px; }
+  h2,h3{ letter-spacing:-.02em; }
+
+  /* ===================== TOPBAR ===================== */
+  .topbar{
+    position:sticky; top:0; z-index:60;
+    background:color-mix(in srgb, var(--bg) 82%, transparent);
+    backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--border);
+  }
+  .topbar-inner{ display:flex; align-items:center; justify-content:space-between; gap:.75rem; padding:.65rem 0; }
+  .brand{ display:inline-flex; align-items:center; gap:.6rem; font-weight:700; font-size:.96rem; white-space:nowrap; }
+  .brand-mark{
+    display:grid; place-items:center; width:38px; height:38px; border-radius:12px;
+    background:linear-gradient(135deg, var(--brand), var(--brand-2));
+    color:#fff; font-size:.9rem; font-weight:800;
+    box-shadow:0 8px 20px rgba(79,70,229,.35);
+    flex:0 0 auto;
+  }
+  .topbar-actions{ display:flex; align-items:center; gap:.5rem; }
+  .nav{ display:flex; gap:.05rem; margin-right:.35rem; }
+  .nav a{
+    padding:.42rem .55rem; border-radius:10px; font-size:.8rem; font-weight:600;
+    color:var(--muted); transition:background-color .2s, color .2s; white-space:nowrap;
+  }
+  .nav a:hover{ background:var(--brand-soft); color:var(--brand); }
+
+  .theme-toggle{
+    display:grid; place-items:center;
+    width:40px; height:40px; border-radius:12px; flex:0 0 auto;
+    border:1px solid var(--border); background:var(--surface); color:var(--muted);
+    cursor:pointer; transition:border-color .2s, color .2s, transform .2s;
+  }
+  .theme-toggle:hover{ color:var(--brand); border-color:var(--brand); transform:translateY(-1px); }
+  .theme-toggle svg{ width:19px; height:19px; }
+  .icon-moon{ display:none; }
+  html[data-theme="dark"] .icon-moon{ display:block; }
+  html[data-theme="dark"] .icon-sun{ display:none; }
+  #fs-btn .icon-collapse{ display:none; }
+  #fs-btn.is-fs .icon-collapse{ display:block; }
+  #fs-btn.is-fs .icon-expand{ display:none; }
+
+  .action-btn{
+    display:inline-flex; align-items:center; gap:.45rem;
+    padding:.55rem .95rem; border-radius:12px; border:0;
+    background:linear-gradient(135deg, #15803d, #22c55e);
+    color:#fff; font-weight:700; font-size:.85rem; font-family:inherit;
+    cursor:pointer; box-shadow:0 8px 18px rgba(21,128,61,.30);
+    transition:transform .2s, box-shadow .2s;
+    white-space:nowrap;
+  }
+  .action-btn:hover{ transform:translateY(-1px); box-shadow:0 12px 24px rgba(21,128,61,.40); }
+  .action-btn:disabled{ opacity:.8; cursor:progress; transform:none; }
+  .action-btn svg{ width:16px; height:16px; }
+  .spinner{
+    width:14px; height:14px; border-radius:50%; display:inline-block;
+    border:2px solid rgba(255,255,255,.35); border-top-color:#fff;
+    animation:spin .7s linear infinite; vertical-align:-2px;
+  }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+
+  /* ===================== HERO ===================== */
+  .hero{ padding:clamp(2.6rem, 6.5vw, 4.8rem) 0 clamp(1.6rem, 3.5vw, 2.6rem); }
+  .eyebrow{
+    display:inline-block; padding:.4rem .85rem; border-radius:999px;
+    background:var(--brand-soft); color:var(--brand);
+    font-size:.76rem; font-weight:700; letter-spacing:.09em; text-transform:uppercase;
+  }
+  .hero h1{
+    margin:1rem 0 .9rem; font-size:clamp(2rem, 5.2vw, 3.3rem);
+    line-height:1.12; letter-spacing:-.035em; font-weight:800;
+  }
+  .grad{ background:linear-gradient(115deg, var(--brand), var(--brand-2)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .lead{ max-width:66ch; margin:0 0 1.7rem; font-size:clamp(1rem, 1.5vw, 1.1rem); color:var(--muted); }
+  .hero-actions{ display:flex; flex-wrap:wrap; gap:.7rem; }
+
+  .btn{
+    display:inline-flex; align-items:center; gap:.5rem;
+    padding:.75rem 1.25rem; border-radius:12px; font-weight:700; font-size:.92rem;
+    transition:transform .2s, box-shadow .2s, border-color .2s, color .2s;
+  }
+  .btn svg{ width:16px; height:16px; }
+  .btn-primary{ background:linear-gradient(135deg, var(--brand), var(--brand-2)); color:#fff; box-shadow:0 10px 24px rgba(79,70,229,.32); }
+  .btn-primary:hover{ transform:translateY(-2px); box-shadow:0 14px 30px rgba(79,70,229,.42); }
+  .btn-ghost{ background:var(--surface); color:var(--text); border:1px solid var(--border); }
+  .btn-ghost:hover{ transform:translateY(-2px); border-color:var(--brand); color:var(--brand); }
+
+  .chips{ display:flex; flex-wrap:wrap; gap:.5rem; margin-top:1.6rem; }
+  .chip{
+    padding:.34rem .75rem; border-radius:999px;
+    background:var(--surface); border:1px solid var(--border);
+    font-size:.79rem; font-weight:600; color:var(--muted);
+  }
+
+  /* ===================== SEÇÕES ===================== */
+  .section{ padding:clamp(1.8rem, 4vw, 2.8rem) 0; }
+  .section-head{ margin-bottom:1.5rem; }
+  .section-head h2{ margin:0 0 .4rem; font-size:clamp(1.45rem, 2.8vw, 1.95rem); font-weight:800; }
+  .section-head h2::after{
+    content:""; display:block; width:52px; height:4px; margin-top:.7rem; border-radius:999px;
+    background:linear-gradient(90deg, var(--brand), var(--brand-2));
+  }
+  .section-head p{ margin:.85rem 0 0; color:var(--muted); max-width:72ch; }
+
+  .panel{
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--radius); box-shadow:var(--shadow);
+    padding:1.45rem 1.5rem 1.3rem;
+  }
+  .panel + .panel{ margin-top:1.1rem; }
+  .panel h3{ margin:0 0 .8rem; font-size:1.05rem; font-weight:750; }
+
+  .doc-grid{ display:grid; gap:1.1rem; grid-template-columns:1.05fr .95fr; align-items:start; }
+  @media (max-width:900px){ .doc-grid{ grid-template-columns:1fr; } }
+
+  /* listas */
+  .clean{ margin:0; padding:0; list-style:none; display:grid; gap:.7rem; }
+  .clean li{ position:relative; padding-left:1.15rem; color:var(--muted); font-size:.94rem; }
+  .clean li::before{
+    content:""; position:absolute; left:0; top:.6em;
+    width:6px; height:6px; border-radius:50%;
+    background:var(--brand); opacity:.6;
+  }
+  .clean strong{ color:var(--text); }
+
+  /* tabela */
+  .table-wrap{ overflow-x:auto; border-radius:12px; border:1px solid var(--border); }
+  table{ width:100%; border-collapse:collapse; font-size:.88rem; min-width:520px; }
+  th,td{ padding:.65rem .85rem; text-align:left; border-bottom:1px solid var(--border); vertical-align:top; }
+  th{ background:var(--brand-soft); color:var(--brand); font-size:.78rem; text-transform:uppercase; letter-spacing:.06em; }
+  tbody tr:last-child td{ border-bottom:0; }
+  td code{ font-family:"Consolas",monospace; font-size:.85em; color:var(--brand); }
+
+  .note{
+    border-left:4px solid var(--brand);
+    background:var(--brand-soft);
+    padding:.85rem 1rem; border-radius:0 12px 12px 0;
+    font-size:.9rem; color:var(--text);
+  }
+  .note strong{ color:var(--brand); }
+  .note.warn{
+    border-left-color:#ef4444;
+    background:rgba(239,68,68,.10);
+  }
+  .note.warn strong{ color:#ef4444; }
+  .note.good{
+    border-left-color:#22c55e;
+    background:rgba(34,197,94,.10);
+  }
+  .note.good strong{ color:#16a34a; }
+
+  /* ===================== ILUSTRAÇÕES ===================== */
+  .il{display:block;width:100%;height:auto}
+  .bk{fill:var(--brand)}.sk{fill:var(--brand-2)}.so{fill:var(--brand-soft)}.su{fill:var(--surface)}
+  .ln{stroke:var(--muted);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .yl{fill:#fbbf24}.gr{fill:#22c55e}.rd{fill:#ef4444}.pk{fill:#f9a8d4}.wt{fill:#7dd3fc}.sn{fill:#f1c9a5}
+  .tx{fill:var(--text);font:700 12px "Segoe UI",system-ui,sans-serif}
+  .tm{fill:var(--muted);font:600 11px "Segoe UI",system-ui,sans-serif}
+  .wh{fill:#fff;font:700 11px "Segoe UI",system-ui,sans-serif}
+  .nt{fill:#1f2937;font:600 11px "Segoe UI",system-ui,sans-serif}
+  .fig{margin:0}
+  .fig figcaption{font-size:.8rem;color:var(--muted);margin-top:.4rem;text-align:center}
+  .hero-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:2.2rem;align-items:center}
+  .hero-art{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:1rem}
+  @media (max-width:900px){.hero-grid{grid-template-columns:1fr}.hero-art{max-width:420px}}
+  .act{display:grid;grid-template-columns:84px 1fr;gap:1.1rem;align-items:start}
+  .act-ic{width:84px;height:84px;border-radius:20px;background:var(--brand-soft);padding:10px}
+  .act h3{margin:0}
+  .act .q{color:var(--brand);font-weight:700;font-size:.92rem;margin:.1rem 0 .55rem}
+  .act p{margin:0;color:var(--muted);font-size:.94rem}
+  .cols{display:grid;gap:1rem 1.6rem;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));margin-top:1.1rem}
+  .cols h4{margin:0 0 .45rem;font-size:.86rem}
+  .cols p{margin:0;color:var(--muted);font-size:.9rem}
+  .grid3{display:grid;gap:1.1rem;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin-top:1.1rem}
+  .grid3 .panel{margin:0}
+  .tag{display:inline-block;padding:.15rem .6rem;border-radius:999px;background:var(--brand-soft);color:var(--brand);font-size:.78rem;font-weight:700}
+  .role{display:flex;gap:.9rem;align-items:flex-start}
+  .role svg{width:56px;height:56px;flex:0 0 auto}
+  .role p{margin:0;color:var(--muted);font-size:.9rem}
+  .role h3{margin:0 0 .2rem}
+  .mini h3{margin:0 0 .15rem}
+  .mini .tag{margin-bottom:.5rem}
+  .mini p{margin:0;color:var(--muted);font-size:.9rem}
+  .steps{display:grid;gap:.9rem;margin:0;padding:0;list-style:none}
+  .steps li{display:grid;grid-template-columns:56px 1fr;gap:.9rem;align-items:center}
+  .steps svg{width:56px;height:56px;border-radius:14px;background:var(--brand-soft);padding:6px}
+  .steps p{margin:0;color:var(--muted);font-size:.92rem}
+  .steps strong{color:var(--text)}
+
+  /* ===================== QUIZ ===================== */
+  .quiz-bar{
+    position:sticky; top:70px; z-index:30;
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:14px; padding:.85rem 1rem; margin-bottom:1.2rem;
+    box-shadow:var(--shadow);
+  }
+  .quiz-bar-info{ display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-bottom:.6rem; font-size:.9rem; color:var(--muted); }
+  .quiz-bar-info strong{ color:var(--brand); font-size:1.05rem; }
+  .quiz-reset{
+    padding:.4rem .85rem; border-radius:9px; border:1px solid var(--border);
+    background:var(--surface); color:var(--muted); font-weight:600;
+    font-size:.8rem; cursor:pointer; font-family:inherit;
+    transition:color .2s, border-color .2s;
+  }
+  .quiz-reset:hover{ color:var(--brand); border-color:var(--brand); }
+  .progress{ height:8px; background:var(--border); border-radius:999px; overflow:hidden; }
+  .progress-fill{
+    height:100%; width:0;
+    background:linear-gradient(90deg, var(--brand), var(--brand-2));
+    border-radius:999px; transition:width .35s ease;
+  }
+
+  .quiz-item{
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:16px; padding:1.15rem 1.25rem; box-shadow:var(--shadow);
+  }
+  .quiz-item + .quiz-item{ margin-top:.9rem; }
+  .quiz-q{ margin:0 0 .9rem; font-weight:600; font-size:.98rem; line-height:1.55; }
+  .quiz-num{
+    display:inline-grid; place-items:center;
+    min-width:28px; height:24px; padding:0 .35rem; border-radius:6px;
+    background:var(--brand-soft); color:var(--brand);
+    font-size:.76rem; font-weight:800; margin-right:.45rem; vertical-align:1px;
+  }
+  .quiz-opts{ display:grid; gap:.55rem; grid-template-columns:1fr 1fr; }
+  .opt{
+    display:flex; align-items:center; gap:.6rem;
+    padding:.65rem .8rem; border-radius:11px;
+    border:1px solid var(--border); background:var(--surface); color:var(--text);
+    font-size:.87rem; text-align:left; cursor:pointer;
+    font-family:inherit; line-height:1.4;
+    transition:border-color .2s, background-color .2s, transform .15s;
+  }
+  .opt:hover:not(.disabled){ border-color:var(--brand); background:var(--brand-soft); transform:translateY(-1px); }
+  .opt-letter{
+    display:inline-grid; place-items:center;
+    width:24px; height:24px; border-radius:7px;
+    background:var(--brand-soft); color:var(--brand);
+    font-weight:800; font-size:.75rem; flex:0 0 auto;
+  }
+  .opt.disabled{ cursor:default; }
+  .opt.correct{ border-color:#22c55e; background:rgba(34,197,94,.12); }
+  .opt.correct .opt-letter{ background:#22c55e; color:#fff; }
+  .opt.wrong{ border-color:#ef4444; background:rgba(239,68,68,.10); }
+  .opt.wrong .opt-letter{ background:#ef4444; color:#fff; }
+  .explanation{
+    display:none; margin:.9rem 0 0;
+    padding:.7rem .9rem; border-radius:10px;
+    background:var(--brand-soft); border-left:3px solid var(--brand);
+    font-size:.85rem; color:var(--text);
+  }
+  .explanation.show{ display:block; }
+  @media (max-width:720px){ .quiz-opts{ grid-template-columns:1fr; } }
+
+  /* footer */
+  .footer{ margin-top:2rem; border-top:1px solid var(--border); padding:1.8rem 0 2.4rem; color:var(--muted); font-size:.86rem; }
+  .footer-inner{ display:flex; flex-wrap:wrap; gap:.6rem 1.5rem; align-items:center; justify-content:space-between; }
+
+  /* animação */
+  .js .reveal{ opacity:0; transform:translateY(16px); }
+  .js .reveal.in{ opacity:1; transform:none; transition:opacity .55s ease, transform .55s cubic-bezier(.22,.75,.35,1); }
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior:auto; }
+    .js .reveal{ opacity:1 !important; transform:none !important; transition:none !important; }
+    *{ animation:none !important; }
+  }
+
+  /* responsivo */
+  @media (max-width:1140px){ .nav{ display:none; } }
+  @media (max-width:900px){ .action-btn span{ display:none; } .action-btn{ padding:.55rem .7rem; } }
+  @media (max-width:560px){
+    .brand-text{ display:none; }
+    .hero-actions .btn{ flex:1 1 100%; justify-content:center; }
+    .quiz-bar{ top:64px; }
+  }
+</style>
+</head>
+
+<body id="top">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-uml" viewBox="0 0 64 64"><rect x="8" y="10" width="20" height="16" rx="4" class="bk"/><rect x="36" y="38" width="20" height="16" rx="4" class="sk"/><path class="ln" d="M28 18h18v20"/><path d="M42 33l4 6 4-6z" fill="var(--muted)"/></symbol>
+<symbol id="i-pro" viewBox="0 0 64 64"><rect x="14" y="6" width="36" height="52" rx="6" class="su ln"/><rect x="20" y="14" width="24" height="14" rx="3" class="yl"/><rect x="20" y="33" width="11" height="12" rx="2" class="sk"/><rect x="33" y="33" width="11" height="12" rx="2" class="gr"/><circle cx="32" cy="51" r="2.5" class="bk"/></symbol>
+<symbol id="i-alm" viewBox="0 0 64 64"><rect x="8" y="12" width="48" height="40" rx="6" class="su ln"/><path class="ln" d="M24 12v40M40 12v40"/><rect x="12" y="20" width="8" height="8" rx="2" class="yl"/><rect x="28" y="20" width="8" height="8" rx="2" class="sk"/><rect x="44" y="20" width="8" height="8" rx="2" class="gr"/><rect x="12" y="33" width="8" height="8" rx="2" class="pk"/></symbol>
+<symbol id="i-cod" viewBox="0 0 64 64"><rect x="8" y="12" width="48" height="40" rx="6" class="su ln"/><path class="ln" d="M24 26l-6 6 6 6M40 26l6 6-6 6M34 23l-4 18"/></symbol>
+<symbol id="i-col" viewBox="0 0 64 64"><rect x="10" y="12" width="26" height="22" rx="4" class="yl"/><rect x="28" y="28" width="26" height="22" rx="4" class="sk"/><path class="ln" d="M16 20h14M16 26h10M34 36h14M34 42h10"/></symbol>
+</svg>
+
+<!-- ===================== TOPBAR ===================== -->
+<nav class="topbar">
+  <div class="container topbar-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">ES</span>
+      <span class="brand-text">ES · Modelagem de Requisitos</span>
+    </a>
+
+    <div class="topbar-actions">
+      <div class="nav">
+        <a href="#conceito">Conceito</a>
+        <a href="#categorias">Categorias</a>
+        <a href="#diagramacao">UML & BPMN</a>
+        <a href="#prototipacao">Prototipação</a>
+        <a href="#gestao">Gestão & ALM</a>
+        <a href="#escolha">Como Escolher</a>
+        <a href="#exemplo">Fluxo Prático</a>
+        <a href="#questionario">Questionário</a>
+      </div>
+
+      <button id="fs-btn" class="theme-toggle" type="button" aria-label="Tela cheia" title="Tela cheia">
+        <svg class="icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/>
+        </svg>
+        <svg class="icon-collapse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M8 3v3a2 2 0 0 1-2 2H3M16 3v3a2 2 0 0 0 2 2h3M8 21v-3a2 2 0 0 0-2-2H3M16 21v-3a2 2 0 0 1 2-2h3"/>
+        </svg>
+      </button>
+
+      <button id="pdf-btn" class="action-btn" type="button" title="Gerar slides em PDF">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <path d="M14 2v6h6M9 15h6M9 11h3"/>
+        </svg>
+        <span>Slides PDF</span>
+      </button>
+
+      <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Alternar tema claro/escuro">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>
+        </svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- ===================== HERO ===================== -->
+<header class="hero">
+  <div class="container hero-grid">
+    <div>
+      <span class="eyebrow">Aula · Engenharia de Software</span>
+      <h1><span class="grad">Ferramentas para a Modelagem de Requisitos</span></h1>
+      <p class="lead">
+        Modelar requisitos vai muito além de escrever textos longos: envolve <strong>diagramar fluxos, prototipar telas,
+        colaborar visualmente e rastrear entregas</strong>. Conheça o ecossistema de ferramentas CASE, UML/BPMN,
+        UI/UX e gestão de requisitos usado no mercado.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#conceito">Começar pelo conceito
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+        <a class="btn btn-ghost" href="#questionario">Ir ao questionário</a>
+      </div>
+      <div class="chips">
+        <span class="chip">Ferramentas CASE</span><span class="chip">UML & BPMN</span><span class="chip">Figma & Prototipação</span><span class="chip">Jira & Azure DevOps</span><span class="chip">25 questões objetivas</span>
+      </div>
+    </div>
+    <figure class="fig hero-art"><svg class="il" viewBox="0 0 360 280" role="img" aria-label="Ilustração: ecossistema integrado de ferramentas de modelagem de requisitos">
+<rect x="10" y="10" width="340" height="260" rx="16" class="so"/>
+<!-- Centro: Repositório de Requisitos -->
+<circle cx="180" cy="140" r="46" class="bk"/>
+<text class="wh" x="180" y="136" text-anchor="middle">Modelagem</text>
+<text class="wh" x="180" y="151" text-anchor="middle">de Requisitos</text>
+
+<!-- Linhas conectoras -->
+<path class="ln" d="M138 118L92 78M222 118L268 78M138 162L92 202M222 162L268 202"/>
+
+<!-- Nó 1: Diagramação -->
+<rect x="26" y="34" width="116" height="44" rx="10" class="su ln"/>
+<text class="tx" x="84" y="54" text-anchor="middle">Diagramas</text>
+<text class="tm" x="84" y="69" text-anchor="middle">UML · BPMN</text>
+
+<!-- Nó 2: Prototipação -->
+<rect x="218" y="34" width="116" height="44" rx="10" class="su ln"/>
+<text class="tx" x="276" y="54" text-anchor="middle">Prototipação</text>
+<text class="tm" x="276" y="69" text-anchor="middle">Wireframes · UI</text>
+
+<!-- Nó 3: Colaboração -->
+<rect x="26" y="202" width="116" height="44" rx="10" class="su ln"/>
+<text class="tx" x="84" y="222" text-anchor="middle">Ideação</text>
+<text class="tm" x="84" y="237" text-anchor="middle">Quadros · Mapas</text>
+
+<!-- Nó 4: Gestão & ALM -->
+<rect x="218" y="202" width="116" height="44" rx="10" class="su ln"/>
+<text class="tx" x="276" y="222" text-anchor="middle">Gestão / ALM</text>
+<text class="tm" x="276" y="237" text-anchor="middle">Backlog · Rastreio</text>
+</svg></figure>
+  </div>
+</header>
+
+<main>
+
+<!-- ===================== SEÇÃO 1: CONCEITO ===================== -->
+<section class="section" id="conceito"><div class="container">
+<div class="section-head"><h2>O que é Modelagem de Requisitos e por que usar ferramentas?</h2><p><strong>Modelagem de requisitos</strong> é a construção de representações visuais, estruturadas ou interativas do problema e da solução desejada. Usar editores de texto comuns para isso rapidamente gera documentos desatualizados, duplicados e difíceis de rastrear.</p></div>
+<div class="doc-grid">
+<div class="panel reveal"><h3>Benefícios das ferramentas especializadas</h3><ul class="clean"><li><strong>Padronização visual:</strong> garantem a sintaxe correta de notações como <strong>UML</strong>, <strong>BPMN</strong> e <strong>DER</strong>, evitando desenhos improvisados.</li><li><strong>Validação antecipada:</strong> protótipos navegáveis permitem que o usuário clique nas telas antes de uma única linha de código existir.</li><li><strong>Fonte única da verdade:</strong> centralizam requisitos, histórias, regras de negócio e anexos na nuvem para toda a equipe.</li><li><strong>Rastreabilidade automática:</strong> conectam um requisito diretamente à tarefa do desenvolvedor, ao commit no Git e ao caso de teste.</li><li><strong>Versionamento e histórico:</strong> registram quem alterou cada requisito, quando mudou e o porquê da decisão.</li></ul>
+<div class="note" style="margin-top:1rem"><strong>O que são ferramentas CASE?</strong> <em>Computer-Aided Software Engineering</em> (Engenharia de Software Auxiliada por Computador) designa softwares que apoiam atividades do ciclo de vida. As voltadas a requisitos, análise e projeto são chamadas de <strong>Upper CASE</strong>.</div></div>
+<div class="panel reveal"><figure class="fig"><svg class="il" viewBox="0 0 420 215" role="img" aria-label="Ilustração: comparação entre documento estático e ecossistema conectado">
+<rect x="14" y="18" width="174" height="156" rx="12" class="su ln"/>
+<rect x="26" y="30" width="150" height="26" rx="6" class="rd"/>
+<text class="wh" x="101" y="47" text-anchor="middle">Documento Estático</text>
+<text class="tm" x="101" y="76" text-anchor="middle">“Requisitos_v3_final.docx”</text>
+<text class="tm" x="101" y="98" text-anchor="middle">• Sem vínculo com código</text>
+<text class="tm" x="101" y="118" text-anchor="middle">• Difícil de versionar</text>
+<text class="tm" x="101" y="138" text-anchor="middle">• Fica obsoleto rápido</text>
+
+<rect x="232" y="18" width="174" height="156" rx="12" class="su ln"/>
+<rect x="244" y="30" width="150" height="26" rx="6" class="gr"/>
+<text class="wh" x="319" y="47" text-anchor="middle">Ecossistema Integrado</text>
+<text class="tm" x="319" y="76" text-anchor="middle">Backlog + Diagrama + Tela</text>
+<text class="tm" x="319" y="98" text-anchor="middle">• Colaboração em tempo real</text>
+<text class="tm" x="319" y="118" text-anchor="middle">• Links para commits e testes</text>
+<text class="tm" x="319" y="138" text-anchor="middle">• Sempre atualizado</text>
+
+<path class="ln" d="M194 96h32"/>
+<path d="M221 91l7 5-7 5z" fill="var(--muted)"/>
+<text class="tx" x="210" y="198" text-anchor="middle">A ferramenta certa reduz ambiguidade e retrabalho</text>
+</svg><figcaption>Ferramentas modernas substituem arquivos isolados por modelos vivos, colaborativos e rastreáveis.</figcaption></figure>
+<div class="note warn" style="margin-top:1rem"><strong>Regra fundamental:</strong> “Um tolo com uma ferramenta continua sendo um tolo.” A ferramenta organiza e acelera o trabalho, mas não substitui o diálogo com o cliente nem o domínio da técnica de modelagem.</div></div>
+</div>
+</div></section>
+
+<!-- ===================== SEÇÃO 2: CATEGORIAS DE FERRAMENTAS ===================== -->
+<section class="section" id="categorias"><div class="container"><div class="section-head"><h2>As 5 Categorias de Ferramentas de Modelagem</h2><p>Nenhuma ferramenta única faz tudo com excelência. Na prática, as equipes combinam soluções de cinco categorias complementares ao longo da Engenharia de Requisitos.</p></div>
+
+<div class="panel reveal"><div class="act"><svg class="act-ic" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-col"/></svg><div><h3>1. Quadros Colaborativos e Ideação (Discovery)</h3><p class="q">Para entrevistas, workshops, brainstorming e mapeamento de jornada.</p><p>Quadros brancos infinitos onde analistas e stakeholders colam post-its virtuais, montam mapas mentais, criam <em>User Story Mapping</em> e desenham fluxos iniciais em conjunto.</p></div></div>
+<div class="cols"><div><h4>Exemplos populares</h4><p><strong>Miro</strong>, <strong>Mural</strong>, <strong>FigJam</strong>, <strong>Whimsical</strong>.</p></div><div><h4>Artefatos gerados</h4><p>Mapas mentais, Personas, Jornada do Usuário, Story Mapping.</p></div><div><h4>Quando usar</h4><p>Nas primeiras reuniões de elicitação e dinâmicas remotas.</p></div></div></div>
+
+<div class="panel reveal"><div class="act"><svg class="act-ic" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-uml"/></svg><div><h3>2. Diagramação e Modelagem Visual (UML / BPMN)</h3><p class="q">Para representar processos de negócio, casos de uso, classes e estados.</p><p>Ferramentas que oferecem paletas padronizadas da <strong>UML</strong> (Unified Modeling Language), <strong>BPMN</strong> (processos de negócio) e <strong>DER</strong> (dados), validando conectores e permitindo exportar modelos.</p></div></div>
+<div class="cols"><div><h4>Exemplos populares</h4><p><strong>Enterprise Architect</strong>, <strong>Astah</strong>, <strong>StarUML</strong>, <strong>Draw.io (diagrams.net)</strong>, <strong>Lucidchart</strong>, <strong>Bizagi Modeler</strong>.</p></div><div><h4>Artefatos gerados</h4><p>Diagramas de Casos de Uso, Atividades, Sequência, Classes, Estados e Fluxos BPMN.</p></div><div><h4>Quando usar</h4><p>Para estruturar regras complexas e integrar visão de negócio e arquitetura.</p></div></div></div>
+
+<div class="panel reveal"><div class="act"><svg class="act-ic" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-pro"/></svg><div><h3>3. Prototipação e Design de Interface (Wireframes / UI)</h3><p class="q">Para validar telas, navegação e experiência antes de programar.</p><p>Permitem desenhar desde esboços de baixa fidelidade até protótipos interativos de alta fidelidade em que o cliente simula cliques, formulários e transições de tela.</p></div></div>
+<div class="cols"><div><h4>Exemplos populares</h4><p><strong>Figma</strong>, <strong>Balsamiq</strong> (baixa fidelidade), <strong>Adobe XD</strong>, <strong>Penpot</strong> (open source).</p></div><div><h4>Artefatos gerados</h4><p>Wireframes, mockups, protótipos clicáveis e Design Systems.</p></div><div><h4>Quando usar</h4><p>Para validar requisitos funcionais de interface e usabilidade com o cliente.</p></div></div></div>
+
+<div class="panel reveal"><div class="act"><svg class="act-ic" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-alm"/></svg><div><h3>4. Gestão de Requisitos, Backlog e ALM</h3><p class="q">Para organizar, priorizar, versionar e rastrear requisitos até os testes.</p><p>Plataformas de <em>Application Lifecycle Management</em> (ALM) e gestão ágil que armazenam histórias de usuário, requisitos formais, critérios de aceite e matrizes de rastreabilidade.</p></div></div>
+<div class="cols"><div><h4>Exemplos populares</h4><p><strong>Jira</strong> (+ Confluence/Xray), <strong>Azure DevOps</strong>, <strong>IBM Engineering DOORS Next</strong>, <strong>Jama Connect</strong>, <strong>Redmine</strong>.</p></div><div><h4>Artefatos gerados</h4><p>Product Backlog, SRS vivo, matrizes de rastreabilidade e planos de teste.</p></div><div><h4>Quando usar</h4><p>Durante todo o projeto, especialmente em sistemas grandes ou regulados.</p></div></div></div>
+
+<div class="panel reveal"><div class="act"><svg class="act-ic" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-cod"/></svg><div><h3>5. Modelagem como Código (Diagrams as Code) & BDD</h3><p class="q">Para versionar diagramas e requisitos executáveis junto ao código no Git.</p><p>Abordagem moderna em que diagramas são escritos em texto simples (gerando imagens automaticamente) e requisitos são descritos em linguagem natural estruturada (<strong>Gherkin</strong>) para virar testes automatizados.</p></div></div>
+<div class="cols"><div><h4>Exemplos populares</h4><p><strong>PlantUML</strong>, <strong>Mermaid.js</strong>, <strong>C4-PlantUML</strong>, <strong>Cucumber / SpecFlow</strong> (BDD).</p></div><div><h4>Artefatos gerados</h4><p>Diagramas versionados em Markdown/Git e especificações executáveis (<code>Dado/Quando/Então</code>).</p></div><div><h4>Quando usar</h4><p>Em equipes ágeis e DevOps que querem documentação sempre sincronizada com o repositório.</p></div></div></div>
+</div></section>
+
+<!-- ===================== SEÇÃO 3: DIAGRAMAÇÃO UML & BPMN ===================== -->
+<section class="section" id="diagramacao"><div class="container"><div class="section-head"><h2>Ferramentas de Diagramação (UML, BPMN e Diagrams as Code)</h2><p>Diferentes diagramas respondem a diferentes perguntas sobre os requisitos. Conheça as ferramentas mais usadas no ensino e na indústria para modelagem visual.</p></div>
+
+<div class="panel reveal"><figure class="fig"><svg class="il" viewBox="0 0 540 165" role="img" aria-label="Ilustração: código PlantUML ou Mermaid gerando automaticamente um diagrama de sequência">
+<rect x="14" y="14" width="215" height="136" rx="10" class="su ln"/>
+<rect x="24" y="24" width="195" height="22" rx="5" class="bk"/>
+<text class="wh" x="121" y="39" text-anchor="middle">Texto (Mermaid / PlantUML)</text>
+<text class="tm" x="28" y="64" style="font-family:Consolas,monospace">sequenceDiagram</text>
+<text class="tm" x="28" y="81" style="font-family:Consolas,monospace">  Cliente-&gt;&gt;Sistema: FazerLogin()</text>
+<text class="tm" x="28" y="98" style="font-family:Consolas,monospace">  Sistema-&gt;&gt;Banco: ValidarCPF()</text>
+<text class="tm" x="28" y="115" style="font-family:Consolas,monospace">  Banco--&gt;&gt;Sistema: Ok</text>
+<text class="tm" x="28" y="132" style="font-family:Consolas,monospace">  Sistema--&gt;&gt;Cliente: TokenJWT</text>
+
+<path class="ln" d="M238 82h42"/>
+<path d="M275 77l8 5-8 5z" fill="var(--muted)"/>
+<text class="tm" x="259" y="72" text-anchor="middle">Renderiza</text>
+
+<rect x="292" y="14" width="234" height="136" rx="10" class="su ln"/>
+<rect x="310" y="26" width="56" height="22" rx="4" class="sk"/>
+<text class="wh" x="338" y="41" text-anchor="middle">Cliente</text>
+<rect x="382" y="26" width="56" height="22" rx="4" class="bk"/>
+<text class="wh" x="410" y="41" text-anchor="middle">Sistema</text>
+<rect x="454" y="26" width="56" height="22" rx="4" class="gr"/>
+<text class="wh" x="482" y="41" text-anchor="middle">Banco</text>
+<path class="ln" d="M338 48v90M410 48v90M482 48v90" stroke-dasharray="3 3"/>
+<path class="ln" d="M338 66h70M410 86h70M482 106h-70M410 126h-70"/>
+</svg><figcaption>Diagrams as Code (PlantUML / Mermaid): o analista escreve texto simples e a ferramenta desenha e alinha o diagrama automaticamente.</figcaption></figure></div>
+
+<div class="panel reveal" style="margin-top:1.1rem"><h3>Comparativo das principais ferramentas de modelagem visual</h3>
+<div class="table-wrap"><table><thead><tr><th>Ferramenta</th><th>Notações Suportadas</th><th>Licença / Modelo</th><th>Destaque Principal</th></tr></thead><tbody>
+<tr><td><strong>Draw.io (diagrams.net)</strong></td><td>UML, BPMN, DER, Fluxogramas, Cloud</td><td>Gratuito / Open Source</td><td>Roda no navegador ou desktop, sem cadastro, salva no Google Drive/GitHub.</td></tr>
+<tr><td><strong>Astah UML</strong></td><td>UML completa, Mind Maps, DER</td><td>Comercial (licença estudantil grátis)</td><td>Muito leve, rigoroso com a sintaxe UML, excelente para aprendizado acadêmico.</td></tr>
+<tr><td><strong>StarUML</strong></td><td>UML 2, SysML, ERD, DFD</td><td>Shareware / Pago</td><td>Interface moderna, suporta extensões e geração básica de código.</td></tr>
+<tr><td><strong>Enterprise Architect</strong></td><td>UML, BPMN, SysML, ArchiMate</td><td>Comercial (Corporativo)</td><td>Ferramenta CASE robusta com repositório central, rastreabilidade e engenharia reversa.</td></tr>
+<tr><td><strong>Bizagi Modeler</strong></td><td>BPMN 2.0</td><td>Freemium (Desktop gratuito)</td><td>Referência para modelagem de processos de negócio (<em>As-Is</em> e <em>To-Be</em>) e simulação.</td></tr>
+<tr><td><strong>PlantUML / Mermaid</strong></td><td>UML, C4, Gantt, Fluxos, DER</td><td>Open Source (Texto → Imagem)</td><td>Suportado nativamente no GitHub, GitLab, Notion e VS Code; fácil de versionar no Git.</td></tr>
+</tbody></table></div></div>
+</div></section>
+
+<!-- ===================== SEÇÃO 4: PROTOTIPAÇÃO ===================== -->
+<section class="section" id="prototipacao"><div class="container"><div class="section-head"><h2>Ferramentas de Prototipação (Wireframes e Mockups)</h2><p>Uma imagem vale mais que mil linhas de especificação. Ferramentas de prototipação traduzem requisitos funcionais em interfaces testáveis pelo cliente.</p></div>
+<div class="doc-grid">
+<div class="panel reveal"><h3>Níveis de fidelidade na prototipação</h3><ul class="clean"><li><strong>Baixa fidelidade (Wireframes):</strong> esboços em preto e branco focados apenas na estrutura, campos e fluxo (sem cores ou fontes finais). Ideal para discutir rápido sem o cliente se distrair com a cor do botão. Ex.: <strong>Balsamiq</strong>.</li><li><strong>Média fidelidade:</strong> telas com espaçamento real, hierarquia visual definida e navegação básica entre páginas.</li><li><strong>Alta fidelidade (Protótipo interativo):</strong> aparência muito próxima do produto final, com componentes reais, microinterações e fluxos clicáveis. Ex.: <strong>Figma</strong>, <strong>Penpot</strong>.</li></ul>
+<div class="note good" style="margin-top:1rem"><strong>Protótipo descartável × evolutivo:</strong> Protótipos de tela (Figma) costumam ser <em>descartáveis</em> enquanto código, servindo como guia visual para os desenvolvedores implementarem o front-end real.</div></div>
+<div class="panel reveal"><h3>Destaque: Figma e Penpot</h3><ul class="clean"><li><strong>Colaboração simultânea:</strong> vários analistas, designers e clientes comentam diretamente sobre cada campo da tela.</li><li><strong>Modo Dev (Inspeção):</strong> desenvolvedores inspecionam medidas, textos, estados de erro e fluxos diretamente no navegador.</li><li><strong>Componentes reutilizáveis:</strong> facilita manter a consistência visual (requisito não funcional de usabilidade) em todo o sistema.</li><li><strong>Penpot como alternativa aberta:</strong> primeira ferramenta open source de design e prototipação baseada em padrões abertos (SVG), ideal para órgãos públicos e universidades.</li></ul></div>
+</div>
+</div></section>
+
+<!-- ===================== SEÇÃO 5: GESTÃO DE REQUISITOS E ALM ===================== -->
+<section class="section" id="gestao"><div class="container"><div class="section-head"><h2>Ferramentas de Gestão de Requisitos, Backlog e BDD</h2><p>Em projetos médios e grandes, o desafio deixa de ser <em>desenhar</em> o requisito e passa a ser <strong>governar mudanças, prioridades e rastreabilidade</strong>.</p></div>
+<div class="grid3">
+<div class="panel reveal mini"><span class="tag">Ágil & Mercado</span><h3>Jira + Confluence</h3><p>O <strong>Confluence</strong> armazena páginas estruturadas de requisitos e regras de negócio; o <strong>Jira</strong> transforma cada item em Histórias de Usuário no backlog conectadas aos commits do Git.</p></div>
+<div class="panel reveal mini"><span class="tag">Ecossistema Microsoft</span><h3>Azure DevOps (Boards)</h3><p>Organiza requisitos em hierarquia (<em>Épicos → Features → User Stories → Tasks</em>) e integra nativamente com planos de teste (Test Plans) e pipelines de CI/CD.</p></div>
+<div class="panel reveal mini"><span class="tag">Alta Criticidade</span><h3>IBM DOORS / Jama Connect</h3><p>Ferramentas dedicadas de Engenharia de Requisitos para áreas críticas (aeroespacial, médica, automotiva), com controle rigoroso de baselines, auditoria e matrizes complexas.</p></div>
+</div>
+
+<div class="panel reveal" style="margin-top:1.1rem"><h3>Especificação Executável com BDD (Cucumber / Gherkin)</h3>
+<p style="margin:0 0 .8rem;color:var(--muted);font-size:.92rem">Ferramentas de <strong>BDD (Behavior-Driven Development)</strong> permitem escrever requisitos funcionais e critérios de aceite em arquivos <code>.feature</code> que são lidos tanto pelo cliente quanto por frameworks de testes automatizados:</p>
+<div class="note" style="font-family:Consolas,monospace;font-size:.86rem;line-height:1.6">
+<strong>Funcionalidade:</strong> Saque em caixa eletrônico<br>
+&nbsp;&nbsp;<strong>Cenário:</strong> Saque com saldo suficiente<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<strong>Dado</strong> que o cliente possui saldo de R$ 500,00<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<strong>Quando</strong> solicitar um saque de R$ 200,00<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<strong>Então</strong> o sistema deve liberar as cédulas e atualizar o saldo para R$ 300,00
+</div></div>
+</div></section>
+
+<!-- ===================== SEÇÃO 6: COMO ESCOLHER ===================== -->
+<section class="section" id="escolha"><div class="container"><div class="section-head"><h2>Critérios para escolher a ferramenta ideal</h2><p>Antes de adotar uma ferramenta na equipe ou empresa, avalie seis fatores técnicos e organizacionais.</p></div>
+<div class="panel reveal"><h3>Checklist de seleção de ferramentas de modelagem</h3>
+<div class="table-wrap"><table><thead><tr><th>Critério</th><th>O que avaliar na prática</th></tr></thead><tbody>
+<tr><td><strong>1. Metodologia da equipe</strong></td><td>Times ágeis preferem ferramentas leves orientadas a backlog e protótipos (Jira, Figma, Miro). Projetos preditivos ou regulados exigem ferramentas formais com controle de versão documental.</td></tr>
+<tr><td><strong>2. Tamanho e criticidade</strong></td><td>Um app simples pode ser modelado com Draw.io + Trello/GitHub Issues; um sistema hospitalar ou bancário exige rastreabilidade formal e auditoria.</td></tr>
+<tr><td><strong>3. Colaboração em tempo real</strong></td><td>Equipes híbridas ou remotas precisam de ferramentas web com comentários contextualizados e edição simultânea.</td></tr>
+<tr><td><strong>4. Integração com o ciclo (CI/CD)</strong></td><td>Capacidade de vincular requisitos a repositórios (GitHub/GitLab), ferramentas de teste e gerenciamento de defeitos.</td></tr>
+<tr><td><strong>5. Curva de aprendizado e custo</strong></td><td>Ferramentas muito complexas (como Enterprise Architect ou DOORS) exigem treinamento; soluções freemium ou open source reduzem barreiras de entrada.</td></tr>
+<tr><td><strong>6. Padronização e exportação</strong></td><td>Suporte a formatos abertos (XMI, BPMN 2.0, SVG, Markdown, JSON) para evitar ficar preso a um único fornecedor (<em>vendor lock-in</em>).</td></tr>
+</tbody></table></div></div>
+</div></section>
+
+<!-- ===================== SEÇÃO 7: EXEMPLO PRÁTICO ===================== -->
+<section class="section" id="exemplo"><div class="container"><div class="section-head"><h2>Fluxo prático: Combinando ferramentas em um projeto</h2><p>Veja como uma equipe moderna combina ferramentas gratuitas ou acessíveis do início ao fim da modelagem de requisitos de um sistema acadêmico.</p></div><div class="panel reveal"><ol class="steps"><li><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-col"/></svg><p><strong>1. Descoberta (Miro / FigJam).</strong> O analista conduz um workshop online com coordenadores e alunos, mapeando a jornada de matrícula e priorizando funcionalidades com post-its digitais.</p></li><li><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-uml"/></svg><p><strong>2. Processos e Estrutura (Draw.io / Bizagi).</strong> O fluxo atual de matrícula (<em>As-Is</em>) e o novo fluxo automatizado (<em>To-Be</em>) são desenhados em BPMN; os Casos de Uso são modelados em UML.</p></li><li><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-pro"/></svg><p><strong>3. Validação Visual (Figma).</strong> Criam-se telas clicáveis da matrícula pelo celular. Alunos testam o protótipo e apontam melhorias antes de qualquer programação.</p></li><li><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-alm"/></svg><p><strong>4. Backlog e Rastreabilidade (Jira / Azure DevOps).</strong> Cada funcionalidade aprovada vira uma História de Usuário com link para a tela do Figma e para o diagrama UML.</p></li><li><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-cod"/></svg><p><strong>5. Documentação Viva (Mermaid + Cucumber).</strong> Diagramas técnicos de sequência ficam versionados no repositório Git junto ao código, e os critérios de aceite rodam como testes automatizados BDD.</p></li></ol></div>
+<div class="doc-grid" style="margin-top:1.1rem">
+<div class="panel reveal"><h3>Boas práticas no uso de ferramentas</h3><ul class="clean"><li>Escolha o conjunto mínimo necessário: excesso de ferramentas fragmenta a informação.</li><li>Mantenha uma “fonte única da verdade” — evite copiar o mesmo requisito em três lugares diferentes.</li><li>Use padrões abertos (UML, BPMN, Gherkin) para que qualquer profissional entenda os modelos.</li><li>Vincule sempre cada protótipo e diagrama ao respectivo identificador de requisito.</li></ul></div>
+<div class="panel reveal"><h3>Armadilhas frequentes</h3><ul class="clean"><li><strong>“Fetiche por ferramenta”:</strong> achar que comprar uma ferramenta cara resolverá problemas de comunicação com o cliente.</li><li><strong>Modelagem excessiva:</strong> passar meses desenhando dezenas de diagramas detalhados que ninguém lê.</li><li><strong>Documentação desconectada:</strong> atualizar o código na Sprint e esquecer de atualizar o diagrama ou o protótipo.</li><li><strong>Vendor Lock-in:</strong> salvar todos os modelos em formato proprietário fechado sem opção de exportação.</li></ul></div></div></div></section>
+
+  <!-- ===================== QUESTIONÁRIO ===================== -->
+  <section class="section" id="questionario">
+    <div class="container">
+      <div class="section-head">
+        <h2>Questionário</h2>
+        <p>25 questões objetivas para revisar ferramentas CASE, categorias de modelagem, diagramação UML e BPMN, prototipação de baixa e alta fidelidade, gestão de requisitos/ALM, Diagrams as Code e BDD. Clique em uma alternativa para ver a resposta correta e a explicação.</p>
+      </div>
+
+      <div class="quiz-bar">
+        <div class="quiz-bar-info">
+          <span><strong id="quiz-score">0</strong> / <span id="quiz-total">25</span> corretas</span>
+          <button id="quiz-reset" class="quiz-reset" type="button">Reiniciar</button>
+        </div>
+        <div class="progress"><div id="quiz-progress" class="progress-fill"></div></div>
+      </div>
+
+      <!-- Q01 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">01</span> Qual é o principal objetivo de utilizar ferramentas especializadas na <strong>modelagem de requisitos</strong> em vez de editores de texto comuns?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Eliminar completamente a necessidade de conversar com o cliente</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Padronizar notações visuais, facilitar colaboração, versionar mudanças e manter rastreabilidade</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Compilar código C++ automaticamente sem programadores</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Substituir o banco de dados de produção</button>
+        </div>
+        <p class="explanation">Editores de texto comuns geram documentos estáticos e difíceis de rastrear; ferramentas de modelagem centralizam artefatos, validam notações e conectam requisitos a testes e código.</p>
+      </div>
+
+      <!-- Q02 -->
+      <div class="quiz-item" data-correct="0">
+        <p class="quiz-q"><span class="quiz-num">02</span> O que significa a sigla <strong>CASE</strong> na Engenharia de Software?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Computer-Aided Software Engineering (Engenharia de Software Auxiliada por Computador)</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Code Analysis and System Execution</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Central Architecture for Server Environments</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Customer Agile Sprint Evaluation</button>
+        </div>
+        <p class="explanation">Ferramentas CASE são softwares criados para apoiar atividades do processo de desenvolvimento; as focadas em requisitos, análise e projeto são chamadas de <em>Upper CASE</em>.</p>
+      </div>
+
+      <!-- Q03 -->
+      <div class="quiz-item" data-correct="2">
+        <p class="quiz-q"><span class="quiz-num">03</span> Ferramentas como <strong>Miro</strong>, <strong>Mural</strong> e <strong>FigJam</strong> são mais indicadas para qual momento da Engenharia de Requisitos?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Execução de testes de carga no servidor</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Geração de scripts SQL de banco de dados</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Ideação colaborativa, workshops remotos, mapas mentais e User Story Mapping</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Monitoramento de uso de memória em produção</button>
+        </div>
+        <p class="explanation">Quadros brancos infinitos são ideais para a fase de descoberta (discovery) e dinâmicas participativas com stakeholders.</p>
+      </div>
+
+      <!-- Q04 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">04</span> Qual ferramenta é amplamente reconhecida como referência gratuita para modelagem de processos de negócio na notação <strong>BPMN 2.0</strong>?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Postman</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Bizagi Modeler</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> JMeter</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Docker</button>
+        </div>
+        <p class="explanation">O Bizagi Modeler permite desenhar, validar e documentar fluxos de processos de negócio (<em>As-Is</em> e <em>To-Be</em>) seguindo rigorosamente o padrão BPMN 2.0.</p>
+      </div>
+
+      <!-- Q05 -->
+      <div class="quiz-item" data-correct="3">
+        <p class="quiz-q"><span class="quiz-num">05</span> Qual das ferramentas abaixo é gratuita, roda direto no navegador sem exigir conta e suporta diagramas <strong>UML, BPMN e DER</strong>?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> IBM DOORS</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Adobe Photoshop</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Selenium</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Draw.io (diagrams.net)</button>
+        </div>
+        <p class="explanation">O Draw.io (diagrams.net) é open source, gratuito e muito popular tanto no ambiente acadêmico quanto corporativo para diagramação rápida e integrada à nuvem.</p>
+      </div>
+
+      <!-- Q06 -->
+      <div class="quiz-item" data-correct="0">
+        <p class="quiz-q"><span class="quiz-num">06</span> Qual é o diferencial de ferramentas como <strong>Astah UML</strong> e <strong>Enterprise Architect</strong> em relação a ferramentas de desenho genérico?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Mantêm um modelo semântico único e verificam as regras de sintaxe da UML</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Servem apenas para editar vídeos de treinamento</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Não permitem criar diagramas de classes ou casos de uso</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Funcionam exclusivamente sem tela gráfica</button>
+        </div>
+        <p class="explanation">Ferramentas CASE de modelagem mantêm um repositório interno: se você renomear uma classe em um diagrama, ela é atualizada automaticamente nos outros diagramas do modelo.</p>
+      </div>
+
+      <!-- Q07 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">07</span> O que caracteriza a abordagem <strong>Diagrams as Code</strong> (ex.: PlantUML e Mermaid.js)?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Desenhar telas à mão livre usando mesa digitalizadora</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Descrever diagramas em sintaxe textual simples que é renderizada em imagem e versionada no Git</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Escrever requisitos apenas em planilhas Excel</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Gerar código assembly a partir de fotos</button>
+        </div>
+        <p class="explanation">Com PlantUML ou Mermaid, o diagrama é código texto puro, facilitando <em>code review</em>, diffs no Git e documentação integrada em arquivos Markdown.</p>
+      </div>
+
+      <!-- Q08 -->
+      <div class="quiz-item" data-correct="2">
+        <p class="quiz-q"><span class="quiz-num">08</span> Qual ferramenta de prototipação é especialmente focada em <strong>wireframes de baixa fidelidade</strong> (estilo rascunho)? </p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Jira</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> GitLab</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Balsamiq</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Kubernetes</button>
+        </div>
+        <p class="explanation">O Balsamiq usa propositalmente um visual de rabisco para que clientes e equipe foquem na estrutura funcional e nos campos da tela, sem discutir cores ou estética cedo demais.</p>
+      </div>
+
+      <!-- Q09 -->
+      <div class="quiz-item" data-correct="0">
+        <p class="quiz-q"><span class="quiz-num">09</span> Por que o <strong>Figma</strong> se tornou padrão de mercado na prototipação de requisitos de interface?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Permite colaboração em tempo real no navegador, protótipos interativos clicáveis e inspeção para desenvolvedores</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Porque compila bancos de dados relacionais</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Porque substitui o sistema operacional Linux</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Porque funciona apenas offline em disquetes</button>
+        </div>
+        <p class="explanation">O Figma uniu design de UI, fluxos navegáveis, comentários contextualizados e modo Dev em uma plataforma colaborativa na nuvem.</p>
+      </div>
+
+      <!-- Q10 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">10</span> Qual é a principal alternativa <strong>open source</strong> ao Figma, baseada em padrões abertos (SVG), para design e prototipação?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Microsoft Visio</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Penpot</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> IBM DOORS</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Oracle SQL Developer</button>
+        </div>
+        <p class="explanation">O Penpot é uma plataforma de código aberto e gratuita (pode ser auto-hospedada) voltada para wireframes, protótipos interativos e Design Systems.</p>
+      </div>
+
+      <!-- Q11 -->
+      <div class="quiz-item" data-correct="2">
+        <p class="quiz-q"><span class="quiz-num">11</span> Qual é a diferença entre um <strong>protótipo descartável</strong> e um <strong>protótipo evolutivo</strong>?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Não existe diferença entre os dois conceitos</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> O descartável é feito em Java e o evolutivo em papel</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> O descartável serve apenas para validar requisitos e depois é jogado fora; o evolutivo vai sendo refinado até virar o sistema final</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> O evolutivo nunca é mostrado ao cliente</button>
+        </div>
+        <p class="explanation">Telas feitas no Figma ou Balsamiq são protótipos descartáveis (não viram código de produção), mas guiam o desenvolvimento com extrema clareza.</p>
+      </div>
+
+      <!-- Q12 -->
+      <div class="quiz-item" data-correct="0">
+        <p class="quiz-q"><span class="quiz-num">12</span> Ferramentas como <strong>Jira</strong> e <strong>Azure DevOps</strong> atuam principalmente em qual frente da Engenharia de Requisitos?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Gestão de backlog, priorização, acompanhamento de fluxo (Scrum/Kanban) e rastreabilidade com código e testes</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Edição de áudio e vídeo</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Renderização 3D de jogos</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Configuração de roteadores de rede</button>
+        </div>
+        <p class="explanation">São plataformas de gestão do ciclo de vida (ALM/Ágil) que organizam histórias de usuário, critérios de aceite, sprints e vínculos com repositórios Git.</p>
+      </div>
+
+      <!-- Q13 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">13</span> Em projetos de alta criticidade (como aviação, indústria automotiva ou dispositivos médicos), quais ferramentas se destacam na gestão formal de requisitos?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Bloco de Notas e Paint</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> IBM Engineering DOORS Next e Jama Connect</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Instagram e WhatsApp</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> WinRAR e VLC</button>
+        </div>
+        <p class="explanation">DOORS e Jama Connect oferecem controle rigoroso de baselines, auditoria de alterações, assinaturas eletrônicas e matrizes de rastreabilidade exigidas por normas regulatórias.</p>
+      </div>
+
+      <!-- Q14 -->
+      <div class="quiz-item" data-correct="2">
+        <p class="quiz-q"><span class="quiz-num">14</span> O que significa a sigla <strong>ALM</strong> no contexto de ferramentas de Engenharia de Software?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Automated Linux Machine</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Agile Language Modeling</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Application Lifecycle Management (Gerenciamento do Ciclo de Vida de Aplicações)</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Advanced Logic Memory</button>
+        </div>
+        <p class="explanation">Ferramentas ALM integram requisitos, planejamento, desenvolvimento, controle de versão, testes e implantação em um único ambiente rastreável.</p>
+      </div>
+
+      <!-- Q15 -->
+      <div class="quiz-item" data-correct="0">
+        <p class="quiz-q"><span class="quiz-num">15</span> Qual é o papel da linguagem <strong>Gherkin</strong> em ferramentas de BDD como o <strong>Cucumber</strong>?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Descrever requisitos e critérios de aceite usando palavras-chave estruturadas (Dado, Quando, Então) que servem como testes automatizados</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Substituir o protocolo HTTPS</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Criar animações 3D no navegador</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Formatar discos rígidos</button>
+        </div>
+        <p class="explanation">O Gherkin cria uma ponte entre negócio e código: o cliente lê o cenário em português claro e o Cucumber executa esse cenário como teste automatizado.</p>
+      </div>
+
+      <!-- Q16 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">16</span> Como ferramentas modernas facilitam a <strong>rastreabilidade de requisitos</strong>?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Apagando requisitos antigos sem deixar registro</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Criando links bidirecionais entre o ID do requisito, o diagrama/protótipo, o commit de código e o caso de teste</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Imprimindo todos os e-mails do projeto</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Bloqueando o acesso dos testadores aos requisitos</button>
+        </div>
+        <p class="explanation">Ao citar o ID da história (ex.: <code>PROJ-42</code>) no commit ou PR, ferramentas como Jira e Azure DevOps vinculam automaticamente código, build e testes ao requisito.</p>
+      </div>
+
+      <!-- Q17 -->
+      <div class="quiz-item" data-correct="3">
+        <p class="quiz-q"><span class="quiz-num">17</span> Qual é a principal vantagem de manter uma <strong>“fonte única da verdade”</strong> (Single Source of Truth) para os requisitos?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Apenas uma pessoa da empresa pode visualizar o projeto</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> O sistema não precisa mais de banco de dados</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Elimina a necessidade de testes de aceitação</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Evita versões conflitantes espalhadas em e-mails, PDFs e planilhas, garantindo que todos consultem o requisito atualizado</button>
+        </div>
+        <p class="explanation">Quando cada membro usa um arquivo local diferente, surgem erros graves de implementação baseados em especificações desatualizadas.</p>
+      </div>
+
+      <!-- Q18 -->
+      <div class="quiz-item" data-correct="0">
+        <p class="quiz-q"><span class="quiz-num">18</span> O que significa o risco de <strong>Vendor Lock-in</strong> ao escolher uma ferramenta de modelagem de requisitos?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Ficar preso a um fornecedor porque os modelos ficam salvos em formato proprietário fechado, dificultando migração futura</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> A ferramenta exigir conexão com a internet</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> A ferramenta suportar múltiplos idiomas</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> O software ter versão gratuita para estudantes</button>
+        </div>
+        <p class="explanation">Por isso, recomenda-se escolher ferramentas que exportem em padrões abertos como XMI, BPMN 2.0, SVG, CSV, JSON ou Markdown.</p>
+      </div>
+
+      <!-- Q19 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">19</span> Qual combinação de ferramentas representa um fluxo moderno e bem integrado para uma equipe ágil?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Calculadora do Windows + Bloco de Notas</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Miro (descoberta) + Figma (protótipos) + Jira/Azure DevOps (backlog e rastreabilidade)</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Apenas arquivos de áudio enviados por telefone</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Somente planilhas impressas em papel</button>
+        </div>
+        <p class="explanation">Cada ferramenta cobre uma etapa específica (ideação, validação visual e gestão/rastreio) integrando-se por links e plugins.</p>
+      </div>
+
+      <!-- Q20 -->
+      <div class="quiz-item" data-correct="2">
+        <p class="quiz-q"><span class="quiz-num">20</span> Qual é o significado da expressão <em>“Um tolo com uma ferramenta continua sendo um tolo”</em> aplicada à Engenharia de Requisitos?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Ferramentas não servem para nada na engenharia de software</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Equipes devem trabalhar apenas com papel e lápis</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> A ferramenta potencializa bons processos e boas técnicas, mas não corrige falta de comunicação ou requisitos mal elicitados</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Apenas ferramentas caras produzem bons sistemas</button>
+        </div>
+        <p class="explanation">Sem domínio dos fundamentos de elicitação, análise e validação, uma ferramenta sofisticada apenas produzirá especificações ruins mais depressa.</p>
+      </div>
+
+      <!-- Q21 -->
+      <div class="quiz-item" data-correct="0">
+        <p class="quiz-q"><span class="quiz-num">21</span> Qual diagrama UML, amplamente suportado por ferramentas CASE, é mais usado para mostrar a <strong>visão externa das funcionalidades e os atores</strong> do sistema?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Diagrama de Casos de Uso (Use Case Diagram)</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Diagrama de Implantação (Deployment Diagram)</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Diagrama de Pacotes de Rede</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Diagrama de Temporização de Hardware</button>
+        </div>
+        <p class="explanation">O Diagrama de Casos de Uso mapeia o escopo funcional do sistema e quem interage com cada serviço.</p>
+      </div>
+
+      <!-- Q22 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">22</span> Em plataformas como o <strong>Confluence</strong> ou <strong>Notion</strong> integradas a gerenciadores de tarefas, qual é a boa prática recomendada?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Escrever textos de 200 páginas sem nenhum diagrama ou protótipo</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Incorporar (embed) os protótipos do Figma e diagramas do Draw.io/Mermaid diretamente na página do requisito</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Proibir comentários dos desenvolvedores</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Apagar a página assim que a Sprint começa</button>
+        </div>
+        <p class="explanation">Incorporar protótipos e diagramas ao vivo garante que qualquer alteração visual reflita imediatamente na documentação do requisito.</p>
+      </div>
+
+      <!-- Q23 -->
+      <div class="quiz-item" data-correct="3">
+        <p class="quiz-q"><span class="quiz-num">23</span> Qual armadilha ocorre quando uma equipe adota cinco ferramentas diferentes para fazer a mesma coisa?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Aumento automático da velocidade de entrega</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Redução do custo de licenciamento</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Eliminação total de bugs em produção</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Fragmentação da informação, duplicidade de trabalho e perda de rastreabilidade</button>
+        </div>
+        <p class="explanation">O excesso de ferramentas sem integração dispersa os requisitos e confunde a equipe sobre onde está a versão oficial.</p>
+      </div>
+
+      <!-- Q24 -->
+      <div class="quiz-item" data-correct="0">
+        <p class="quiz-q"><span class="quiz-num">24</span> Qual recurso das ferramentas de gestão de requisitos ajuda a auditar <strong>quem modificou um requisito, quando e qual era o texto anterior</strong>?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Controle de versão e histórico de alterações (audit log / baselines)</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Modo escuro da interface</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Exportação para papel de parede</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Corretor ortográfico</button>
+        </div>
+        <p class="explanation">O histórico de revisões e baselines permite comparar versões e entender a evolução das decisões de escopo ao longo do projeto.</p>
+      </div>
+
+      <!-- Q25 -->
+      <div class="quiz-item" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">25</span> Qual critério deve pesar mais ao escolher uma ferramenta de modelagem de requisitos para uma organização?</p>
+        <div class="quiz-opts">
+          <button class="opt" data-i="0"><span class="opt-letter">A</span> Escolher sempre a ferramenta mais cara e complexa do mercado</button>
+          <button class="opt" data-i="1"><span class="opt-letter">B</span> Adequação ao contexto do projeto (metodologia, tamanho, criticidade, integração e curva de aprendizado da equipe)</button>
+          <button class="opt" data-i="2"><span class="opt-letter">C</span> Escolher uma ferramenta que não permita exportar dados</button>
+          <button class="opt" data-i="3"><span class="opt-letter">D</span> Escolher apenas pela cor do logotipo da ferramenta</button>
+        </div>
+        <p class="explanation">Assim como nos modelos de processo, a melhor ferramenta é aquela que atende às necessidades reais de colaboração, rastreabilidade e escala da equipe.</p>
+      </div>
+
+    </div>
+  </section>
+
+</main>
+
+<!-- ===================== FOOTER ===================== -->
+<footer class="footer">
+  <div class="container footer-inner">
+    <span>IFMS · Professor Junior — Ferramentas para a Modelagem de Requisitos</span>
+    <a href="index.html">← Voltar para Engenharia de Software</a>
+  </div>
+</footer>
+
+<!-- ===================== jsPDF ===================== -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<script>
+  document.documentElement.classList.add('js');
+
+  /* ---------- Tema claro / escuro ---------- */
+  (function () {
+    var root = document.documentElement;
+    var btn  = document.getElementById('theme-toggle');
+    var saved = null;
+    try { saved = localStorage.getItem('es-theme'); } catch (e) {}
+    if (saved) root.setAttribute('data-theme', saved);
+    else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)
+      root.setAttribute('data-theme', 'dark');
+
+    btn.addEventListener('click', function () {
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('es-theme', next); } catch (e) {}
+    });
+  })();
+
+  /* ---------- Botão tela cheia ---------- */
+  (function () {
+    var btn = document.getElementById('fs-btn');
+    function fsElement(){
+      return document.fullscreenElement || document.webkitFullscreenElement || null;
+    }
+    btn.addEventListener('click', function () {
+      try {
+        if (!fsElement()) {
+          var el = document.documentElement;
+          var req = el.requestFullscreen || el.webkitRequestFullscreen;
+          if (req) { var p = req.call(el); if (p && p.catch) p.catch(function(){}); }
+        } else {
+          var exit = document.exitFullscreen || document.webkitExitFullscreen;
+          if (exit) { var q = exit.call(document); if (q && q.catch) q.catch(function(){}); }
+        }
+      } catch (e) { console.warn('Fullscreen indisponível:', e); }
+    });
+    function sync(){
+      var on = !!fsElement();
+      btn.classList.toggle('is-fs', on);
+      btn.setAttribute('aria-label', on ? 'Sair da tela cheia' : 'Tela cheia');
+      btn.setAttribute('title', on ? 'Sair da tela cheia' : 'Tela cheia');
+    }
+    document.addEventListener('fullscreenchange', sync);
+    document.addEventListener('webkitfullscreenchange', sync);
+  })();
+
+  /* ---------- Revelação ao rolar ---------- */
+  (function () {
+    var items = document.querySelectorAll('.reveal');
+    if (!('IntersectionObserver' in window)) {
+      items.forEach(function (el) { el.classList.add('in'); });
+      return;
+    }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
+
+    items.forEach(function (el, i) {
+      el.style.transitionDelay = (i % 2) * 70 + 'ms';
+      io.observe(el);
+    });
+  })();
+
+  /* =========================================================
+     QUESTIONÁRIO INTERATIVO
+     ========================================================= */
+  (function () {
+    var items   = document.querySelectorAll('.quiz-item');
+    var total   = items.length;
+    var scoreEl = document.getElementById('quiz-score');
+    var totalEl = document.getElementById('quiz-total');
+    var barEl   = document.getElementById('quiz-progress');
+    var resetBtn= document.getElementById('quiz-reset');
+
+    var answered = 0;
+    var correct  = 0;
+
+    totalEl.textContent = total;
+
+    function updateUI() {
+      scoreEl.textContent = correct;
+      barEl.style.width = (total ? (answered / total) * 100 : 0) + '%';
+    }
+
+    items.forEach(function (item) {
+      var correctIndex = parseInt(item.getAttribute('data-correct'), 10);
+      var opts = item.querySelectorAll('.opt');
+      var exp  = item.querySelector('.explanation');
+
+      opts.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          if (item.dataset.solved === '1') return;
+          item.dataset.solved = '1';
+
+          var i = parseInt(btn.getAttribute('data-i'), 10);
+          opts.forEach(function (b) { b.classList.add('disabled'); });
+
+          if (i === correctIndex) {
+            btn.classList.add('correct');
+            correct++;
+          } else {
+            btn.classList.add('wrong');
+            if (opts[correctIndex]) opts[correctIndex].classList.add('correct');
+          }
+
+          answered++;
+          if (exp) exp.classList.add('show');
+          updateUI();
+        });
+      });
+    });
+
+    resetBtn.addEventListener('click', function () {
+      items.forEach(function (item) {
+        delete item.dataset.solved;
+        item.querySelectorAll('.opt').forEach(function (b) {
+          b.classList.remove('correct', 'wrong', 'disabled');
+        });
+        var exp = item.querySelector('.explanation');
+        if (exp) exp.classList.remove('show');
+      });
+      answered = 0;
+      correct  = 0;
+      updateUI();
+    });
+
+    updateUI();
+  })();
+
+  /* =========================================================
+     GERAÇÃO DOS SLIDES EM PDF · CAPA "Ferramentas" · TEMA VERDE
+     Cabeçalho: IFMS - Professor Junior
+     ========================================================= */
+  (function () {
+
+    function slidesData() {
+      return [
+        {
+          title: 'Ferramentas para a Modelagem de Requisitos',
+          items: [
+            { t:'p', v:'Ecossistema de softwares CASE, diagramação UML/BPMN, prototipação UI/UX e gestão de requisitos para transformar ideias em especificações claras e rastreáveis.' },
+            { t:'h', v:'Agenda' },
+            { t:'b', v:[
+              'O que é modelagem de requisitos e ferramentas CASE',
+              'As 5 categorias de ferramentas',
+              'Diagramação UML, BPMN e Diagrams as Code',
+              'Prototipação de interface (Wireframes e Mockups)',
+              'Gestão de requisitos, ALM e BDD',
+              'Critérios para escolha de ferramentas',
+              'Fluxo prático integrado',
+              'Referências'
+            ]}
+          ]
+        },
+        {
+          title: 'Por que usar ferramentas de modelagem?',
+          items: [
+            { t:'b', v:[
+              'Substituem documentos estáticos e isolados por modelos colaborativos e atualizados.',
+              'Garantem padronização visual e sintática (UML, BPMN, DER).',
+              'Permitem validação antecipada por meio de protótipos clicáveis.',
+              'Mantêm rastreabilidade entre requisito, diagrama, código e casos de teste.',
+              'Ferramentas Upper CASE apoiam especificamente requisitos, análise e projeto.'
+            ]}
+          ]
+        },
+        {
+          title: 'As 5 Categorias de Ferramentas',
+          items: [
+            { t:'b', v:[
+              '1. Quadros Colaborativos (Discovery): Miro, Mural, FigJam — mapas mentais, jornadas e User Story Mapping.',
+              '2. Diagramação Visual (UML/BPMN): Draw.io, Astah, StarUML, Enterprise Architect, Bizagi.',
+              '3. Prototipação (Wireframes/UI): Figma, Balsamiq (baixa fidelidade), Penpot (open source).',
+              '4. Gestão de Requisitos e ALM: Jira + Confluence, Azure DevOps, IBM DOORS, Jama Connect.',
+              '5. Diagrams as Code & BDD: PlantUML, Mermaid.js, Cucumber (Gherkin).'
+            ]}
+          ]
+        },
+        {
+          title: 'Diagramação Visual e Diagrams as Code',
+          items: [
+            { t:'h', v:'Modelagem Visual Tradicional' },
+            { t:'b', v:[
+              'Draw.io (diagrams.net): gratuito, web/desktop, UML, BPMN e DER.',
+              'Astah UML / StarUML: foco em rigor sintático UML e ensino/projeto.',
+              'Bizagi Modeler: referência em processos de negócio BPMN 2.0 (As-Is e To-Be).'
+            ]},
+            { t:'h', v:'Diagrams as Code' },
+            { t:'b', v:[
+              'PlantUML e Mermaid.js: diagramas escritos como texto simples e versionados no Git junto ao código.'
+            ]}
+          ]
+        },
+        {
+          title: 'Prototipação e Gestão de Requisitos',
+          items: [
+            { t:'h', v:'Prototipação de Interface' },
+            { t:'b', v:[
+              'Baixa fidelidade (Balsamiq): foco na estrutura e campos sem distrações estéticas.',
+              'Alta fidelidade (Figma, Penpot): fluxos navegáveis, comentários em tempo real e modo Dev.'
+            ]},
+            { t:'h', v:'Gestão, Rastreabilidade e BDD' },
+            { t:'b', v:[
+              'Jira e Azure DevOps conectam Histórias de Usuário diretamente a commits e testes.',
+              'Cucumber (Gherkin): requisitos escritos em Dado / Quando / Então viram testes automatizados.'
+            ]}
+          ]
+        },
+        {
+          title: 'Critérios de Escolha e Boas Práticas',
+          items: [
+            { t:'h', v:'Como escolher a ferramenta' },
+            { t:'b', v:[
+              'Alinhe à metodologia da equipe (ágil x preditiva) e à criticidade do projeto.',
+              'Avalie integração com Git/CI/CD, curva de aprendizado e custo.',
+              'Prefira formatos abertos (BPMN 2.0, XMI, SVG, Markdown) para evitar Vendor Lock-in.'
+            ]},
+            { t:'h', v:'Fluxo Prático Integrado' },
+            { t:'b', v:[
+              'Miro (descoberta) -> Draw.io/Bizagi (fluxos e UML) -> Figma (telas) -> Jira/Azure DevOps (backlog e rastreio).'
+            ]}
+          ]
+        },
+        {
+          title: 'Referências',
+          items: [
+            { t:'h', v:'Bibliografia básica' },
+            { t:'b', v:[
+              'SOMMERVILLE, I. Engenharia de Software. 10ª Ed. São Paulo: Pearson, 2019.',
+              'PRESSMAN, R. S.; MAXIM, B. R. Engenharia de Software: Uma Abordagem Profissional. 8ª Ed. Porto Alegre: AMGH, 2016.',
+              'WIEGERS, K.; BEATTY, J. Software Requirements. 3rd Ed. Microsoft Press, 2013.'
+            ]},
+            { t:'h', v:'Bibliografia complementar' },
+            { t:'b', v:[
+              'FOWLER, M. UML Essencial. 3ª Ed. Porto Alegre: Bookman, 2005.',
+              'PATTON, J. User Story Mapping. O\'Reilly Media, 2014.',
+              'WYNNE, M.; HELLESOY, A. The Cucumber Book: Behaviour-Driven Development for Testers and Developers. Pragmatic Bookshelf, 2017.'
+            ]}
+          ]
+        }
+      ];
+    }
+
+    function gerarSlides() {
+      var jsPDF = window.jspdf.jsPDF;
+      var doc = new jsPDF({ orientation:'landscape', unit:'mm', format:'a4' });
+      var W = doc.internal.pageSize.getWidth();
+      var H = doc.internal.pageSize.getHeight();
+      var MX = 14;
+      var CW = W - MX * 2;
+
+      var y = 0, iniciado = false, pagina = 0, tituloAtual = '';
+
+      /* ---------- Rodapé ---------- */
+      function rodape() {
+        doc.setDrawColor(220, 230, 220);
+        doc.setLineWidth(0.3);
+        doc.line(MX, H - 13, W - MX, H - 13);
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(8);
+        doc.setTextColor(120, 140, 130);
+        doc.text('IFMS - Professor Junior', MX, H - 8.5);
+        doc.text(String(pagina), W - MX, H - 8.5, { align: 'right' });
+      }
+
+      /* ---------- Capa verde com título Ferramentas ---------- */
+      function capa() {
+        iniciado = true;
+        pagina = 1;
+
+        doc.setFillColor(21, 128, 61);
+        doc.rect(0, 0, W, H, 'F');
+
+        doc.setFillColor(34, 197, 94);
+        doc.circle(W - 22, 18, 38, 'F');
+        doc.setFillColor(22, 101, 52);
+        doc.circle(24, H - 18, 46, 'F');
+
+        doc.setTextColor(255, 255, 255);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(50);
+        doc.text('Ferramentas', W / 2, H / 2 - 8, { align: 'center' });
+
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(19);
+        doc.text('Ferramentas para a Modelagem de Requisitos', W / 2, H / 2 + 12, { align: 'center' });
+
+        doc.setFontSize(12);
+        doc.text('IFMS - Professor Junior', W / 2, H / 2 + 28, { align: 'center' });
+
+        doc.setFontSize(9);
+        doc.text('Slides de apresentação', W / 2, H / 2 + 37, { align: 'center' });
+      }
+
+      /* ---------- Nova página ---------- */
+      function novaPagina(titulo, continuacao) {
+        if (iniciado) {
+          if (pagina > 1) rodape();
+          doc.addPage();
+        }
+        iniciado = true;
+        pagina++;
+        tituloAtual = titulo;
+
+        doc.setFillColor(255, 255, 255);
+        doc.rect(0, 0, W, H, 'F');
+
+        doc.setFillColor(21, 128, 61);
+        doc.rect(0, 0, W, 14, 'F');
+        doc.setFillColor(34, 197, 94);
+        doc.rect(0, 14, W, 1.2, 'F');
+
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(10);
+        doc.setTextColor(255, 255, 255);
+        doc.text('IFMS - Professor Junior', MX, 9.2);
+
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(8.5);
+        doc.text('Ferramentas para a Modelagem de Requisitos', W - MX, 9.2, { align: 'right' });
+
+        doc.setTextColor(17, 26, 43);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(20);
+        var linhasTitulo = doc.splitTextToSize(titulo, CW);
+        doc.text(linhasTitulo[0] || '', MX, 33);
+        if (linhasTitulo[1]) {
+          doc.setFontSize(15);
+          doc.text(linhasTitulo[1], MX, 40);
+          doc.setFillColor(21, 128, 61);
+          doc.rect(MX, 44, 26, 1.4, 'F');
+          y = 54;
+        } else {
+          doc.setFillColor(21, 128, 61);
+          doc.rect(MX, 37.5, 26, 1.4, 'F');
+          y = 48;
+        }
+
+        if (continuacao) {
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(9);
+          doc.setTextColor(120, 135, 160);
+          doc.text('(continuação)', W - MX, 33, { align: 'right' });
+        }
+      }
+
+      /* ---------- Texto ---------- */
+      function texto(t, opts) {
+        opts = opts || {};
+        var size  = opts.size  || 11;
+        var font  = opts.font  || 'helvetica';
+        var style = opts.style || 'normal';
+        var color = opts.color || [40, 52, 72];
+        var indent = opts.indent || 0;
+        var width = opts.width || (CW - indent);
+        var lh = size * 0.3528 * (opts.lh || 1.45);
+
+        doc.setFont(font, style);
+        doc.setFontSize(size);
+        doc.setTextColor(color[0], color[1], color[2]);
+
+        var linhas = doc.splitTextToSize(t, width);
+        linhas.forEach(function (linha) {
+          if (y + lh > H - 18) {
+            novaPagina(tituloAtual, true);
+            doc.setFont(font, style);
+            doc.setFontSize(size);
+            doc.setTextColor(color[0], color[1], color[2]);
+          }
+          doc.text(linha, MX + indent, y);
+          y += lh;
+        });
+
+        y += (opts.gap === undefined ? 2.5 : opts.gap);
+      }
+
+      /* ---------- Bullet ---------- */
+      function bullet(t) {
+        if (y + 6 > H - 18) novaPagina(tituloAtual, true);
+        doc.setFillColor(21, 128, 61);
+        doc.circle(MX + 1.6, y - 1.2, 0.95, 'F');
+        texto(t, { indent: 5.5, width: CW - 5.5, gap: 2.4 });
+      }
+
+      /* ---------- Montagem ---------- */
+      capa();
+
+      slidesData().forEach(function (slide) {
+        novaPagina(slide.title, false);
+
+        (slide.items || []).forEach(function (it) {
+          if (it.t === 'p') {
+            texto(it.v, { size: 11.5, color: [70, 85, 110], lh: 1.5 });
+          } else if (it.t === 'h') {
+            y += 1.5;
+            texto(it.v, { size: 12.5, style: 'bold', color: [30, 41, 59], gap: 2 });
+          } else if (it.t === 'b') {
+            it.v.forEach(bullet);
+          }
+        });
+      });
+
+      rodape();
+      doc.save('ferramentas-modelagem-requisitos-ifms-professor-junior.pdf');
+    }
+
+    /* ---------- Botão PDF ---------- */
+    var btn = document.getElementById('pdf-btn');
+    btn.addEventListener('click', function () {
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        alert('A biblioteca de PDF não foi carregada. Verifique a conexão com a internet e recarregue a página.');
+        return;
+      }
+      var original = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span><span>Gerando...</span>';
+      window.setTimeout(function () {
+        try {
+          gerarSlides();
+        } catch (e) {
+          console.error(e);
+          alert('Não foi possível gerar o PDF: ' + (e && e.message ? e.message : e));
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = original;
+        }
+      }, 80);
+    });
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desenvolvimento Web — IFMS · Professor Junior</title>
+<meta name="description" content="Trilha de aprendizagem: Framework Django, Projeto e Requisitos, e Implementação. IFMS · Professor Junior.">
+<style>
+  /* ===================== TOKENS ===================== */
+  :root{
+    --bg:            #f4f6fb;
+    --surface:       #ffffff;
+    --surface-2:     #f8fafc;
+    --text:          #111a2b;
+    --muted:         #5b6b82;
+    --border:        #e2e8f2;
+    --brand:         #4f46e5;
+    --brand-2:       #0ea5e9;
+    --brand-soft:    rgba(79,70,229,.10);
+    --django:        #15803d;
+    --django-soft:   rgba(21,128,61,.11);
+    --amber:         #d97706;
+    --amber-soft:    rgba(217,119,6,.11);
+    --shadow:        0 1px 2px rgba(16,24,40,.04), 0 8px 24px rgba(16,24,40,.06);
+    --shadow-hover:  0 4px 10px rgba(16,24,40,.06), 0 20px 44px rgba(79,70,229,.16);
+    --radius:        20px;
+  }
+  html[data-theme="dark"]{
+    --bg:            #0b1020;
+    --surface:       #141c33;
+    --surface-2:     #10172b;
+    --text:          #e8edf9;
+    --muted:         #9aa9c4;
+    --border:        #26314f;
+    --brand:         #8b8cf7;
+    --brand-2:       #38bdf8;
+    --brand-soft:    rgba(139,140,247,.16);
+    --django:        #4ade80;
+    --django-soft:   rgba(74,222,128,.14);
+    --amber:         #fbbf24;
+    --amber-soft:    rgba(251,191,36,.14);
+    --shadow:        0 1px 2px rgba(0,0,0,.45), 0 8px 24px rgba(0,0,0,.35);
+    --shadow-hover:  0 4px 12px rgba(0,0,0,.55), 0 20px 44px rgba(56,189,248,.18);
+  }
+
+  /* ===================== BASE ===================== */
+  *,*::before,*::after{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  body{
+    margin:0;
+    font-family:"Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    color:var(--text);
+    background:
+      radial-gradient(960px 540px at 88% -8%, var(--brand-soft), transparent 60%),
+      radial-gradient(760px 460px at -8% 12%, rgba(21,128,61,.10), transparent 60%),
+      var(--bg);
+    background-attachment:fixed;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    transition:background-color .3s ease, color .3s ease;
+    display:flex;
+    flex-direction:column;
+    min-height:100vh;
+  }
+  .container{ width:min(1140px, 100% - 2.5rem); margin-inline:auto; }
+  a{ color:inherit; text-decoration:none; }
+  h1,h2,h3{ letter-spacing:-.025em; }
+
+  /* ===================== TOPBAR ===================== */
+  .topbar{
+    position:sticky; top:0; z-index:60;
+    background:color-mix(in srgb, var(--bg) 82%, transparent);
+    backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--border);
+  }
+  .topbar-inner{
+    display:flex; align-items:center; justify-content:space-between; gap:1rem;
+    padding:.7rem 0;
+  }
+  .brand{
+    display:inline-flex; align-items:center; gap:.65rem;
+    font-weight:750; font-size:.98rem;
+  }
+  .brand-mark{
+    display:grid; place-items:center; width:38px; height:38px; border-radius:12px;
+    background:linear-gradient(135deg, var(--brand), var(--brand-2));
+    color:#fff; font-size:.88rem; font-weight:800;
+    box-shadow:0 8px 20px rgba(79,70,229,.35);
+  }
+  .topbar-actions{ display:flex; align-items:center; gap:.55rem; }
+
+  .nav{ display:flex; gap:.25rem; margin-right:.35rem; }
+  .nav a{
+    padding:.44rem .75rem; border-radius:10px; font-size:.84rem; font-weight:600;
+    color:var(--muted); transition:background-color .2s, color .2s;
+  }
+  .nav a:hover{ background:var(--brand-soft); color:var(--brand); }
+  @media (max-width:760px){ .nav{ display:none; } }
+
+  .theme-toggle{
+    display:grid; place-items:center;
+    width:40px; height:40px; border-radius:12px;
+    border:1px solid var(--border); background:var(--surface); color:var(--muted);
+    cursor:pointer; transition:border-color .2s, color .2s, transform .2s;
+  }
+  .theme-toggle:hover{ color:var(--brand); border-color:var(--brand); transform:translateY(-1px); }
+  .theme-toggle svg{ width:19px; height:19px; }
+  .icon-moon{ display:none; }
+  html[data-theme="dark"] .icon-moon{ display:block; }
+  html[data-theme="dark"] .icon-sun{ display:none; }
+
+  /* ===================== HERO ===================== */
+  .hero{
+    padding:clamp(2.8rem, 6.5vw, 4.6rem) 0 clamp(1.8rem, 3.5vw, 2.6rem);
+    text-align:center;
+  }
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:.45rem;
+    padding:.4rem .95rem; border-radius:999px;
+    background:var(--brand-soft); color:var(--brand);
+    font-size:.76rem; font-weight:800; letter-spacing:.09em; text-transform:uppercase;
+  }
+  .hero h1{
+    margin:1rem auto .85rem;
+    max-width:20ch;
+    font-size:clamp(2.1rem, 5.2vw, 3.4rem);
+    line-height:1.12; font-weight:850;
+  }
+  .grad{
+    background:linear-gradient(115deg, var(--brand), var(--brand-2));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .lead{
+    max-width:62ch; margin:0 auto 1.8rem;
+    font-size:clamp(1rem, 1.5vw, 1.12rem); color:var(--muted);
+  }
+
+  /* ===================== TRILHA VISUAL (STEPS BAR) ===================== */
+  .roadmap-pill{
+    display:inline-flex; align-items:center; justify-content:center; flex-wrap:wrap;
+    gap:.6rem; padding:.55rem .95rem; border-radius:999px;
+    background:var(--surface); border:1px solid var(--border);
+    box-shadow:var(--shadow); font-size:.82rem; font-weight:700; color:var(--muted);
+  }
+  .roadmap-pill span{ display:inline-flex; align-items:center; gap:.4rem; }
+  .roadmap-pill .dot{ width:8px; height:8px; border-radius:50%; }
+  .roadmap-pill .arrow{ opacity:.45; font-weight:400; }
+
+  /* ===================== CARDS DA TRILHA (3 ETAPAS) ===================== */
+  .modules-section{ padding:1.2rem 0 3.6rem; }
+  .modules-grid{
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:1.4rem;
+    align-items:stretch;
+  }
+  @media (max-width:960px){ .modules-grid{ grid-template-columns:1fr; max-width:580px; margin-inline:auto; } }
+
+  .module-card{
+    position:relative;
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:1.7rem 1.6rem 1.55rem;
+    display:flex;
+    flex-direction:column;
+    transition:transform .25s cubic-bezier(.22,.75,.35,1), box-shadow .25s ease, border-color .25s ease;
+    overflow:hidden;
+  }
+  .module-card::before{
+    content:""; position:absolute; top:0; left:0; right:0; height:5px;
+    background:var(--card-accent, linear-gradient(90deg, var(--brand), var(--brand-2)));
+  }
+  .module-card:hover{
+    transform:translateY(-6px);
+    box-shadow:var(--shadow-hover);
+    border-color:color-mix(in srgb, var(--brand) 45%, var(--border));
+  }
+
+  .module-card.is-django{ --card-accent: linear-gradient(90deg, #15803d, #22c55e); }
+  .module-card.is-req{ --card-accent: linear-gradient(90deg, #4f46e5, #0ea5e9); }
+  .module-card.is-impl{ --card-accent: linear-gradient(90deg, #d97706, #f59e0b); }
+
+  .card-top{
+    display:flex; align-items:center; justify-content:space-between; gap:.75rem;
+    margin-bottom:1.15rem;
+  }
+  .step-badge{
+    display:inline-flex; align-items:center; gap:.35rem;
+    padding:.3rem .75rem; border-radius:999px;
+    font-size:.74rem; font-weight:800; letter-spacing:.06em; text-transform:uppercase;
+  }
+  .is-django .step-badge{ background:var(--django-soft); color:var(--django); }
+  .is-req .step-badge{ background:var(--brand-soft); color:var(--brand); }
+  .is-impl .step-badge{ background:var(--amber-soft); color:var(--amber); }
+
+  .icon-box{
+    width:52px; height:52px; border-radius:15px;
+    display:grid; place-items:center; flex:0 0 auto;
+  }
+  .icon-box svg{ width:26px; height:26px; }
+  .is-django .icon-box{ background:var(--django-soft); color:var(--django); }
+  .is-req .icon-box{ background:var(--brand-soft); color:var(--brand); }
+  .is-impl .icon-box{ background:var(--amber-soft); color:var(--amber); }
+
+  .module-card h2{
+    margin:0 0 .55rem;
+    font-size:1.38rem;
+    font-weight:800;
+    line-height:1.25;
+  }
+  .module-card p{
+    margin:0 0 1.2rem;
+    color:var(--muted);
+    font-size:.94rem;
+  }
+
+  .topic-list{
+    list-style:none; margin:0 0 1.5rem; padding:0;
+    display:grid; gap:.52rem;
+  }
+  .topic-list li{
+    position:relative; padding-left:1.2rem;
+    font-size:.87rem; color:var(--text); font-weight:500;
+  }
+  .topic-list li::before{
+    content:""; position:absolute; left:0; top:.56em;
+    width:6px; height:6px; border-radius:50%;
+    background:var(--brand);
+  }
+  .is-django .topic-list li::before{ background:var(--django); }
+  .is-impl .topic-list li::before{ background:var(--amber); }
+
+  .card-footer{
+    margin-top:auto;
+    padding-top:1rem;
+    border-top:1px solid var(--border);
+    display:grid;
+    gap:.55rem;
+  }
+
+  .btn-card{
+    display:flex; align-items:center; justify-content:space-between;
+    width:100%; padding:.72rem 1rem; border-radius:12px;
+    font-weight:700; font-size:.88rem;
+    transition:transform .18s, box-shadow .18s, background-color .18s, border-color .18s;
+  }
+  .btn-card svg{ width:17px; height:17px; transition:transform .18s; }
+  .btn-card:hover svg{ transform:translateX(3px); }
+
+  .btn-django{
+    background:linear-gradient(135deg, #15803d, #22c55e);
+    color:#fff; box-shadow:0 8px 20px rgba(21,128,61,.26);
+  }
+  .btn-django:hover{ box-shadow:0 12px 26px rgba(21,128,61,.36); }
+
+  .btn-req{
+    background:linear-gradient(135deg, var(--brand), var(--brand-2));
+    color:#fff; box-shadow:0 8px 20px rgba(79,70,229,.28);
+  }
+  .btn-req:hover{ box-shadow:0 12px 26px rgba(79,70,229,.38); }
+
+  .btn-impl{
+    background:linear-gradient(135deg, #d97706, #f59e0b);
+    color:#fff; box-shadow:0 8px 20px rgba(217,119,6,.26);
+  }
+  .btn-impl:hover{ box-shadow:0 12px 26px rgba(217,119,6,.36); }
+
+  .btn-sub{
+    background:var(--surface-2);
+    color:var(--text);
+    border:1px solid var(--border);
+    font-size:.82rem;
+    padding:.56rem .9rem;
+  }
+  .btn-sub:hover{ border-color:var(--brand); color:var(--brand); }
+
+  /* ===================== FOOTER ===================== */
+  .footer{
+    margin-top:auto;
+    border-top:1px solid var(--border);
+    padding:1.6rem 0;
+    color:var(--muted);
+    font-size:.86rem;
+    background:color-mix(in srgb, var(--surface) 70%, transparent);
+  }
+  .footer-inner{
+    display:flex; flex-wrap:wrap; gap:.6rem 1.5rem;
+    align-items:center; justify-content:space-between;
+  }
+
+  /* ===================== ANIMAÇÃO ===================== */
+  .js .reveal{ opacity:0; transform:translateY(18px); }
+  .js .reveal.in{ opacity:1; transform:none; transition:opacity .55s ease, transform .55s cubic-bezier(.22,.75,.35,1); }
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior:auto; }
+    .js .reveal{ opacity:1 !important; transform:none !important; transition:none !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===================== TOPBAR ===================== -->
+<nav class="topbar">
+  <div class="container topbar-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">IF</span>
+      <span>IFMS · Professor Junior</span>
+    </a>
+
+    <div class="topbar-actions">
+      <div class="nav">
+        <a href="#django">1. Framework Django</a>
+        <a href="#requisitos">2. Projeto e Requisitos</a>
+        <a href="#implementacao">3. Implementação</a>
+      </div>
+
+      <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Alternar tema claro/escuro" title="Alternar tema">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>
+        </svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- ===================== HERO ===================== -->
+<header class="hero">
+  <div class="container">
+    <span class="eyebrow">Material Didático · Desenvolvimento Web</span>
+    <h1>Do Framework à <span class="grad">Solução Completa</span></h1>
+    <p class="lead">
+      Explore os conteúdos organizados na sequência ideal de aprendizagem: domine a base do
+      <strong>Framework Django</strong>, estruture o <strong>Projeto e Requisitos</strong> e avance para a
+      <strong>Implementação</strong> prática.
+    </p>
+
+    <div class="roadmap-pill" aria-label="Ordem dos módulos">
+      <span><i class="dot" style="background:#22c55e"></i> 1. Framework Django</span>
+      <span class="arrow">→</span>
+      <span><i class="dot" style="background:#4f46e5"></i> 2. Projeto e Requisitos</span>
+      <span class="arrow">→</span>
+      <span><i class="dot" style="background:#f59e0b"></i> 3. Implementação</span>
+    </div>
+  </div>
+</header>
+
+<!-- ===================== MÓDULOS NA ORDEM SOLICITADA ===================== -->
+<main class="modules-section">
+  <div class="container">
+    <div class="modules-grid">
+
+      <!-- 1. FRAMEWORK DJANGO -->
+      <article class="module-card is-django reveal" id="django">
+        <div class="card-top">
+          <span class="step-badge">Etapa 01</span>
+          <div class="icon-box" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="12 2 2 7 12 12 22 7 12 2"/>
+              <polyline points="2 17 12 22 22 17"/>
+              <polyline points="2 12 12 17 22 12"/>
+            </svg>
+          </div>
+        </div>
+
+        <h2>Framework Django</h2>
+        <p>
+          Fundamentos do desenvolvimento web com Python utilizando a arquitetura MVT (Model-View-Template) e recursos nativos de produtividade.
+        </p>
+
+        <ul class="topic-list">
+          <li>Ambiente virtual, estrutura de projeto e apps</li>
+          <li>Arquitetura MVT: Models, Views e Templates</li>
+          <li>Rotas (URLs), ORM e Django Admin</li>
+          <li>Formulários, autenticação e boas práticas</li>
+        </ul>
+
+        <div class="card-footer">
+          <a class="btn-card btn-django" href="framework_django.html">
+            <span>Acessar Framework Django</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+        </div>
+      </article>
+
+      <!-- 2. PROJETO E REQUISITOS -->
+      <article class="module-card is-req reveal" id="requisitos">
+        <div class="card-top">
+          <span class="step-badge">Etapa 02</span>
+          <div class="icon-box" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <line x1="16" y1="13" x2="8" y2="13"/>
+              <line x1="16" y1="17" x2="8" y2="17"/>
+            </svg>
+          </div>
+        </div>
+
+        <h2>Projeto e Requisitos</h2>
+        <p>
+          Engenharia de requisitos, modelagem visual e ferramentas práticas para especificar o sistema antes e durante a construção.
+        </p>
+
+        <ul class="topic-list">
+          <li>Requisitos Funcionais, Não Funcionais e Regras</li>
+          <li>Ferramentas CASE, UML, BPMN e Prototipação</li>
+          <li>Diagramador UML (Casos de Uso & Classes)</li>
+          <li>Especificador de Requisitos (ERS) com PDF e JSON</li>
+        </ul>
+
+        <div class="card-footer">
+          <a class="btn-card btn-req" href="requisitos.html">
+            <span>Explorar Projeto e Requisitos</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+          <a class="btn-card btn-sub" href="ferramentas-modelagem.html">
+            <span>Ferramentas de Modelagem</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+        </div>
+      </article>
+
+      <!-- 3. IMPLEMENTAÇÃO -->
+      <article class="module-card is-impl reveal" id="implementacao">
+        <div class="card-top">
+          <span class="step-badge">Etapa 03</span>
+          <div class="icon-box" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="16 18 22 12 16 6"/>
+              <polyline points="8 6 2 12 8 18"/>
+            </svg>
+          </div>
+        </div>
+
+        <h2>Implementação</h2>
+        <p>
+          Transformação dos modelos e requisitos especificados em código funcional, testado, versionado e pronto para implantação.
+        </p>
+
+        <ul class="topic-list">
+          <li>Codificação dos Models e regras de negócio</li>
+          <li>Construção de CRUDs, Views e Templates</li>
+          <li>Validação de critérios de aceite e testes</li>
+          <li>Versionamento com Git e entrega contínua</li>
+        </ul>
+
+        <div class="card-footer">
+          <a class="btn-card btn-impl" href="implementacao.html">
+            <span>Acessar Implementação</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+        </div>
+      </article>
+
+    </div>
+  </div>
+</main>
+
+<!-- ===================== FOOTER ===================== -->
+<footer class="footer">
+  <div class="container footer-inner">
+    <span>IFMS · Professor Junior — Engenharia de Software & Desenvolvimento Web</span>
+    <span>1. Framework Django · 2. Projeto e Requisitos · 3. Implementação</span>
+  </div>
+</footer>
+
+<script>
+  document.documentElement.classList.add('js');
+
+  /* ---------- Tema claro / escuro ---------- */
+  (function () {
+    var root = document.documentElement;
+    var btn  = document.getElementById('theme-toggle');
+    var saved = null;
+    try { saved = localStorage.getItem('es-theme'); } catch (e) {}
+    if (saved) root.setAttribute('data-theme', saved);
+    else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)
+      root.setAttribute('data-theme', 'dark');
+
+    btn.addEventListener('click', function () {
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('es-theme', next); } catch (e) {}
+    });
+  })();
+
+  /* ---------- Revelação suave ao carregar ---------- */
+  (function () {
+    var items = document.querySelectorAll('.reveal');
+    if (!('IntersectionObserver' in window)) {
+      items.forEach(function (el) { el.classList.add('in'); });
+      return;
+    }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08 });
+
+    items.forEach(function (el, i) {
+      el.style.transitionDelay = i * 90 + 'ms';
+      io.observe(el);
+    });
+  })();
+</script>
+</body>
+</html>

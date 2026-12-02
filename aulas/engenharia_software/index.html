@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Engenharia de Software — Aula</title>
+<meta name="description" content="Página da aula de Engenharia de Software: processo de software, metodologias tradicionais e ágeis, requisitos funcionais e não funcionais, diagramas UML e ferramentas de modelagem.">
+<style>
+  /* ===================== TOKENS / TEMA ===================== */
+  :root{
+    --bg:            #f4f6fb;
+    --surface:       #ffffff;
+    --text:          #111a2b;
+    --muted:         #5b6b82;
+    --border:        #e2e8f2;
+    --brand:         #4f46e5;
+    --brand-2:       #0ea5e9;
+    --brand-soft:    rgba(79,70,229,.10);
+    --shadow:        0 1px 2px rgba(16,24,40,.04), 0 8px 24px rgba(16,24,40,.06);
+    --shadow-hover:  0 2px 4px rgba(16,24,40,.06), 0 18px 40px rgba(79,70,229,.18);
+    --radius:        18px;
+  }
+  html[data-theme="dark"]{
+    --bg:            #0b1020;
+    --surface:       #141c33;
+    --text:          #e8edf9;
+    --muted:         #9aa9c4;
+    --border:        #26314f;
+    --brand:         #8b8cf7;
+    --brand-2:       #38bdf8;
+    --brand-soft:    rgba(139,140,247,.16);
+    --shadow:        0 1px 2px rgba(0,0,0,.45), 0 8px 24px rgba(0,0,0,.35);
+    --shadow-hover:  0 2px 6px rgba(0,0,0,.5), 0 18px 40px rgba(56,189,248,.20);
+  }
+
+  /* ===================== BASE ===================== */
+  *,*::before,*::after{ box-sizing:border-box; }
+
+  html{ scroll-behavior:smooth; }
+
+  body{
+    margin:0;
+    font-family:"Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    color:var(--text);
+    background:
+      radial-gradient(900px 520px at 88% -10%, var(--brand-soft), transparent 60%),
+      radial-gradient(700px 420px at -10% 8%, rgba(14,165,233,.12), transparent 60%),
+      var(--bg);
+    background-attachment:fixed;
+    line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+    transition:background-color .3s ease, color .3s ease;
+  }
+
+  .container{ width:min(1120px, 100% - 2.5rem); margin-inline:auto; }
+
+  a{ color:inherit; text-decoration:none; }
+
+  section[id]{ scroll-margin-top:96px; }
+
+  /* ===================== TOPBAR ===================== */
+  .topbar{
+    position:sticky; top:0; z-index:50;
+    background:color-mix(in srgb, var(--bg) 82%, transparent);
+    backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--border);
+  }
+  .topbar-inner{
+    display:flex; align-items:center; justify-content:space-between;
+    gap:1rem; padding:.7rem 0;
+  }
+  .brand{
+    display:inline-flex; align-items:center; gap:.65rem;
+    font-weight:700; letter-spacing:-.01em; font-size:.98rem;
+  }
+  .brand-mark{
+    display:grid; place-items:center;
+    width:38px; height:38px; border-radius:12px;
+    background:linear-gradient(135deg, var(--brand), var(--brand-2));
+    color:#fff; font-size:.85rem; font-weight:800; letter-spacing:.02em;
+    box-shadow:0 8px 20px rgba(79,70,229,.35);
+    flex:0 0 auto;
+  }
+  .topbar-actions{ display:flex; align-items:center; gap:.5rem; }
+  .nav{ display:flex; gap:.25rem; }
+  .nav a{
+    padding:.45rem .8rem; border-radius:10px;
+    font-size:.9rem; font-weight:600; color:var(--muted);
+    transition:background-color .2s, color .2s;
+  }
+  .nav a:hover{ background:var(--brand-soft); color:var(--brand); }
+
+  .theme-toggle{
+    display:grid; place-items:center;
+    width:40px; height:40px; border-radius:12px;
+    border:1px solid var(--border); background:var(--surface);
+    color:var(--muted); cursor:pointer;
+    transition:border-color .2s, color .2s, transform .2s;
+  }
+  .theme-toggle:hover{ color:var(--brand); border-color:var(--brand); transform:translateY(-1px); }
+  .theme-toggle svg{ width:19px; height:19px; }
+  .icon-moon{ display:none; }
+  html[data-theme="dark"] .icon-moon{ display:block; }
+  html[data-theme="dark"] .icon-sun{ display:none; }
+
+  /* ===================== HERO ===================== */
+  .hero{ padding:clamp(2.8rem, 7vw, 5.5rem) 0 clamp(2rem, 4vw, 3rem); }
+  .eyebrow{
+    display:inline-block;
+    padding:.4rem .85rem; border-radius:999px;
+    background:var(--brand-soft); color:var(--brand);
+    font-size:.78rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase;
+  }
+  .hero h1{
+    margin:1.1rem 0 .9rem;
+    font-size:clamp(2.1rem, 5.6vw, 3.6rem);
+    line-height:1.1; letter-spacing:-.03em; font-weight:800;
+  }
+  .grad{
+    background:linear-gradient(115deg, var(--brand), var(--brand-2));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .lead{
+    max-width:62ch; margin:0 0 1.8rem;
+    font-size:clamp(1rem, 1.6vw, 1.12rem); color:var(--muted);
+  }
+  .hero-actions{ display:flex; flex-wrap:wrap; gap:.75rem; }
+
+  .btn{
+    display:inline-flex; align-items:center; gap:.5rem;
+    padding:.75rem 1.3rem; border-radius:12px;
+    font-weight:700; font-size:.93rem;
+    transition:transform .2s, box-shadow .2s, background-color .2s, border-color .2s;
+  }
+  .btn svg{ width:16px; height:16px; }
+  .btn-primary{
+    background:linear-gradient(135deg, var(--brand), var(--brand-2));
+    color:#fff; box-shadow:0 10px 24px rgba(79,70,229,.32);
+  }
+  .btn-primary:hover{ transform:translateY(-2px); box-shadow:0 14px 30px rgba(79,70,229,.42); }
+  .btn-ghost{
+    background:var(--surface); color:var(--text); border:1px solid var(--border);
+  }
+  .btn-ghost:hover{ transform:translateY(-2px); border-color:var(--brand); color:var(--brand); }
+
+  /* ===================== SEÇÕES ===================== */
+  .section{ padding:clamp(2.2rem, 5vw, 3.6rem) 0; }
+  .section-head{ margin-bottom:1.8rem; }
+  .section-head h2{
+    margin:0 0 .4rem;
+    font-size:clamp(1.5rem, 3vw, 2rem); letter-spacing:-.02em; font-weight:800;
+  }
+  .section-head h2::after{
+    content:""; display:block; width:52px; height:4px; margin-top:.7rem;
+    border-radius:999px;
+    background:linear-gradient(90deg, var(--brand), var(--brand-2));
+  }
+  .section-head p{ margin:.9rem 0 0; color:var(--muted); max-width:70ch; }
+
+  /* ===================== CARDS DE TÓPICOS ===================== */
+  .cards{
+    display:grid; gap:1.15rem;
+    grid-template-columns:repeat(auto-fit, minmax(285px, 1fr));
+  }
+  .card{
+    position:relative;
+    display:flex; flex-direction:column; gap:.6rem;
+    padding:1.5rem 1.4rem 1.25rem;
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    overflow:hidden;
+    transition:transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+  }
+  .card::before{
+    content:""; position:absolute; inset:0 0 auto 0; height:3px;
+    background:linear-gradient(90deg, var(--brand), var(--brand-2));
+    transform:scaleX(0); transform-origin:left;
+    transition:transform .35s ease;
+  }
+  .card:hover, .card:focus-visible{
+    transform:translateY(-5px);
+    box-shadow:var(--shadow-hover);
+    border-color:color-mix(in srgb, var(--brand) 45%, var(--border));
+    outline:none;
+  }
+  .card:hover::before, .card:focus-visible::before{ transform:scaleX(1); }
+
+  .card-top{ display:flex; align-items:center; justify-content:space-between; gap:1rem; }
+  .card-icon{
+    display:grid; place-items:center;
+    width:46px; height:46px; border-radius:14px;
+    background:var(--brand-soft); color:var(--brand);
+    transition:transform .25s ease;
+  }
+  .card-icon svg{ width:23px; height:23px; }
+  .card:hover .card-icon{ transform:scale(1.07) rotate(-3deg); }
+
+  .card-num{
+    font-size:.78rem; font-weight:800; letter-spacing:.12em;
+    color:var(--muted); opacity:.6;
+  }
+
+  .card h3{
+    margin:.35rem 0 0;
+    font-size:1.06rem; line-height:1.35; letter-spacing:-.01em; font-weight:750;
+  }
+  .card p{
+    margin:0; font-size:.92rem; color:var(--muted); flex:1 1 auto;
+  }
+  .card-link{
+    display:inline-flex; align-items:center; gap:.4rem;
+    margin-top:.5rem; font-size:.86rem; font-weight:800; color:var(--brand);
+  }
+  .card-link svg{ width:15px; height:15px; transition:transform .25s ease; }
+  .card:hover .card-link svg{ transform:translateX(4px); }
+
+  /* ===================== BIBLIOGRAFIA ===================== */
+  .bib-grid{
+    display:grid; gap:1.15rem;
+    grid-template-columns:repeat(auto-fit, minmax(320px, 1fr));
+    align-items:start;
+  }
+  .bib-card{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:1.5rem 1.5rem 1.3rem;
+  }
+  .bib-card h3{
+    display:flex; align-items:center; gap:.6rem;
+    margin:0 0 1rem; font-size:1rem; letter-spacing:.02em;
+    text-transform:uppercase; font-weight:800;
+  }
+  .bib-tag{
+    display:inline-block; width:9px; height:9px; border-radius:3px;
+    background:linear-gradient(135deg, var(--brand), var(--brand-2));
+    flex:0 0 auto;
+  }
+  .bib-tag.alt{ background:linear-gradient(135deg, var(--brand-2), var(--brand)); opacity:.55; }
+
+  .bib-list{ margin:0; padding:0; list-style:none; display:grid; gap:.85rem; }
+  .bib-list li{
+    position:relative;
+    padding-left:1.15rem;
+    font-size:.9rem; color:var(--muted); line-height:1.55;
+  }
+  .bib-list li::before{
+    content:"";
+    position:absolute; left:0; top:.58em;
+    width:6px; height:6px; border-radius:50%;
+    background:var(--brand); opacity:.55;
+  }
+  .bib-list em{ color:var(--text); font-style:italic; }
+
+  /* ===================== FOOTER ===================== */
+  .footer{
+    margin-top:2rem;
+    border-top:1px solid var(--border);
+    padding:1.8rem 0 2.4rem;
+    color:var(--muted); font-size:.86rem;
+  }
+  .footer-inner{
+    display:flex; flex-wrap:wrap; gap:.6rem 1.5rem;
+    align-items:center; justify-content:space-between;
+  }
+
+  /* ===================== ANIMAÇÃO DE ENTRADA ===================== */
+  .js .reveal{ opacity:0; transform:translateY(16px); }
+  .js .reveal.in{
+    opacity:1; transform:none;
+    transition:opacity .55s ease, transform .55s cubic-bezier(.22,.75,.35,1);
+  }
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior:auto; }
+    .js .reveal{ opacity:1 !important; transform:none !important; transition:none !important; }
+    *{ animation:none !important; }
+  }
+
+  /* ===================== RESPONSIVO ===================== */
+  @media (max-width: 720px){
+    .nav{ display:none; }
+    .topbar-inner{ padding:.6rem 0; }
+    .card{ padding:1.35rem 1.2rem 1.15rem; }
+  }
+  @media (max-width: 420px){
+    .brand span.brand-text{ display:none; }
+    .hero-actions .btn{ flex:1 1 100%; justify-content:center; }
+  }
+</style>
+</head>
+
+<body id="top">
+
+  <!-- ===================== BARRA SUPERIOR ===================== -->
+  <nav class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="#top">
+        <span class="brand-mark">ES</span>
+        <span class="brand-text">Engenharia de Software</span>
+      </a>
+
+      <div class="topbar-actions">
+        <div class="nav">
+          <a href="#topicos">Tópicos</a>
+          <a href="#bibliografia">Bibliografia</a>
+        </div>
+
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Alternar tema claro/escuro">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ===================== HERO ===================== -->
+  <header class="hero">
+    <div class="container">
+      <span class="eyebrow">Aula · Engenharia de Software</span>
+      <h1>Processo de <span class="grad">Software</span> e Requisitos</h1>
+      <p class="lead">
+        Um guia de estudo dos fundamentos da Engenharia de Software:
+        como o software é produzido por meio de processos bem definidos, como metodologias
+        tradicionais e ágeis organizam o trabalho, como levantar e classificar requisitos
+        funcionais e não funcionais, e como modelá-los com diagramas UML e ferramentas
+        de apoio. O conteúdo é <strong>independente de linguagem e de ferramenta</strong>.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#topicos">
+          Ver os tópicos
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14M13 6l6 6-6 6"/>
+          </svg>
+        </a>
+        <a class="btn btn-ghost" href="#bibliografia">Bibliografia</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ===================== TÓPICOS ===================== -->
+    <section class="section" id="topicos">
+      <div class="container">
+        <div class="section-head">
+          <h2>Tópicos da aula</h2>
+          <p>Clique em um tópico para acessar a página com o conteúdo completo, exemplos e exercícios.</p>
+        </div>
+
+        <div class="cards">
+
+          <!-- 01 -->
+          <a class="card reveal" href="processo_software.html">
+            <div class="card-top">
+              <span class="card-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 3a9 9 0 1 0 9 9"/>
+                  <path d="M12 3a9 9 0 0 1 9 9"/>
+                  <path d="M12 7v5l3 2"/>
+                  <path d="M21 12l-2-2M21 12l-2 2"/>
+                </svg>
+              </span>
+              <span class="card-num">01</span>
+            </div>
+            <h3>Processo de Software</h3>
+            <p>O que é um processo de software, suas atividades fundamentais (especificação, projeto, implementação, validação e evolução) e os modelos de ciclo de vida clássicos.</p>
+            <span class="card-link">
+              Acessar conteúdo
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </span>
+          </a>
+
+          <!-- 02 -->
+          <a class="card reveal" href="metodologias.html">
+            <div class="card-top">
+              <span class="card-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3.5" y="4" width="5" height="16" rx="1.5"/>
+                  <rect x="9.5" y="4" width="5" height="11" rx="1.5"/>
+                  <rect x="15.5" y="4" width="5" height="7" rx="1.5"/>
+                </svg>
+              </span>
+              <span class="card-num">02</span>
+            </div>
+            <h3>Metodologias Tradicionais e Ágeis</h3>
+            <p>Comparação entre modelos tradicionais (cascata, incremental, espiral) e abordagens ágeis (Scrum, XP, Kanban), com seus valores, papéis, artefatos e cerimônias.</p>
+            <span class="card-link">
+              Acessar conteúdo
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </span>
+          </a>
+
+          <!-- 03 -->
+          <a class="card reveal" href="requisitos_funcionais.html">
+            <div class="card-top">
+              <span class="card-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M4 6h10M4 12h16M4 18h7"/>
+                  <path d="M17 4.5 19 6.5 22 3.5"/>
+                  <path d="M17 16.5 19 18.5 22 15.5"/>
+                </svg>
+              </span>
+              <span class="card-num">03</span>
+            </div>
+            <h3>Requisitos Funcionais</h3>
+            <p>O que o sistema <em>deve fazer</em>: funcionalidades, entradas, saídas e comportamentos esperados. Técnicas de elicitação, escrita de casos de uso e critérios de aceitação.</p>
+            <span class="card-link">
+              Acessar conteúdo
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </span>
+          </a>
+
+          <!-- 04 -->
+          <a class="card reveal" href="requisitos_nao_funcionais.html">
+            <div class="card-top">
+              <span class="card-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M4 18a8 8 0 1 1 16 0"/>
+                  <path d="M12 18l4.5-5.5"/>
+                  <circle cx="12" cy="18" r="1.4"/>
+                </svg>
+              </span>
+              <span class="card-num">04</span>
+            </div>
+            <h3>Requisitos Não Funcionais</h3>
+            <p>Como o sistema deve se comportar: desempenho, segurança, usabilidade, disponibilidade, escalabilidade e restrições técnicas. Métricas, trade-offs e classificação (URPS).</p>
+            <span class="card-link">
+              Acessar conteúdo
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </span>
+          </a>
+
+          <!-- 05 -->
+          <a class="card reveal" href="diagramas_uml.html">
+            <div class="card-top">
+              <span class="card-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="3" width="7" height="6" rx="1.2"/>
+                  <rect x="14" y="15" width="7" height="6" rx="1.2"/>
+                  <circle cx="17.5" cy="6" r="3"/>
+                  <path d="M10 6h4.5M6.5 9v6a3 3 0 0 0 3 3H14"/>
+                </svg>
+              </span>
+              <span class="card-num">05</span>
+            </div>
+            <h3>Diagramas de Classes e Casos de Uso</h3>
+            <p>Os dois diagramas UML mais usados na análise: estrutura estática com classes, atributos, métodos e relacionamentos; e comportamento do sistema na visão dos atores.</p>
+            <span class="card-link">
+              Acessar conteúdo
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </span>
+          </a>
+
+          <!-- 06 -->
+          <a class="card reveal" href="ferramentas_modelagem.html">
+            <div class="card-top">
+              <span class="card-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M14.5 4.5a4 4 0 0 0-5 5L4 15l3 3 5.5-5.5a4 4 0 0 0 5-5l-2 2-2-2z"/>
+                  <path d="M14 14l6 6M17 17l-1.5 1.5"/>
+                </svg>
+              </span>
+              <span class="card-num">06</span>
+            </div>
+            <h3>Ferramentas para Modelagem de Requisitos</h3>
+            <p>Comparação entre ferramentas como Enterprise Architect, StarUML, Astah, draw.io, Lucidchart e PlantUML: recursos, casos de uso, licenciamento e integração com o processo.</p>
+            <span class="card-link">
+              Acessar conteúdo
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </span>
+          </a>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== BIBLIOGRAFIA ===================== -->
+    <section class="section" id="bibliografia">
+      <div class="container">
+        <div class="section-head">
+          <h2>Bibliografia</h2>
+          <p>Referências utilizadas e recomendadas para o estudo dos temas desta aula.</p>
+        </div>
+
+        <div class="bib-grid">
+
+          <article class="bib-card reveal">
+            <h3><span class="bib-tag"></span> Bibliografia Básica</h3>
+            <ul class="bib-list">
+              <li>PRESSMAN, R. S.; MAXIM, B. R. <em>Engenharia de Software: Uma Abordagem Profissional</em>. 8ª Ed. Porto Alegre: AMGH, 2016.</li>
+              <li>SOMMERVILLE, I. <em>Engenharia de Software</em>. 10ª Ed. São Paulo: Pearson, 2019.</li>
+              <li>PAULA FILHO, W. P. <em>Engenharia de Software: Fundamentos, Métodos e Padrões</em>. 3ª Ed. Rio de Janeiro: LTC, 2009.</li>
+            </ul>
+          </article>
+
+          <article class="bib-card reveal">
+            <h3><span class="bib-tag alt"></span> Bibliografia Complementar</h3>
+            <ul class="bib-list">
+              <li>BECK, K. et al. <em>Manifesto para Desenvolvimento Ágil de Software</em>. 2001. Disponível em: agilemanifesto.org.</li>
+              <li>SCHWABER, K.; SUTHERLAND, J. <em>O Guia do Scrum</em>. Scrum.org, 2020.</li>
+              <li>FOWLER, M. <em>UML Essencial: Um Breve Guia para a Linguagem-Padrão de Modelagem de Objetos</em>. 3ª Ed. Porto Alegre: Bookman, 2005.</li>
+              <li>BOOCH, G.; RUMBAUGH, J.; JACOBSON, I. <em>UML: Guia do Usuário</em>. 2ª Ed. Rio de Janeiro: Elsevier, 2006.</li>
+              <li>LARMAN, C. <em>Utilizando UML e Padrões: Uma Introdução à Análise e ao Projeto Orientados a Objetos</em>. 3ª Ed. Porto Alegre: Bookman, 2007.</li>
+              <li>WAZLAWICK, R. S. <em>Análise e Design Orientados a Objetos para Sistemas de Software</em>. 3ª Ed. Rio de Janeiro: Elsevier, 2018.</li>
+            </ul>
+          </article>
+
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================== FOOTER ===================== -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>Engenharia de Software · Material de apoio à disciplina</span>
+      <span>Conteúdo independente de linguagem e de ferramenta.</span>
+    </div>
+  </footer>
+
+  <script>
+    /* Habilita as animações apenas se o JS estiver ativo
+       (sem JS, o conteúdo permanece 100% visível). */
+    document.documentElement.classList.add('js');
+
+    /* ---------- Tema claro / escuro ---------- */
+    (function () {
+      var root = document.documentElement;
+      var btn  = document.getElementById('theme-toggle');
+      var saved = null;
+
+      try { saved = localStorage.getItem('es-theme'); } catch (e) {}
+
+      if (saved) {
+        root.setAttribute('data-theme', saved);
+      } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        root.setAttribute('data-theme', 'dark');
+      }
+
+      btn.addEventListener('click', function () {
+        var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-theme', next);
+        try { localStorage.setItem('es-theme', next); } catch (e) {}
+      });
+    })();
+
+    /* ---------- Revelação suave dos cards ao rolar ---------- */
+    (function () {
+      var items = document.querySelectorAll('.reveal');
+
+      if (!('IntersectionObserver' in window)) {
+        items.forEach(function (el) { el.classList.add('in'); });
+        return;
+      }
+
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('in');
+            io.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+      items.forEach(function (el, i) {
+        el.style.transitionDelay = (i % 3) * 70 + 'ms';
+        io.observe(el);
+      });
+    })();
+  </script>
+</body>
+</html>
