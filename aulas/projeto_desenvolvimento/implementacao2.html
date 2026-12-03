@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Static, Templates e base.html — IFMS · Professor Junior</title>
+<meta name="description" content="Guia prático e detalhado em Django para o sistema Loja de Roupas: criando e configurando STATIC, estruturando a pasta Templates e desenvolvendo a página mestra base.html.">
+<style>
+  /* ===================== TOKENS ===================== */
+  :root{
+    --bg:            #f4f6fb;
+    --surface:       #ffffff;
+    --surface-2:     #f8fafc;
+    --text:          #111a2b;
+    --muted:         #5b6b82;
+    --border:        #e2e8f2;
+    --brand:         #0284c7;
+    --brand-2:       #0ea5e9;
+    --brand-soft:    rgba(2,132,199,.11);
+    --green:         #15803d;
+    --green-soft:    rgba(21,128,61,.11);
+    --amber:         #d97706;
+    --amber-soft:    rgba(217,119,6,.11);
+    --code-bg:       #0f172a;
+    --code-text:     #e2e8f0;
+    --shadow:        0 1px 2px rgba(16,24,40,.04), 0 8px 24px rgba(16,24,40,.06);
+    --radius:        18px;
+  }
+  html[data-theme="dark"]{
+    --bg:            #0b1020;
+    --surface:       #141c33;
+    --surface-2:     #10172b;
+    --text:          #e8edf9;
+    --muted:         #9aa9c4;
+    --border:        #26314f;
+    --brand:         #38bdf8;
+    --brand-2:       #818cf8;
+    --brand-soft:    rgba(56,189,248,.15);
+    --green:         #4ade80;
+    --green-soft:    rgba(74,222,128,.14);
+    --amber:         #fbbf24;
+    --amber-soft:    rgba(251,191,36,.14);
+    --code-bg:       #080c18;
+    --code-text:     #e2e8f0;
+    --shadow:        0 1px 2px rgba(0,0,0,.45), 0 8px 24px rgba(0,0,0,.35);
+  }
+
+  /* ===================== BASE ===================== */
+  *,*::before,*::after{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; overflow-x:hidden; }
+  body{
+    margin:0;
+    overflow-x:hidden;
+    font-family:"Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    color:var(--text);
+    background:
+      radial-gradient(920px 520px at 88% -10%, var(--brand-soft), transparent 60%),
+      radial-gradient(720px 420px at -10% 8%, rgba(21,128,61,.08), transparent 60%),
+      var(--bg);
+    background-attachment:fixed;
+    line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+    transition:background-color .3s ease, color .3s ease;
+    display:flex;
+    flex-direction:column;
+    min-height:100vh;
+  }
+  .container{
+    width:min(1160px, 100% - clamp(1.25rem, 4vw, 2.5rem));
+    margin-inline:auto;
+  }
+  a{ color:inherit; text-decoration:none; }
+  h1,h2,h3,h4{ letter-spacing:-.02em; }
+
+  /* ===================== TOPBAR ===================== */
+  .topbar{
+    position:sticky; top:0; z-index:60;
+    background:color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--border);
+  }
+  .topbar-inner{
+    display:flex; align-items:center; justify-content:space-between; gap:.6rem;
+    padding:.6rem 0;
+  }
+  .brand{
+    display:inline-flex; align-items:center; gap:.55rem;
+    font-weight:750; font-size:clamp(.88rem, 2.2vw, .96rem);
+    min-width:0;
+  }
+  .brand span:last-child{
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
+  .brand-mark{
+    display:grid; place-items:center; width:36px; height:36px; border-radius:11px;
+    background:linear-gradient(135deg, #0284c7, #0ea5e9);
+    color:#fff; font-size:.86rem; font-weight:800;
+    box-shadow:0 8px 20px rgba(2,132,199,.32);
+    flex:0 0 auto;
+  }
+  .topbar-actions{ display:flex; align-items:center; gap:.42rem; flex-shrink:0; }
+
+  .nav-link{
+    padding:.44rem .72rem; border-radius:10px; font-size:.82rem; font-weight:600;
+    color:var(--muted); transition:background-color .2s, color .2s; white-space:nowrap;
+  }
+  .nav-link:hover{ background:var(--brand-soft); color:var(--brand); }
+  @media (max-width:860px){ .nav-link{ display:none; } }
+
+  .icon-btn{
+    display:grid; place-items:center;
+    width:40px; height:40px; border-radius:11px; flex:0 0 auto;
+    border:1px solid var(--border); background:var(--surface); color:var(--muted);
+    cursor:pointer; transition:border-color .2s, color .2s, transform .2s;
+  }
+  .icon-btn:hover{ color:var(--brand); border-color:var(--brand); transform:translateY(-1px); }
+  .icon-btn svg{ width:18px; height:18px; }
+
+  .icon-moon{ display:none; }
+  html[data-theme="dark"] .icon-moon{ display:block; }
+  html[data-theme="dark"] .icon-sun{ display:none; }
+  #fs-btn .icon-collapse{ display:none; }
+  #fs-btn.is-fs .icon-collapse{ display:block; }
+  #fs-btn.is-fs .icon-expand{ display:none; }
+
+  .action-btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:.42rem;
+    min-height:40px; padding:.5rem .85rem; border-radius:11px; border:0;
+    background:linear-gradient(135deg, #0284c7, #0ea5e9);
+    color:#fff; font-weight:700; font-size:.82rem; font-family:inherit;
+    cursor:pointer; box-shadow:0 8px 18px rgba(2,132,199,.28);
+    transition:transform .2s, box-shadow .2s; white-space:nowrap;
+  }
+  .action-btn:hover{ transform:translateY(-1px); box-shadow:0 12px 24px rgba(2,132,199,.38); }
+  .action-btn svg{ width:16px; height:16px; flex:0 0 auto; }
+  @media (max-width:560px){
+    .action-btn{ padding:.5rem .65rem; }
+    .action-btn span{ display:none; }
+    #fs-btn{ display:none; }
+  }
+
+  /* ===================== HERO ===================== */
+  .hero{ padding:clamp(1.6rem, 4.2vw, 3rem) 0 clamp(1.1rem, 2.5vw, 1.6rem); }
+  .eyebrow{
+    display:inline-block; padding:.36rem .82rem; border-radius:999px;
+    background:var(--brand-soft); color:var(--brand);
+    font-size:clamp(.68rem, 1.8vw, .75rem); font-weight:800;
+    letter-spacing:.08em; text-transform:uppercase;
+  }
+  .hero h1{
+    margin:.7rem 0 .65rem;
+    font-size:clamp(1.8rem, 4.8vw, 2.9rem);
+    line-height:1.12; font-weight:850;
+  }
+  .grad{
+    background:linear-gradient(115deg, #0284c7, #0ea5e9);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  html[data-theme="dark"] .grad{
+    background:linear-gradient(115deg, #38bdf8, #818cf8);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .lead{
+    max-width:74ch; margin:0;
+    font-size:clamp(.95rem, 1.5vw, 1.05rem); color:var(--muted);
+  }
+
+  /* ===================== SISTEMA DE ABAS (TABS) ===================== */
+  .tabs-wrapper{
+    margin-top:1.4rem;
+    margin-bottom:1.2rem;
+  }
+  .tablist{
+    display:grid;
+    grid-template-columns:repeat(3, minmax(0, 1fr));
+    gap:.6rem;
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:16px;
+    padding:.45rem;
+    box-shadow:var(--shadow);
+  }
+  @media (max-width:820px){
+    .tablist{ grid-template-columns:minmax(0, 1fr); }
+  }
+  .tab-btn{
+    display:flex; align-items:center; justify-content:center; gap:.55rem;
+    min-height:48px; padding:.7rem 1rem; border-radius:12px;
+    border:1px solid transparent;
+    background:transparent; color:var(--muted);
+    font-family:inherit; font-size:.9rem; font-weight:750;
+    cursor:pointer; transition:all .2s ease;
+    text-align:center;
+  }
+  .tab-btn:hover{
+    background:var(--surface-2);
+    color:var(--text);
+  }
+  .tab-btn.active{
+    background:linear-gradient(135deg, #0284c7, #0ea5e9);
+    color:#fff;
+    box-shadow:0 8px 20px rgba(2,132,199,.28);
+  }
+  .tab-num{
+    display:inline-grid; place-items:center;
+    width:24px; height:24px; border-radius:7px;
+    background:rgba(255,255,255,.22);
+    font-size:.76rem; font-weight:800; flex:0 0 auto;
+  }
+  .tab-btn:not(.active) .tab-num{
+    background:var(--brand-soft);
+    color:var(--brand);
+  }
+
+  .tab-panel{ display:none; animation:fadeTab .28s ease; }
+  .tab-panel.active{ display:block; }
+  @keyframes fadeTab{
+    from{ opacity:0; transform:translateY(8px); }
+    to{ opacity:1; transform:none; }
+  }
+
+  /* ===================== PANELS & GRIDS ===================== */
+  .panel{
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--radius); box-shadow:var(--shadow);
+    padding:clamp(1rem, 2.5vw, 1.55rem);
+    min-width:0;
+  }
+  .panel + .panel{ margin-top:1.15rem; }
+  .panel h2{
+    margin:0 0 .45rem;
+    font-size:clamp(1.25rem, 2.6vw, 1.65rem);
+    font-weight:800;
+  }
+  .panel h2::after{
+    content:""; display:block; width:48px; height:4px; margin-top:.5rem; border-radius:999px;
+    background:linear-gradient(90deg, var(--brand), var(--brand-2));
+  }
+  .panel h3{
+    margin:0 0 .7rem;
+    font-size:clamp(1rem, 2vw, 1.12rem);
+    font-weight:750;
+  }
+  .panel p{ margin:0 0 .85rem; color:var(--muted); font-size:.94rem; }
+  .panel p:last-child{ margin-bottom:0; }
+
+  .grid-2{
+    display:grid; gap:1.1rem;
+    grid-template-columns:repeat(2, minmax(0, 1fr));
+    align-items:start;
+  }
+  @media (max-width:880px){
+    .grid-2{ grid-template-columns:minmax(0, 1fr); }
+  }
+
+  /* Etapas numeradas */
+  .step-list{ display:grid; gap:.9rem; margin-top:.6rem; }
+  .step-card{
+    background:var(--surface-2); border:1px solid var(--border);
+    border-radius:14px; padding:1rem 1.1rem;
+    border-left:4px solid var(--brand);
+  }
+  .step-card h4{
+    margin:0 0 .35rem; font-size:.98rem; font-weight:800;
+    display:flex; align-items:center; gap:.5rem; flex-wrap:wrap;
+  }
+  .step-badge{
+    display:inline-flex; align-items:center; padding:.16rem .55rem; border-radius:6px;
+    background:var(--brand-soft); color:var(--brand);
+    font-size:.73rem; font-weight:800; text-transform:uppercase;
+  }
+  .step-card p{ margin:0; font-size:.89rem; color:var(--muted); }
+
+  code{
+    font-family:"Consolas", "Fira Code", monospace;
+    font-size:.85em;
+    padding:.1rem .36rem;
+    border-radius:6px;
+    background:var(--brand-soft);
+    color:var(--brand);
+    word-break:break-word;
+  }
+
+  /* ===================== BLOCOS DE CÓDIGO ===================== */
+  .code-card{
+    background:var(--code-bg);
+    color:var(--code-text);
+    border-radius:14px;
+    overflow:hidden;
+    border:1px solid #1e293b;
+    margin-top:.75rem;
+    max-width:100%;
+  }
+  .code-head{
+    display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.4rem;
+    padding:.5rem .85rem;
+    background:#1e293b;
+    font-size:.76rem; font-weight:700; color:#94a3b8;
+    font-family:"Consolas", monospace;
+  }
+  .copy-btn{
+    border:1px solid #334155; background:#0f172a; color:#cbd5e1;
+    padding:.26rem .65rem; border-radius:7px; font-size:.72rem; font-weight:600;
+    cursor:pointer; font-family:inherit; transition:all .15s;
+  }
+  .copy-btn:hover{ border-color:#38bdf8; color:#38bdf8; }
+  pre{
+    margin:0; padding:.9rem 1rem;
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+    font-family:"Consolas", "Fira Code", monospace;
+    font-size:clamp(.75rem, 1.3vw, .82rem);
+    line-height:1.56; color:#e2e8f0;
+  }
+  .c-com{ color:#64748b; font-style:italic; }
+  .c-kw{ color:#38bdf8; font-weight:600; }
+  .c-str{ color:#4ade80; }
+  .c-fn{ color:#fbbf24; }
+  .c-tag{ color:#f472b6; }
+
+  /* Tabela */
+  .table-wrap{
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+    border-radius:12px;
+    border:1px solid var(--border);
+    margin-top:.75rem;
+  }
+  table{ width:100%; border-collapse:collapse; font-size:.87rem; min-width:580px; }
+  th,td{ padding:.68rem .88rem; text-align:left; border-bottom:1px solid var(--border); vertical-align:top; }
+  th{ background:var(--brand-soft); color:var(--brand); font-size:.75rem; text-transform:uppercase; letter-spacing:.06em; }
+  tbody tr:last-child td{ border-bottom:0; }
+
+  /* Notas destaque */
+  .note{
+    border-left:4px solid var(--green);
+    background:var(--green-soft);
+    padding:.82rem .98rem; border-radius:0 12px 12px 0;
+    font-size:.89rem; color:var(--text);
+    margin-top:.95rem;
+  }
+  .note strong{ color:var(--green); }
+
+  .note.warn{
+    border-left-color:var(--amber);
+    background:var(--amber-soft);
+  }
+  .note.warn strong{ color:var(--amber); }
+
+  /* Navegação entre abas no rodapé de cada painel */
+  .tab-nav-footer{
+    display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.6rem;
+    margin-top:1.3rem; padding-top:1rem; border-top:1px solid var(--border);
+  }
+  .btn-step{
+    display:inline-flex; align-items:center; gap:.45rem;
+    min-height:42px; padding:.58rem 1.05rem; border-radius:11px;
+    border:1px solid var(--border); background:var(--surface-2); color:var(--text);
+    font-family:inherit; font-size:.85rem; font-weight:700; cursor:pointer;
+    transition:all .18s;
+  }
+  .btn-step:hover{ border-color:var(--brand); color:var(--brand); transform:translateY(-1px); }
+  .btn-step.next{
+    background:linear-gradient(135deg, #0284c7, #0ea5e9);
+    color:#fff; border:0;
+  }
+  .btn-step.next:hover{ color:#fff; box-shadow:0 8px 20px rgba(2,132,199,.3); }
+
+  /* Footer */
+  .footer{ margin-top:auto; border-top:1px solid var(--border); padding:1.5rem 0 2rem; color:var(--muted); font-size:.84rem; }
+  .footer-inner{ display:flex; flex-wrap:wrap; gap:.6rem 1.5rem; align-items:center; justify-content:space-between; }
+</style>
+</head>
+<body>
+
+<!-- ===================== TOPBAR ===================== -->
+<nav class="topbar">
+  <div class="container topbar-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">ST</span>
+      <span>Static &amp; Templates · IFMS</span>
+    </a>
+
+    <div class="topbar-actions">
+      <a class="nav-link" href="index.html">← Trilha Principal</a>
+      <a class="nav-link" href="django.html">Framework Django</a>
+      <a class="nav-link" href="implementacao.html">Models &amp; Admin</a>
+
+      <button id="fs-btn" class="icon-btn" type="button" aria-label="Tela cheia" title="Tela cheia">
+        <svg class="icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+        <svg class="icon-collapse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3v3a2 2 0 0 1-2 2H3M16 3v3a2 2 0 0 0 2 2h3M8 21v-3a2 2 0 0 0-2-2H3M16 21v-3a2 2 0 0 1 2-2h3"/></svg>
+      </button>
+
+      <button id="pdf-btn" class="action-btn" type="button" title="Exportar guia em PDF">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 15h6M9 11h3"/></svg>
+        <span>Exportar PDF</span>
+      </button>
+
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="Alternar tema">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- ===================== HERO ===================== -->
+<header class="hero">
+  <div class="container">
+    <span class="eyebrow">Camada de Apresentação · Front-end no Django</span>
+    <h1>Arquivos Estáticos, <span class="grad">Templates e base.html</span></h1>
+    <p class="lead">
+      Aprenda passo a passo como organizar a camada visual do sistema <strong>Loja de Roupas</strong>:
+      configurando arquivos <code>STATIC</code> (CSS, JS e imagens), estruturando a pasta <code>templates</code>
+      com namespace e criando o layout mestre reutilizável <code>base.html</code>.
+    </p>
+
+    <!-- NAVEGAÇÃO POR ABAS -->
+    <div class="tabs-wrapper">
+      <div class="tablist" role="tablist" aria-label="Etapas de Static e Templates">
+        <button class="tab-btn active" role="tab" aria-selected="true" aria-controls="panel-static" id="tab-static" type="button">
+          <span class="tab-num">1</span>
+          <span>criando STATIC e Configurando</span>
+        </button>
+
+        <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-templates" id="tab-templates" type="button">
+          <span class="tab-num">2</span>
+          <span>Criando uma pasta Templates</span>
+        </button>
+
+        <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-base" id="tab-base" type="button">
+          <span class="tab-num">3</span>
+          <span>Criando uma pagina base.html</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main style="padding-bottom:2.5rem;">
+  <div class="container">
+
+    <!-- =========================================================================
+         ABA 1: CRIANDO STATIC E CONFIGURANDO
+         ========================================================================= -->
+    <section class="tab-panel active" id="panel-static" role="tabpanel" aria-labelledby="tab-static">
+      <div class="panel">
+        <h2>Criando a Pasta <code>static</code> e Configurando no Django</h2>
+        <p>
+          Em aplicações web Django, chamamos de <strong>arquivos estáticos (Static Files)</strong> todos os recursos fixos
+          que compõem a interface visual do sistema e não mudam a cada requisição: folhas de estilo (<code>.css</code>),
+          scripts de interação (<code>.js</code>), logotipos da loja, ícones e fontes.
+        </p>
+
+        <div class="grid-2">
+          <!-- Explicação detalhada em passos -->
+          <div class="step-list">
+            <div class="step-card">
+              <h4><span class="step-badge">Passo 1</span> Criando a Estrutura de Pastas <code>static/</code></h4>
+              <p>
+                Podemos organizar arquivos estáticos de duas formas complementares:
+                <br>• <strong>Estáticos globais (na raiz do projeto):</strong> pasta <code>static/</code> ao lado de <code>manage.py</code>, ideal para o CSS geral do layout (<code>static/css/estilo.css</code>), logotipo da loja (<code>static/img/logo.png</code>) e scripts globais (<code>static/js/app.js</code>).
+                <br>• <strong>Estáticos por app:</strong> pasta <code>roupas/static/roupas/</code> (usando subpasta com o nome do app para evitar conflitos de nomes).
+              </p>
+            </div>
+
+            <div class="step-card">
+              <h4><span class="step-badge">Passo 2</span> Configurando <code>STATIC_URL</code> e <code>STATICFILES_DIRS</code></h4>
+              <p>
+                No arquivo <code>loja_roupas/settings.py</code>, garantimos que o aplicativo nativo <code>'django.contrib.staticfiles'</code>
+                esteja ativo em <code>INSTALLED_APPS</code>. Em seguida, definimos <code>STATIC_URL = 'static/'</code> (prefixo da URL no navegador)
+                e adicionamos <code>STATICFILES_DIRS = [BASE_DIR / 'static']</code> para o Django enxergar nossa pasta global na raiz.
+              </p>
+            </div>
+
+            <div class="step-card">
+              <h4><span class="step-badge">Passo 3</span> Carregando no HTML com <code>{% load static %}</code></h4>
+              <p>
+                Nunca escrevemos caminhos fixos como <code>href="/static/css/estilo.css"</code> diretamente no HTML.
+                Em vez disso, declaramos <code>{% load static %}</code> no topo do template e usamos a tag
+                <code>{% static 'css/estilo.css' %}</code>. Assim, o Django resolve automaticamente o endereço correto tanto em desenvolvimento quanto em produção.
+              </p>
+            </div>
+          </div>
+
+          <!-- Árvore de pastas + settings.py + CSS -->
+          <div>
+            <div class="code-card">
+              <div class="code-head">
+                <span>Árvore de Diretórios · Arquivos Estáticos</span>
+                <button class="copy-btn" type="button" data-copy="tree-static">Copiar</button>
+              </div>
+              <pre id="tree-static">sistema_loja/
+├── manage.py
+├── loja_roupas/
+│   └── settings.py          <span class="c-com"># Onde configuramos STATIC_URL e STATICFILES_DIRS</span>
+├── <span class="c-fn">static/</span>                  <span class="c-com"># Pasta global de arquivos estáticos do projeto</span>
+│   ├── <span class="c-str">css/</span>
+│   │   └── estilo.css       <span class="c-com"># Folha de estilo principal da Loja de Roupas</span>
+│   ├── <span class="c-str">js/</span>
+│   │   └── scripts.js       <span class="c-com"># Máscaras de CPF/CNPJ e interações</span>
+│   └── <span class="c-str">img/</span>
+│       └── logo-loja.png    <span class="c-com"># Identidade visual da loja</span>
+└── roupas/
+    └── <span class="c-fn">static/roupas/</span>       <span class="c-com"># Estáticos específicos do app 'roupas' (opcional)</span></pre>
+            </div>
+
+            <div class="code-card">
+              <div class="code-head">
+                <span>loja_roupas/settings.py · Configuração Static</span>
+                <button class="copy-btn" type="button" data-copy="code-static-settings">Copiar</button>
+              </div>
+              <pre id="code-static-settings"><span class="c-com"># Certifique-se de que 'django.contrib.staticfiles' está em INSTALLED_APPS</span>
+
+<span class="c-com"># Prefixo de URL usado pelo navegador para buscar CSS, JS e imagens</span>
+STATIC_URL = <span class="c-str">'static/'</span>
+
+<span class="c-com"># Lista de diretórios extras onde o Django procura arquivos estáticos</span>
+STATICFILES_DIRS = [
+    BASE_DIR / <span class="c-str">'static'</span>,
+]
+
+<span class="c-com"># Pasta de destino quando rodar 'python manage.py collectstatic' em produção</span>
+STATIC_ROOT = BASE_DIR / <span class="c-str">'staticfiles'</span></pre>
+            </div>
+
+            <div class="code-card">
+              <div class="code-head">
+                <span>static/css/estilo.css · Exemplo de Estilo Inicial</span>
+                <button class="copy-btn" type="button" data-copy="code-css">Copiar</button>
+              </div>
+              <pre id="code-css"><span class="c-fn">:root</span> {
+  --cor-primaria: #0284c7;
+  --cor-fundo: #f4f6fb;
+  --cor-texto: #111a2b;
+}
+<span class="c-fn">body</span> {
+  margin: 0;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  background-color: var(--cor-fundo);
+  color: var(--cor-texto);
+}
+<span class="c-fn">.navbar</span> {
+  background: var(--cor-primaria);
+  color: #fff;
+  padding: 1rem 2rem;
+}</pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="note warn">
+          <strong>Importante — Static vs. Media:</strong> Não confunda <code>STATIC</code> com <code>MEDIA</code>.
+          <code>STATIC</code> guarda arquivos criados pelo desenvolvedor (CSS, JS, ícones). Se futuramente o usuário fizer
+          upload de fotos das roupas pelo formulário, esses arquivos enviados pelo usuário deverão ir para <code>MEDIA_ROOT</code> / <code>MEDIA_URL</code>.
+        </div>
+
+        <div class="tab-nav-footer">
+          <span></span>
+          <button class="btn-step next" type="button" data-goto="tab-templates">Próxima Aba: Criando uma pasta Templates →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         ABA 2: CRIANDO UMA PASTA TEMPLATES
+         ========================================================================= -->
+    <section class="tab-panel" id="panel-templates" role="tabpanel" aria-labelledby="tab-templates">
+      <div class="panel">
+        <h2>Criando e Configurando a Pasta <code>templates</code></h2>
+        <p>
+          Na arquitetura <strong>MVT (Model–View–Template)</strong> do Django, os <strong>Templates</strong> são arquivos HTML
+          responsáveis por exibir os dados enviados pela View. O Django utiliza o motor <strong>DTL (Django Template Language)</strong>
+          para inserir variáveis dinâmicas, laços de repetição e estruturas condicionais dentro do HTML.
+        </p>
+
+        <div class="grid-2">
+          <!-- Passo a passo detalhado -->
+          <div class="step-list">
+            <div class="step-card">
+              <h4><span class="step-badge">Passo 1</span> Pasta Global vs. Pasta por App (Namespace)</h4>
+              <p>
+                Adotamos duas pastas de templates trabalhando juntas:
+                <br>• <strong>Pasta global <code>templates/</code> (na raiz):</strong> guarda o arquivo mestre <code>base.html</code> e páginas gerais (como <code>login.html</code>).
+                <br>• <strong>Pasta dentro do app <code>roupas/templates/roupas/</code>:</strong> criamos uma subpasta com o mesmo nome do app (<em>namespace</em>). Assim, chamamos <code>'roupas/lista_roupas.html'</code> sem risco de conflito caso outro app também tenha um <code>lista.html</code>.
+              </p>
+            </div>
+
+            <div class="step-card">
+              <h4><span class="step-badge">Passo 2</span> Configurando <code>TEMPLATES</code> no <code>settings.py</code></h4>
+              <p>
+                Abrimos <code>loja_roupas/settings.py</code> e localizamos a lista <code>TEMPLATES</code>. Nela, adicionamos
+                <code>BASE_DIR / 'templates'</code> dentro de <code>'DIRS'</code> (para o Django encontrar a pasta global na raiz)
+                e mantemos <code>'APP_DIRS': True</code> (para ele varrer automaticamente a pasta <code>templates/</code> de cada app instalado).
+              </p>
+            </div>
+
+            <div class="step-card">
+              <h4><span class="step-badge">Passo 3</span> Conectando a <code>View</code> ao Template</h4>
+              <p>
+                No arquivo <code>roupas/views.py</code>, utilizamos a função <code>render(request, 'roupas/lista_roupas.html', contexto)</code>.
+                O dicionário <code>contexto</code> transporta os objetos consultados do banco (como a lista de roupas organizadas por prateleira)
+                para serem exibidos no HTML com <code>{{ roupa.descricao }}</code> e <code>{% for roupa in roupas %}</code>.
+              </p>
+            </div>
+          </div>
+
+          <!-- Árvore de pastas + settings.py + views.py -->
+          <div>
+            <div class="code-card">
+              <div class="code-head">
+                <span>Árvore de Diretórios · Templates</span>
+                <button class="copy-btn" type="button" data-copy="tree-templates">Copiar</button>
+              </div>
+              <pre id="tree-templates">sistema_loja/
+├── manage.py
+├── loja_roupas/
+│   └── settings.py
+├── static/
+├── <span class="c-fn">templates/</span>                     <span class="c-com"># Pasta global de templates (na raiz)</span>
+│   └── <span class="c-str">base.html</span>                  <span class="c-com"># Layout mestre herdado por todo o sistema</span>
+└── roupas/
+    ├── models.py
+    ├── views.py
+    └── <span class="c-fn">templates/</span>                 <span class="c-com"># Pasta de templates do app 'roupas'</span>
+        └── <span class="c-fn">roupas/</span>                <span class="c-com"># Subpasta Namespace (boa prática!)</span>
+            ├── <span class="c-str">lista_roupas.html</span>  <span class="c-com"># Vitrine / Prateleiras de roupas</span>
+            └── <span class="c-str">form_roupa.html</span>    <span class="c-com"># Formulário de cadastro/edição</span></pre>
+            </div>
+
+            <div class="code-card">
+              <div class="code-head">
+                <span>loja_roupas/settings.py · Diretiva TEMPLATES</span>
+                <button class="copy-btn" type="button" data-copy="code-tpl-settings">Copiar</button>
+              </div>
+              <pre id="code-tpl-settings">TEMPLATES = [
+    {
+        <span class="c-str">'BACKEND'</span>: <span class="c-str">'django.template.backends.django.DjangoTemplates'</span>,
+        <span class="c-com"># Aponta para a pasta 'templates' na raiz do projeto (onde fica o base.html)</span>
+        <span class="c-str">'DIRS'</span>: [BASE_DIR / <span class="c-str">'templates'</span>],
+        <span class="c-com"># Permite que o Django também busque dentro de 'app/templates/'</span>
+        <span class="c-str">'APP_DIRS'</span>: <span class="c-kw">True</span>,
+        <span class="c-str">'OPTIONS'</span>: {
+            <span class="c-str">'context_processors'</span>: [
+                <span class="c-str">'django.template.context_processors.request'</span>,
+                <span class="c-str">'django.contrib.auth.context_processors.auth'</span>,
+                <span class="c-str">'django.contrib.messages.context_processors.messages'</span>,
+            ],
+        },
+    },
+]</pre>
+            </div>
+
+            <div class="code-card">
+              <div class="code-head">
+                <span>roupas/views.py · Renderizando o Template</span>
+                <button class="copy-btn" type="button" data-copy="code-view-tpl">Copiar</button>
+              </div>
+              <pre id="code-view-tpl"><span class="c-kw">from</span> django.shortcuts <span class="c-kw">import</span> render
+<span class="c-kw">from</span> .models <span class="c-kw">import</span> Roupa
+
+<span class="c-kw">def</span> <span class="c-fn">lista_roupas</span>(request):
+    roupas = Roupa.objects.select_related(<span class="c-str">'categoria'</span>, <span class="c-str">'fornecedor'</span>).all()
+    contexto = {
+        <span class="c-str">'titulo_pagina'</span>: <span class="c-str">'Estoque Organizado por Prateleiras'</span>,
+        <span class="c-str">'roupas'</span>: roupas,
+    }
+    <span class="c-kw">return</span> render(request, <span class="c-str">'roupas/lista_roupas.html'</span>, contexto)</pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-nav-footer">
+          <button class="btn-step" type="button" data-goto="tab-static">← Anterior: criando STATIC e Configurando</button>
+          <button class="btn-step next" type="button" data-goto="tab-base">Próxima Aba: Criando uma pagina base.html →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         ABA 3: CRIANDO UMA PÁGINA BASE.HTML
+         ========================================================================= -->
+    <section class="tab-panel" id="panel-base" role="tabpanel" aria-labelledby="tab-base">
+      <div class="panel">
+        <h2>Criando a Página Mestra <code>base.html</code> (Herança de Templates)</h2>
+        <p>
+          Em vez de copiar e colar toda a estrutura HTML (<code>&lt;!DOCTYPE html&gt;</code>, <code>&lt;head&gt;</code>, imports de CSS,
+          menu de navegação e rodapé) em cada página do sistema, o Django utiliza <strong>Herança de Templates</strong>.
+          Criamos um único arquivo <code>templates/base.html</code> com áreas marcadas por <code>{% block ... %}</code> que serão preenchidas pelas páginas filhas.
+        </p>
+
+        <div class="table-wrap" style="margin-bottom:1rem;">
+          <table>
+            <thead>
+              <tr>
+                <th>Tag DTL de Herança</th>
+                <th>Onde Usar</th>
+                <th>Função Explicada</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>{% load static %}</code></td>
+                <td>Topo do <code>base.html</code> e das páginas filhas que usam imagens/CSS próprios</td>
+                <td>Habilita a tag <code>{% static %}</code> para resolver URLs de arquivos estáticos.</td>
+              </tr>
+              <tr>
+                <td><code>{% block nome %} ... {% endblock %}</code></td>
+                <td>No <code>base.html</code> e sobrescrito nas páginas filhas</td>
+                <td>Define uma "janela" substituível (ex.: <code>title</code>, <code>extra_css</code>, <code>content</code>, <code>extra_js</code>).</td>
+              </tr>
+              <tr>
+                <td><code>{% extends 'base.html' %}</code></td>
+                <td>Obrigatoriamente na <strong>1ª linha</strong> da página filha</td>
+                <td>Indica que a página filha herda toda a estrutura visual e CSS do <code>base.html</code>.</td>
+              </tr>
+              <tr>
+                <td><code>{{ block.super }}</code></td>
+                <td>Dentro de um <code>{% block %}</code> na página filha</td>
+                <td>Mantém o conteúdo original definido no <code>base.html</code> e apenas acrescenta novos elementos.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="grid-2">
+          <!-- Código completo do base.html -->
+          <div>
+            <h3>1. Arquivo Pai: <code>templates/base.html</code></h3>
+            <div class="code-card">
+              <div class="code-head">
+                <span>templates/base.html · Layout Mestre</span>
+                <button class="copy-btn" type="button" data-copy="code-base-html">Copiar</button>
+              </div>
+              <pre id="code-base-html"><span class="c-tag">{% load static %}</span>
+&lt;!DOCTYPE html&gt;
+&lt;html lang="pt-br"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+  &lt;title&gt;<span class="c-tag">{% block title %}</span>Sistema Loja de Roupas<span class="c-tag">{% endblock %}</span>&lt;/title&gt;
+
+  <span class="c-com">&lt;!-- Carregando CSS global configurado na pasta static/ --&gt;</span>
+  &lt;link rel="stylesheet" href="<span class="c-tag">{% static 'css/estilo.css' %}</span>"&gt;
+  <span class="c-tag">{% block extra_css %}{% endblock %}</span>
+&lt;/head&gt;
+&lt;body&gt;
+
+  <span class="c-com">&lt;!-- Cabeçalho e Menu compartilhados por todas as telas --&gt;</span>
+  &lt;header class="navbar"&gt;
+    &lt;div class="brand"&gt;
+      &lt;img src="<span class="c-tag">{% static 'img/logo-loja.png' %}</span>" alt="Logo" height="32"&gt;
+      &lt;strong&gt;Loja de Roupas · Gestão&lt;/strong&gt;
+    &lt;/div&gt;
+    &lt;nav&gt;
+      &lt;a href="/"&gt;Prateleiras / Estoque&lt;/a&gt;
+      &lt;a href="/vendas/"&gt;Vendas&lt;/a&gt;
+      &lt;a href="/condicional/"&gt;Retirada Remota&lt;/a&gt;
+      &lt;a href="/admin/"&gt;Painel Admin&lt;/a&gt;
+    &lt;/nav&gt;
+  &lt;/header&gt;
+
+  <span class="c-com">&lt;!-- Área principal onde cada página filha injeta seu conteúdo --&gt;</span>
+  &lt;main class="container"&gt;
+    <span class="c-tag">{% block content %}</span>
+      <span class="c-com">&lt;!-- Conteúdo padrão caso a página filha não defina --&gt;</span>
+    <span class="c-tag">{% endblock %}</span>
+  &lt;/main&gt;
+
+  &lt;footer class="footer"&gt;
+    &lt;p&gt;Sistema de Gerenciamento de Loja de Roupas · IFMS&lt;/p&gt;
+  &lt;/footer&gt;
+
+  <span class="c-com">&lt;!-- JavaScript global --&gt;</span>
+  &lt;script src="<span class="c-tag">{% static 'js/scripts.js' %}</span>"&gt;&lt;/script&gt;
+  <span class="c-tag">{% block extra_js %}{% endblock %}</span>
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+            </div>
+          </div>
+
+          <!-- Código completo de uma página filha herdando base.html -->
+          <div>
+            <h3>2. Página Filha: <code>roupas/templates/roupas/lista_roupas.html</code></h3>
+            <div class="code-card">
+              <div class="code-head">
+                <span>roupas/templates/roupas/lista_roupas.html</span>
+                <button class="copy-btn" type="button" data-copy="code-child-html">Copiar</button>
+              </div>
+              <pre id="code-child-html"><span class="c-tag">{% extends 'base.html' %}</span>
+<span class="c-tag">{% load static %}</span>
+
+<span class="c-tag">{% block title %}</span>Prateleiras e Estoque — Loja de Roupas<span class="c-tag">{% endblock %}</span>
+
+<span class="c-tag">{% block content %}</span>
+  &lt;section class="estoque-header"&gt;
+    &lt;h1&gt;{{ titulo_pagina }}&lt;/h1&gt;
+    &lt;p&gt;Organização: Categoria → Tamanho → Cor → Material&lt;/p&gt;
+  &lt;/section&gt;
+
+  &lt;table class="tabela-roupas"&gt;
+    &lt;thead&gt;
+      &lt;tr&gt;
+        &lt;th&gt;Categoria / Prateleira&lt;/th&gt;
+        &lt;th&gt;Peça&lt;/th&gt;
+        &lt;th&gt;Tamanho&lt;/th&gt;
+        &lt;th&gt;Cor&lt;/th&gt;
+        &lt;th&gt;Material&lt;/th&gt;
+        &lt;th&gt;Estoque&lt;/th&gt;
+        &lt;th&gt;Preço Venda&lt;/th&gt;
+      &lt;/tr&gt;
+    &lt;/thead&gt;
+    &lt;tbody&gt;
+      <span class="c-tag">{% for roupa in roupas %}</span>
+      &lt;tr&gt;
+        &lt;td&gt;{{ roupa.categoria.nome }}&lt;/td&gt;
+        &lt;td&gt;{{ roupa.descricao }}&lt;/td&gt;
+        &lt;td&gt;{{ roupa.tamanho }}&lt;/td&gt;
+        &lt;td&gt;{{ roupa.cor }}&lt;/td&gt;
+        &lt;td&gt;{{ roupa.tipo_material }}&lt;/td&gt;
+        &lt;td&gt;{{ roupa.quantidade_estoque }} un.&lt;/td&gt;
+        &lt;td&gt;R$ {{ roupa.preco_venda }}&lt;/td&gt;
+      &lt;/tr&gt;
+      <span class="c-tag">{% empty %}</span>
+      &lt;tr&gt;
+        &lt;td colspan="7"&gt;Nenhuma roupa cadastrada nas prateleiras.&lt;/td&gt;
+      &lt;/tr&gt;
+      <span class="c-tag">{% endfor %}</span>
+    &lt;/tbody&gt;
+  &lt;/table&gt;
+<span class="c-tag">{% endblock %}</span></pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="note">
+          <strong>Vantagem da Herança com <code>base.html</code>:</strong> Se amanhã você precisar adicionar um novo link no menu superior
+          ou trocar o arquivo CSS da loja, basta editar apenas o <code>templates/base.html</code> — todas as telas do sistema
+          serão atualizadas automaticamente!
+        </div>
+
+        <div class="tab-nav-footer">
+          <button class="btn-step" type="button" data-goto="tab-templates">← Anterior: Criando uma pasta Templates</button>
+          <a class="btn-step next" href="index.html">Concluir e Voltar ao Início ✓</a>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<!-- ===================== FOOTER ===================== -->
+<footer class="footer">
+  <div class="container footer-inner">
+    <span>IFMS · Professor Junior — Static, Templates e base.html (Loja de Roupas)</span>
+    <a href="index.html">← Voltar para a Trilha Principal</a>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+  /* ---------- Sistema de Abas ---------- */
+  (function () {
+    var tabBtns = document.querySelectorAll('.tab-btn');
+    var panels  = document.querySelectorAll('.tab-panel');
+
+    function activateTab(tabId) {
+      tabBtns.forEach(function (btn) {
+        var isTarget = btn.id === tabId;
+        btn.classList.toggle('active', isTarget);
+        btn.setAttribute('aria-selected', String(isTarget));
+      });
+      panels.forEach(function (panel) {
+        var isTarget = panel.getAttribute('aria-labelledby') === tabId;
+        panel.classList.toggle('active', isTarget);
+      });
+    }
+
+    tabBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        activateTab(btn.id);
+      });
+    });
+
+    document.querySelectorAll('[data-goto]').forEach(function (navBtn) {
+      navBtn.addEventListener('click', function () {
+        var targetId = navBtn.getAttribute('data-goto');
+        activateTab(targetId);
+        var targetBtn = document.getElementById(targetId);
+        if (targetBtn) targetBtn.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    });
+  })();
+
+  /* ---------- Tema claro / escuro ---------- */
+  (function () {
+    var root = document.documentElement;
+    var btn  = document.getElementById('theme-toggle');
+    var saved = null;
+    try { saved = localStorage.getItem('es-theme'); } catch (e) {}
+    if (saved) root.setAttribute('data-theme', saved);
+    else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)
+      root.setAttribute('data-theme', 'dark');
+
+    btn.addEventListener('click', function () {
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('es-theme', next); } catch (e) {}
+    });
+  })();
+
+  /* ---------- Tela cheia ---------- */
+  (function () {
+    var btn = document.getElementById('fs-btn');
+    function fsElement(){ return document.fullscreenElement || document.webkitFullscreenElement || null; }
+    btn.addEventListener('click', function () {
+      try {
+        if (!fsElement()) {
+          var el = document.documentElement;
+          var req = el.requestFullscreen || el.webkitRequestFullscreen;
+          if (req) { var p = req.call(el); if (p && p.catch) p.catch(function(){}); }
+        } else {
+          var exit = document.exitFullscreen || document.webkitExitFullscreen;
+          if (exit) { var q = exit.call(document); if (q && q.catch) q.catch(function(){}); }
+        }
+      } catch (e) {}
+    });
+    function sync(){ btn.classList.toggle('is-fs', !!fsElement()); }
+    document.addEventListener('fullscreenchange', sync);
+    document.addEventListener('webkitfullscreenchange', sync);
+  })();
+
+  /* ---------- Copiar código ---------- */
+  document.querySelectorAll('.copy-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var target = document.getElementById(btn.getAttribute('data-copy'));
+      if (!target) return;
+      navigator.clipboard.writeText(target.textContent);
+      var orig = btn.textContent;
+      btn.textContent = 'Copiado!';
+      setTimeout(function () { btn.textContent = orig; }, 1600);
+    });
+  });
+
+  /* ---------- Exportação PDF ---------- */
+  (function () {
+    var btn = document.getElementById('pdf-btn');
+    btn.addEventListener('click', function () {
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        alert('Biblioteca jsPDF indisponível.');
+        return;
+      }
+      var jsPDF = window.jspdf.jsPDF;
+      var doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+      var W = doc.internal.pageSize.getWidth();
+      var H = doc.internal.pageSize.getHeight();
+      var MX = 14, CW = W - MX * 2, page = 1;
+
+      function headerFooter(subtitle) {
+        doc.setFillColor(2, 132, 199);
+        doc.rect(0, 0, W, 13, 'F');
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(9.5); doc.setTextColor(255, 255, 255);
+        doc.text('IFMS · Professor Junior', MX, 8.5);
+        doc.text(subtitle, W - MX, 8.5, { align: 'right' });
+
+        doc.setDrawColor(225, 230, 238);
+        doc.line(MX, H - 12, W - MX, H - 12);
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(110, 122, 142);
+        doc.text('Static, Templates e base.html — Loja de Roupas', MX, H - 7.5);
+        doc.text('Slide ' + page, W - MX, H - 7.5, { align: 'right' });
+      }
+
+      // Capa
+      doc.setFillColor(2, 132, 199);
+      doc.rect(0, 0, W, H, 'F');
+      doc.setTextColor(255, 255, 255);
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(34);
+      doc.text('Static, Templates e base.html', W / 2, H / 2 - 8, { align: 'center' });
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(14);
+      doc.text('1. Criando STATIC e Configurando  |  2. Pasta Templates  |  3. Página base.html', W / 2, H / 2 + 10, { align: 'center' });
+      doc.setFontSize(12);
+      doc.text('IFMS · Professor Junior', W / 2, H / 2 + 25, { align: 'center' });
+
+      var slides = [
+        {
+          sub: 'Aba 1 · Criando STATIC e Configurando',
+          title: '1. Arquivos Estáticos (STATIC) no Django',
+          bullets: [
+            'Arquivos estáticos são ativos fixos da interface: CSS, JavaScript, logotipos, ícones e fontes.',
+            'Criar pasta static/ na raiz do projeto (static/css/, static/js/, static/img/) ou app/static/app/.',
+            'Em settings.py: definir STATIC_URL = "static/" e STATICFILES_DIRS = [BASE_DIR / "static"].',
+            'Nos templates HTML: declarar {% load static %} no topo e referenciar com {% static "css/estilo.css" %}.',
+            'Diferença para MEDIA: STATIC guarda assets do sistema; MEDIA guarda uploads feitos pelos usuários.'
+          ]
+        },
+        {
+          sub: 'Aba 2 · Criando uma pasta Templates',
+          title: '2. Estrutura da Pasta Templates e Namespace',
+          bullets: [
+            'Pasta global templates/ na raiz (para base.html) + roupas/templates/roupas/ (namespace por app).',
+            'Em settings.py -> TEMPLATES: adicionar BASE_DIR / "templates" em DIRS e manter APP_DIRS = True.',
+            'A View chama render(request, "roupas/lista_roupas.html", contexto) passando dados do banco.',
+            'No HTML, a Django Template Language (DTL) exibe variáveis {{ var }} e laços {% for %}.'
+          ]
+        },
+        {
+          sub: 'Aba 3 · Criando uma pagina base.html',
+          title: '3. Herança de Templates com base.html',
+          bullets: [
+            'Evita repetição de código (DRY): cabeçalho, menus, CSS/JS e rodapé ficam centralizados no base.html.',
+            'O base.html define áreas substituíveis usando {% block title %}, {% block content %} e {% block extra_js %}.',
+            'As páginas filhas iniciam com {% extends "base.html" %} na primeira linha e preenchem os blocos.',
+            'Qualquer alteração visual no menu ou estilo do base.html reflete automaticamente em todo o sistema.'
+          ]
+        }
+      ];
+
+      slides.forEach(function (s) {
+        doc.addPage(); page++;
+        headerFooter(s.sub);
+        doc.setTextColor(17, 26, 43); doc.setFont('helvetica', 'bold'); doc.setFontSize(18);
+        doc.text(s.title, MX, 28);
+        doc.setFillColor(2, 132, 199); doc.rect(MX, 32, 26, 1.4, 'F');
+
+        var y = 46;
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(11.5); doc.setTextColor(40, 52, 72);
+        s.bullets.forEach(function (b) {
+          doc.setFillColor(2, 132, 199);
+          doc.circle(MX + 2, y - 1.3, 1.1, 'F');
+          var lines = doc.splitTextToSize(b, CW - 8);
+          doc.text(lines, MX + 7, y);
+          y += lines.length * 6.5 + 5;
+        });
+      });
+
+      doc.save('static-templates-base-django-ifms.pdf');
+    });
+  })();
+</script>
+</body>
+</html>

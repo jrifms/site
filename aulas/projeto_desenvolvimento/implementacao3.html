@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Views e URLs Django: Loja de Roupas — IFMS · Professor Junior</title>
+<meta name="description" content="Camada de Views, Forms e URLs no Django para o sistema Loja de Roupas: Cadastrando e Listando Roupas, Clientes e Vendas.">
+<style>
+  /* ===================== TOKENS ===================== */
+  :root{
+    --bg:            #f4f6fb;
+    --surface:       #ffffff;
+    --surface-2:     #f8fafc;
+    --text:          #111a2b;
+    --muted:         #5b6b82;
+    --border:        #e2e8f2;
+    --brand:         #15803d;
+    --brand-2:       #10b981;
+    --brand-soft:    rgba(21,128,61,.11);
+    --indigo:        #4f46e5;
+    --indigo-soft:   rgba(79,70,229,.10);
+    --amber:         #d97706;
+    --amber-soft:    rgba(217,119,6,.11);
+    --code-bg:       #0f172a;
+    --code-text:     #e2e8f0;
+    --shadow:        0 1px 2px rgba(16,24,40,.04), 0 8px 24px rgba(16,24,40,.06);
+    --radius:        18px;
+  }
+  html[data-theme="dark"]{
+    --bg:            #0b1020;
+    --surface:       #141c33;
+    --surface-2:     #10172b;
+    --text:          #e8edf9;
+    --muted:         #9aa9c4;
+    --border:        #26314f;
+    --brand:         #4ade80;
+    --brand-2:       #34d399;
+    --brand-soft:    rgba(74,222,128,.14);
+    --indigo:        #8b8cf7;
+    --indigo-soft:   rgba(139,140,247,.16);
+    --amber:         #fbbf24;
+    --amber-soft:    rgba(251,191,36,.14);
+    --code-bg:       #080c18;
+    --code-text:     #e2e8f0;
+    --shadow:        0 1px 2px rgba(0,0,0,.45), 0 8px 24px rgba(0,0,0,.35);
+  }
+
+  /* ===================== BASE ===================== */
+  *,*::before,*::after{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; overflow-x:hidden; }
+  body{
+    margin:0;
+    overflow-x:hidden;
+    font-family:"Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    color:var(--text);
+    background:
+      radial-gradient(920px 520px at 88% -10%, var(--brand-soft), transparent 60%),
+      radial-gradient(720px 420px at -10% 8%, rgba(79,70,229,.08), transparent 60%),
+      var(--bg);
+    background-attachment:fixed;
+    line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+    transition:background-color .3s ease, color .3s ease;
+    display:flex;
+    flex-direction:column;
+    min-height:100vh;
+  }
+  .container{
+    width:min(1180px, 100% - clamp(1.25rem, 4vw, 2.5rem));
+    margin-inline:auto;
+  }
+  a{ color:inherit; text-decoration:none; }
+  h1,h2,h3,h4{ letter-spacing:-.02em; }
+
+  /* ===================== TOPBAR ===================== */
+  .topbar{
+    position:sticky; top:0; z-index:60;
+    background:color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--border);
+  }
+  .topbar-inner{
+    display:flex; align-items:center; justify-content:space-between; gap:.6rem;
+    padding:.6rem 0;
+  }
+  .brand{
+    display:inline-flex; align-items:center; gap:.55rem;
+    font-weight:750; font-size:clamp(.88rem, 2.2vw, .96rem);
+    min-width:0;
+  }
+  .brand span:last-child{
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
+  .brand-mark{
+    display:grid; place-items:center; width:36px; height:36px; border-radius:11px;
+    background:linear-gradient(135deg, #15803d, #10b981);
+    color:#fff; font-size:.86rem; font-weight:800;
+    box-shadow:0 8px 20px rgba(21,128,61,.32);
+    flex:0 0 auto;
+  }
+  .topbar-actions{ display:flex; align-items:center; gap:.42rem; flex-shrink:0; }
+
+  .nav-link{
+    padding:.44rem .72rem; border-radius:10px; font-size:.82rem; font-weight:600;
+    color:var(--muted); transition:background-color .2s, color .2s; white-space:nowrap;
+  }
+  .nav-link:hover{ background:var(--brand-soft); color:var(--brand); }
+  @media (max-width:900px){ .nav-link{ display:none; } }
+
+  .icon-btn{
+    display:grid; place-items:center;
+    width:40px; height:40px; border-radius:11px; flex:0 0 auto;
+    border:1px solid var(--border); background:var(--surface); color:var(--muted);
+    cursor:pointer; transition:border-color .2s, color .2s, transform .2s;
+  }
+  .icon-btn:hover{ color:var(--brand); border-color:var(--brand); transform:translateY(-1px); }
+  .icon-btn svg{ width:18px; height:18px; }
+
+  .icon-moon{ display:none; }
+  html[data-theme="dark"] .icon-moon{ display:block; }
+  html[data-theme="dark"] .icon-sun{ display:none; }
+  #fs-btn .icon-collapse{ display:none; }
+  #fs-btn.is-fs .icon-collapse{ display:block; }
+  #fs-btn.is-fs .icon-expand{ display:none; }
+
+  .action-btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:.42rem;
+    min-height:40px; padding:.5rem .85rem; border-radius:11px; border:0;
+    background:linear-gradient(135deg, #15803d, #10b981);
+    color:#fff; font-weight:700; font-size:.82rem; font-family:inherit;
+    cursor:pointer; box-shadow:0 8px 18px rgba(21,128,61,.28);
+    transition:transform .2s, box-shadow .2s; white-space:nowrap;
+  }
+  .action-btn:hover{ transform:translateY(-1px); box-shadow:0 12px 24px rgba(21,128,61,.38); }
+  .action-btn svg{ width:16px; height:16px; flex:0 0 auto; }
+  @media (max-width:560px){
+    .action-btn{ padding:.5rem .65rem; }
+    .action-btn span{ display:none; }
+    #fs-btn{ display:none; }
+  }
+
+  /* ===================== HERO ===================== */
+  .hero{ padding:clamp(1.6rem, 4.2vw, 2.8rem) 0 clamp(1.1rem, 2.5vw, 1.5rem); }
+  .eyebrow{
+    display:inline-block; padding:.36rem .82rem; border-radius:999px;
+    background:var(--brand-soft); color:var(--brand);
+    font-size:clamp(.68rem, 1.8vw, .75rem); font-weight:800;
+    letter-spacing:.08em; text-transform:uppercase;
+  }
+  .hero h1{
+    margin:.7rem 0 .65rem;
+    font-size:clamp(1.85rem, 4.8vw, 2.95rem);
+    line-height:1.12; font-weight:850;
+  }
+  .grad{
+    background:linear-gradient(115deg, #15803d, #10b981);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  html[data-theme="dark"] .grad{
+    background:linear-gradient(115deg, #4ade80, #38bdf8);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .lead{
+    max-width:74ch; margin:0;
+    font-size:clamp(.95rem, 1.5vw, 1.05rem); color:var(--muted);
+  }
+
+  /* ===================== SISTEMA DE 6 ABAS (TABS) ===================== */
+  .tabs-wrapper{
+    margin-top:1.4rem;
+    margin-bottom:1.2rem;
+  }
+  .tablist{
+    display:grid;
+    grid-template-columns:repeat(3, minmax(0, 1fr));
+    gap:.55rem;
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:16px;
+    padding:.48rem;
+    box-shadow:var(--shadow);
+  }
+  @media (max-width:860px){
+    .tablist{ grid-template-columns:repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width:520px){
+    .tablist{ grid-template-columns:minmax(0, 1fr); }
+  }
+  .tab-btn{
+    display:flex; align-items:center; justify-content:flex-start; gap:.55rem;
+    min-height:46px; padding:.62rem .9rem; border-radius:12px;
+    border:1px solid transparent;
+    background:transparent; color:var(--muted);
+    font-family:inherit; font-size:.87rem; font-weight:750;
+    cursor:pointer; transition:all .2s ease;
+    text-align:left;
+  }
+  .tab-btn:hover{
+    background:var(--surface-2);
+    color:var(--text);
+  }
+  .tab-btn.active{
+    background:linear-gradient(135deg, #15803d, #10b981);
+    color:#fff;
+    box-shadow:0 8px 20px rgba(21,128,61,.28);
+  }
+  .tab-num{
+    display:inline-grid; place-items:center;
+    width:24px; height:24px; border-radius:7px;
+    background:rgba(255,255,255,.22);
+    font-size:.75rem; font-weight:800; flex:0 0 auto;
+  }
+  .tab-btn:not(.active) .tab-num{
+    background:var(--brand-soft);
+    color:var(--brand);
+  }
+
+  .tab-panel{ display:none; animation:fadeTab .28s ease; }
+  .tab-panel.active{ display:block; }
+  @keyframes fadeTab{
+    from{ opacity:0; transform:translateY(8px); }
+    to{ opacity:1; transform:none; }
+  }
+
+  /* ===================== PANELS & GRIDS ===================== */
+  .panel{
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--radius); box-shadow:var(--shadow);
+    padding:clamp(1rem, 2.5vw, 1.55rem);
+    min-width:0;
+  }
+  .panel + .panel{ margin-top:1.15rem; }
+  .panel h2{
+    margin:0 0 .45rem;
+    font-size:clamp(1.25rem, 2.6vw, 1.65rem);
+    font-weight:800;
+  }
+  .panel h2::after{
+    content:""; display:block; width:48px; height:4px; margin-top:.5rem; border-radius:999px;
+    background:linear-gradient(90deg, var(--brand), var(--brand-2));
+  }
+  .panel h3{
+    margin:0 0 .65rem;
+    font-size:clamp(1rem, 2vw, 1.12rem);
+    font-weight:750;
+  }
+  .panel p{ margin:0 0 .85rem; color:var(--muted); font-size:.94rem; }
+  .panel p:last-child{ margin-bottom:0; }
+
+  .grid-2{
+    display:grid; gap:1.1rem;
+    grid-template-columns:repeat(2, minmax(0, 1fr));
+    align-items:start;
+  }
+  @media (max-width:900px){
+    .grid-2{ grid-template-columns:minmax(0, 1fr); }
+  }
+
+  /* Etapas explicativas */
+  .step-list{ display:grid; gap:.8rem; margin-bottom:1rem; }
+  .step-card{
+    background:var(--surface-2); border:1px solid var(--border);
+    border-radius:14px; padding:.92rem 1.05rem;
+    border-left:4px solid var(--brand);
+  }
+  .step-card h4{
+    margin:0 0 .3rem; font-size:.95rem; font-weight:800;
+    display:flex; align-items:center; gap:.5rem; flex-wrap:wrap;
+  }
+  .step-badge{
+    display:inline-flex; align-items:center; padding:.15rem .52rem; border-radius:6px;
+    background:var(--brand-soft); color:var(--brand);
+    font-size:.71rem; font-weight:800; text-transform:uppercase;
+  }
+  .step-card p{ margin:0; font-size:.88rem; color:var(--muted); }
+
+  code{
+    font-family:"Consolas", "Fira Code", monospace;
+    font-size:.85em;
+    padding:.1rem .36rem;
+    border-radius:6px;
+    background:var(--brand-soft);
+    color:var(--brand);
+    word-break:break-word;
+  }
+
+  /* ===================== BLOCOS DE CÓDIGO ===================== */
+  .code-card{
+    background:var(--code-bg);
+    color:var(--code-text);
+    border-radius:14px;
+    overflow:hidden;
+    border:1px solid #1e293b;
+    margin-top:.65rem;
+    max-width:100%;
+  }
+  .code-head{
+    display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.4rem;
+    padding:.5rem .85rem;
+    background:#1e293b;
+    font-size:.76rem; font-weight:700; color:#94a3b8;
+    font-family:"Consolas", monospace;
+  }
+  .copy-btn{
+    border:1px solid #334155; background:#0f172a; color:#cbd5e1;
+    padding:.26rem .65rem; border-radius:7px; font-size:.72rem; font-weight:600;
+    cursor:pointer; font-family:inherit; transition:all .15s;
+  }
+  .copy-btn:hover{ border-color:#4ade80; color:#4ade80; }
+  pre{
+    margin:0; padding:.9rem 1rem;
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+    font-family:"Consolas", "Fira Code", monospace;
+    font-size:clamp(.75rem, 1.3vw, .82rem);
+    line-height:1.56; color:#e2e8f0;
+  }
+  .c-com{ color:#64748b; font-style:italic; }
+  .c-kw{ color:#38bdf8; font-weight:600; }
+  .c-str{ color:#4ade80; }
+  .c-fn{ color:#fbbf24; }
+  .c-dec{ color:#c084fc; }
+  .c-tag{ color:#f472b6; }
+
+  /* Notas destaque */
+  .note{
+    border-left:4px solid var(--indigo);
+    background:var(--indigo-soft);
+    padding:.82rem .98rem; border-radius:0 12px 12px 0;
+    font-size:.89rem; color:var(--text);
+    margin-top:.95rem;
+  }
+  .note strong{ color:var(--indigo); }
+
+  /* Navegação entre abas no rodapé de cada painel */
+  .tab-nav-footer{
+    display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.6rem;
+    margin-top:1.3rem; padding-top:1rem; border-top:1px solid var(--border);
+  }
+  .btn-step{
+    display:inline-flex; align-items:center; gap:.45rem;
+    min-height:42px; padding:.58rem 1.05rem; border-radius:11px;
+    border:1px solid var(--border); background:var(--surface-2); color:var(--text);
+    font-family:inherit; font-size:.85rem; font-weight:700; cursor:pointer;
+    transition:all .18s;
+  }
+  .btn-step:hover{ border-color:var(--brand); color:var(--brand); transform:translateY(-1px); }
+  .btn-step.next{
+    background:linear-gradient(135deg, #15803d, #10b981);
+    color:#fff; border:0;
+  }
+  .btn-step.next:hover{ color:#fff; box-shadow:0 8px 20px rgba(21,128,61,.3); }
+
+  /* Footer */
+  .footer{ margin-top:auto; border-top:1px solid var(--border); padding:1.5rem 0 2rem; color:var(--muted); font-size:.84rem; }
+  .footer-inner{ display:flex; flex-wrap:wrap; gap:.6rem 1.5rem; align-items:center; justify-content:space-between; }
+</style>
+</head>
+<body>
+
+<!-- ===================== TOPBAR ===================== -->
+<nav class="topbar">
+  <div class="container topbar-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">VW</span>
+      <span>Views &amp; CRUD Django · IFMS</span>
+    </a>
+
+    <div class="topbar-actions">
+      <a class="nav-link" href="index.html">← Trilha Principal</a>
+      <a class="nav-link" href="implementacao.html">Models &amp; Admin</a>
+      <a class="nav-link" href="templates-static.html">Static &amp; Templates</a>
+
+      <button id="fs-btn" class="icon-btn" type="button" aria-label="Tela cheia" title="Tela cheia">
+        <svg class="icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+        <svg class="icon-collapse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3v3a2 2 0 0 1-2 2H3M16 3v3a2 2 0 0 0 2 2h3M8 21v-3a2 2 0 0 0-2-2H3M16 21v-3a2 2 0 0 1 2-2h3"/></svg>
+      </button>
+
+      <button id="pdf-btn" class="action-btn" type="button" title="Exportar guia de Views em PDF">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 15h6M9 11h3"/></svg>
+        <span>Exportar PDF</span>
+      </button>
+
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="Alternar tema">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- ===================== HERO ===================== -->
+<header class="hero">
+  <div class="container">
+    <span class="eyebrow">Camada de Lógica &amp; Rotas · App Roupas</span>
+    <h1>Construindo as <span class="grad">Views</span> do Sistema</h1>
+    <p class="lead">
+      Implementação completa das <strong>Views, Forms, URLs e Templates</strong> para o gerenciamento da
+      <strong>Loja de Roupas</strong>: cadastro e listagem de <strong>Roupas</strong>, <strong>Clientes</strong> e <strong>Vendas</strong>.
+    </p>
+
+    <!-- NAVEGAÇÃO POR 6 ABAS -->
+    <div class="tabs-wrapper">
+      <div class="tablist" role="tablist" aria-label="Views do Sistema Loja de Roupas">
+        <button class="tab-btn active" role="tab" aria-selected="true" aria-controls="panel-cad-roupas" id="tab-cad-roupas" type="button">
+          <span class="tab-num">1</span>
+          <span>Cadastrando Roupas</span>
+        </button>
+
+        <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-cad-clientes" id="tab-cad-clientes" type="button">
+          <span class="tab-num">2</span>
+          <span>Cadastrando Clientes</span>
+        </button>
+
+        <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-list-roupas" id="tab-list-roupas" type="button">
+          <span class="tab-num">3</span>
+          <span>Listando Roupas</span>
+        </button>
+
+        <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-list-clientes" id="tab-list-clientes" type="button">
+          <span class="tab-num">4</span>
+          <span>Listando Clientes</span>
+        </button>
+
+        <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-cad-vendas" id="tab-cad-vendas" type="button">
+          <span class="tab-num">5</span>
+          <span>Cadastrando Vendas</span>
+        </button>
+
+        <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-list-vendas" id="tab-list-vendas" type="button">
+          <span class="tab-num">6</span>
+          <span>Listando Vendas</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main style="padding-bottom:2.5rem;">
+  <div class="container">
+
+    <!-- =========================================================================
+         ABA 1: CADASTRANDO ROUPAS
+         ========================================================================= -->
+    <section class="tab-panel active" id="panel-cad-roupas" role="tabpanel" aria-labelledby="tab-cad-roupas">
+      <div class="panel">
+        <h2>1. Cadastrando Roupas (<code>cadastrar_roupa</code>)</h2>
+        <p>
+          Permite ao Gerente ou Vendedor registrar novas peças no catálogo já obedecendo à hierarquia de prateleiras
+          (<strong>Categoria → Tamanho → Cor → Tipo de Material</strong>) e aos dados de aquisição
+          (<strong>Fornecedor, Data de Entrada, Quantidade em Estoque, Preço de Entrada e Preço de Venda</strong>).
+        </p>
+
+        <div class="step-list">
+          <div class="step-card">
+            <h4><span class="step-badge">Fluxo HTTP</span> Como funciona o ciclo GET e POST nesta View</h4>
+            <p>
+              Quando o usuário acessa a URL <code>/roupas/nova/</code> via <strong>GET</strong>, a view instancia um <code>RoupaForm()</code> vazio e renderiza o template.
+              Quando envia o formulário via <strong>POST</strong>, a view preenche <code>RoupaForm(request.POST)</code>, valida os tipos e regras com <code>form.is_valid()</code>,
+              salva no banco com <code>form.save()</code>, exibe uma mensagem de sucesso e redireciona (padrão <em>PRG — Post/Redirect/Get</em>) para a listagem de roupas.
+            </p>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <h3>1.1 Formulário (<code>roupas/forms.py</code>)</h3>
+            <div class="code-card">
+              <div class="code-head">
+                <span>roupas/forms.py · RoupaForm</span>
+                <button class="copy-btn" type="button" data-copy="code-form-roupa">Copiar</button>
+              </div>
+              <pre id="code-form-roupa"><span class="c-kw">from</span> django <span class="c-kw">import</span> forms
+<span class="c-kw">from</span> .models <span class="c-kw">import</span> Roupa
+
+<span class="c-kw">class</span> <span class="c-fn">RoupaForm</span>(forms.ModelForm):
+    <span class="c-kw">class</span> <span class="c-fn">Meta</span>:
+        model = Roupa
+        fields = [
+            <span class="c-str">'categoria'</span>, <span class="c-str">'descricao'</span>, <span class="c-str">'tamanho'</span>, <span class="c-str">'cor'</span>,
+            <span class="c-str">'tipo_material'</span>, <span class="c-str">'fornecedor'</span>, <span class="c-str">'data_entrada'</span>,
+            <span class="c-str">'quantidade_estoque'</span>, <span class="c-str">'preco_entrada'</span>, <span class="c-str">'preco_venda'</span>
+        ]
+        widgets = {
+            <span class="c-str">'data_entrada'</span>: forms.DateInput(attrs={<span class="c-str">'type'</span>: <span class="c-str">'date'</span>}),
+        }</pre>
+            </div>
+
+            <h3 style="margin-top:1rem;">1.2 Rota (<code>roupas/urls.py</code>)</h3>
+            <div class="code-card">
+              <div class="code-head">
+                <span>roupas/urls.py</span>
+                <button class="copy-btn" type="button" data-copy="code-url-roupa">Copiar</button>
+              </div>
+              <pre id="code-url-roupa"><span class="c-kw">from</span> django.urls <span class="c-kw">import</span> path
+<span class="c-kw">from</span> . <span class="c-kw">import</span> views
+
+app_name = <span class="c-str">'roupas'</span>
+
+urlpatterns = [
+    path(<span class="c-str">'roupas/nova/'</span>, views.cadastrar_roupa, name=<span class="c-str">'cadastrar_roupa'</span>),
+]</pre>
+            </div>
+          </div>
+
+          <div>
+            <h3>1.3 View (<code>roupas/views.py</code>)</h3>
+            <div class="code-card">
+              <div class="code-head">
+                <span>roupas/views.py · cadastrar_roupa</span>
+                <button class="copy-btn" type="button" data-copy="code-view-roupa">Copiar</button>
+              </div>
+              <pre id="code-view-roupa"><span class="c-kw">from</span> django.contrib <span class="c-kw">import</span> messages
+<span class="c-kw">from</span> django.shortcuts <span class="c-kw">import</span> render, redirect
+<span class="c-kw">from</span> .forms <span class="c-kw">import</span> RoupaForm
+
+<span class="c-kw">def</span> <span class="c-fn">cadastrar_roupa</span>(request):
+    <span class="c-kw">if</span> request.method == <span class="c-str">'POST'</span>:
+        form = RoupaForm(request.POST)
+        <span class="c-kw">if</span> form.is_valid():
+            roupa = form.save()
+            messages.success(
+                request,
+                f<span class="c-str">'Roupa "{roupa.descricao}" cadastrada na prateleira {roupa.categoria}!'</span>
+            )
+            <span class="c-kw">return</span> redirect(<span class="c-str">'roupas:listar_roupas'</span>)
+    <span class="c-kw">else</span>:
+        form = RoupaForm()
+
+    <span class="c-kw">return</span> render(request, <span class="c-str">'roupas/form_roupa.html'</span>, {<span class="c-str">'form'</span>: form})</pre>
+            </div>
+
+            <h3 style="margin-top:1rem;">1.4 Template (<code>roupas/form_roupa.html</code>)</h3>
+            <div class="code-card">
+              <div class="code-head">
+                <span>roupas/templates/roupas/form_roupa.html</span>
+                <button class="copy-btn" type="button" data-copy="code-tpl-roupa">Copiar</button>
+              </div>
+              <pre id="code-tpl-roupa"><span class="c-tag">{% extends 'base.html' %}</span>
+<span class="c-tag">{% block title %}</span>Cadastrar Roupa<span class="c-tag">{% endblock %}</span>
+
+<span class="c-tag">{% block content %}</span>
+  &lt;h1&gt;Cadastrar Nova Peça de Roupa&lt;/h1&gt;
+  &lt;form method="post"&gt;
+    <span class="c-tag">{% csrf_token %}</span>
+    {{ form.as_p }}
+    &lt;button type="submit"&gt;Salvar no Estoque&lt;/button&gt;
+  &lt;/form&gt;
+<span class="c-tag">{% endblock %}</span></pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-nav-footer">
+          <span></span>
+          <button class="btn-step next" type="button" data-goto="tab-cad-clientes">Próxima Aba: Cadastrando Clientes →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         ABA 2: CADASTRANDO CLIENTES
+         ========================================================================= -->
+    <section class="tab-panel" id="panel-cad-clientes" role="tabpanel" aria-labelledby="tab-cad-clientes">
+      <div class="panel">
+        <h2>2. Cadastrando Clientes (<code>cadastrar_cliente</code>)</h2>
+        <p>
+          O cadastro de clientes é essencial tanto para o histórico de compras presenciais quanto para o atendimento remoto
+          (quando o cliente solicita por WhatsApp/telefone a separação de peças para retirar e experimentar).
+        </p>
+
+        <div class="grid-2">
+          <div>
+            <h3>2.1 Model e Form (<code>models.py</code> &amp; <code>forms.py</code>)</h3>
+            <div class="code-card">
+              <div class="code-head">
+                <span>roupas/models.py &amp; forms.py · Cliente</span>
+                <button class="copy-btn" type="button" data-copy="code-form-cliente">Copiar</button>
+              </div>
+              <pre id="code-form-cliente"><span class="c-com"># Em roupas/models.py:</span>
+<span class="c-kw">class</span> <span class="c-fn">Cliente</span>(models.Model):
+    nome = models.CharField(<span class="c-str">'Nome completo'</span>, max_length=120)
+    cpf = models.CharField(<span class="c-str">'CPF'</span>, max_length=14, unique=<span class="c-kw">True</span>)
+    telefone = models.CharField(<span class="c-str">'Telefone / WhatsApp'</span>, max_length=20)
+    email = models.EmailField(<span class="c-str">'E-mail'</span>, blank=<span class="c-kw">True</span>)
+    endereco = models.CharField(<span class="c-str">'Endereço'</span>, max_length=200, blank=<span class="c-kw">True</span>)
+    cadastrado_em = models.DateTimeField(auto_now_add=<span class="c-kw">True</span>)
+
+    <span class="c-kw">def</span> <span class="c-fn">__str__</span>(self):
+        <span class="c-kw">return</span> f<span class="c-str">'{self.nome} ({self.telefone})'</span>
+
+<span class="c-com"># Em roupas/forms.py:</span>
+<span class="c-kw">class</span> <span class="c-fn">ClienteForm</span>(forms.ModelForm):
+    <span class="c-kw">class</span> <span class="c-fn">Meta</span>:
+        model = Cliente
+        fields = [<span class="c-str">'nome'</span>, <span class="c-str">'cpf'</span>, <span class="c-str">'telefone'</span>, <span class="c-str">'email'</span>, <span class="c-str">'endereco'</span>]</pre>
+            </div>
+          </div>
+
+          <div>
+            <h3>2.2 View e Template (<code>cadastrar_cliente</code>)</h3>
+            <div class="code-card">
+              <div class="code-head">
+                <span>roupas/views.py · cadastrar_cliente</span>
+                <button class="copy-btn" type="button" data-copy="code-view-cliente">Copiar</button>
+              </div>
+              <pre id="code-view-cliente"><span class="c-kw">from</span> .forms <span class="c-kw">import</span> ClienteForm
+
+<span class="c-kw">def</span> <span class="c-fn">cadastrar_cliente</span>(request):
+    <span class="c-kw">if</span> request.method == <span class="c-str">'POST'</span>:
+        form = ClienteForm(request.POST)
+        <span class="c-kw">if</span> form.is_valid():
+            cliente = form.save()
+            messages.success(request, f<span class="c-str">'Cliente {cliente.nome} cadastrado com sucesso!'</span>)
+            <span class="c-kw">return</span> redirect(<span class="c-str">'roupas:listar_clientes'</span>)
+    <span class="c-kw">else</span>:
+        form = ClienteForm()
+
+    <span class="c-kw">return</span> render(request, <span class="c-str">'roupas/form_cliente.html'</span>, {<span class="c-str">'form'</span>: form})
+
+<span class="c-com"># Rota em roupas/urls.py:</span>
+<span class="c-com"># path('clientes/novo/', views.cadastrar_cliente, name='cadastrar_cliente'),</span></pre>
+            </div>
+
+            <div class="code-card">
+              <div class="code-head">
+                <span>roupas/templates/roupas/form_cliente.html</span>
+                <button class="copy-btn" type="button" data-copy="code-tpl-cliente">Copiar</button>
+              </div>
+              <pre id="code-tpl-cliente"><span class="c-tag">{% extends 'base.html' %}</span>
+<span class="c-tag">{% block title %}</span>Cadastrar Cliente<span class="c-tag">{% endblock %}</span>
+
+<span class="c-tag">{% block content %}</span>
+  &lt;h1&gt;Novo Cadastro de Cliente&lt;/h1&gt;
+  &lt;form method="post"&gt;
+    <span class="c-tag">{% csrf_token %}</span>
+    {{ form.as_p }}
+    &lt;button type="submit"&gt;Cadastrar Cliente&lt;/button&gt;
+  &lt;/form&gt;
+<span class="c-tag">{% endblock %}</span></pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-nav-footer">
+          <button class="btn-step" type="button" data-goto="tab-cad-roupas">← Anterior: Cadastrando Roupas</button>
+          <button class="btn-step next" type="button" data-goto="tab-list-roupas">Próxima Aba: Listando Roupas →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         ABA 3: LISTANDO ROUPAS
+         ========================================================================= -->
+    <section class="tab-panel" id="panel-list-roupas" role="tabpanel" aria-labelledby="tab-list-roupas">
+      <div class="panel">
+        <h2>3. Listando Roupas por Prateleiras (<code>listar_roupas</code>)</h2>
+        <p>
+          Consulta todas as peças cadastradas ordenadas exatamente pela estrutura física das prateleiras
+          (<strong>Categoria → Tamanho → Cor → Tipo de Material</strong>), oferecendo filtro rápido por palavra-chave ou categoria
+          para agilizar o atendimento presencial e remoto.
+        </p>
+
+        <div class="grid-2">
+          <div>
+            <h3>3.1 View com Busca e <code>select_related</code></h3>
+            <div class="code-card">
+              <div class="code-head">
+                <span>roupas/views.py · listar_roupas</span>
+                <button class="copy-btn" type="button" data-copy="code-list-roupas">Copiar</button>
+              </div>
+              <pre id="code-list-roupas"><span class="c-kw">from</span> django.db.models <span class="c-kw">import</span> Q
+<span class="c-kw">from</span> .models <span class="c-kw">import</span> Roupa, Categoria
+
+<span class="c-kw">def</span> <span class="c-fn">listar_roupas</span>(request):
+    busca = request.GET.get(<span class="c-str">'q'</span>, <span class="c-str">''</span>).strip()
+    categoria_id = request.GET.get(<span class="c-str">'categoria'</span>, <span class="c-str">''</span>)
+
+    roupas = Roupa.objects.select_related(<span class="c-str">'categoria'</span>, <span class="c-str">'fornecedor'</span>).all()
+
+    <span class="c-kw">if</span> busca:
+        roupas = roupas.filter(
+            Q(descricao__icontains=busca) |
+            Q(cor__icontains=busca) |
+            Q(tamanho__iexact=busca) |
+            Q(tipo_material__icontains=busca)
+        )
+    <span class="c-kw">if</span> categoria_id:
+        roupas = roupas.filter(categoria_id=categoria_id)
+
+    contexto = {
+        <span class="c-str">'roupas'</span>: roupas,
+        <span class="c-str">'categorias'</span>: Categoria.objects.all(),
+        <span class="c-str">'busca'</span>: busca,
+    }
+    <span class="c-kw">return</span> render(request, <span class="c-str">'roupas/lista_roupas.html'</span>, contexto)</pre>
+            </div>
+          </div>
+
+          <div>
+            <h3>3.2 Template (<code>roupas/lista_roupas.html</code>)</h3>
+            <div class="code-card">
+              <div class="code-head">
+                <span>roupas/templates/roupas/lista_roupas.html</span>
+                <button class="copy-btn" type="button" data-copy="code-tpl-list-roupas">Copiar</button>
+              </div>
+              <pre id="code-tpl-list-roupas"><span class="c-tag">{% extends 'base.html' %}</span>
+<span class="c-tag">{% block title %}</span>Estoque de Roupas<span class="c-tag">{% endblock %}</span>
+
+<span class="c-tag">{% block content %}</span>
+  &lt;div class="topo-lista"&gt;
+    &lt;h1&gt;Catálogo e Prateleiras de Roupas&lt;/h1&gt;
+    &lt;a href="<span class="c-tag">{% url 'roupas:cadastrar_roupa' %}</span>"&gt;+ Nova Roupa&lt;/a&gt;
+  &lt;/div&gt;
+
+  &lt;form method="get"&gt;
+    &lt;input type="text" name="q" value="{{ busca }}" placeholder="Buscar por peça, tamanho, cor ou material..."&gt;
+    &lt;button type="submit"&gt;Filtrar&lt;/button&gt;
+  &lt;/form&gt;
+
+  &lt;table&gt;
+    &lt;thead&gt;
+      &lt;tr&gt;
+        &lt;th&gt;Categoria (Prateleira)&lt;/th&gt;&lt;th&gt;Peça&lt;/th&gt;&lt;th&gt;Tam.&lt;/th&gt;
+        &lt;th&gt;Cor&lt;/th&gt;&lt;th&gt;Material&lt;/th&gt;&lt;th&gt;Estoque&lt;/th&gt;&lt;th&gt;Preço Venda&lt;/th&gt;
+      &lt;/tr&gt;
+    &lt;/thead&gt;
+    &lt;tbody&gt;
+      <span class="c-tag">{% for r in roupas %}</span>
+      &lt;tr&gt;
+        &lt;td&gt;{{ r.categoria.nome }}&lt;/td&gt;&lt;td&gt;{{ r.descricao }}&lt;/td&gt;
+        &lt;td&gt;{{ r.tamanho }}&lt;/td&gt;&lt;td&gt;{{ r.cor }}&lt;/td&gt;
+        &lt;td&gt;{{ r.tipo_material }}&lt;/td&gt;&lt;td&gt;{{ r.quantidade_estoque }}&lt;/td&gt;
+        &lt;td&gt;R$ {{ r.preco_venda }}&lt;/td&gt;
+      &lt;/tr&gt;
+      <span class="c-tag">{% empty %}</span>
+      &lt;tr&gt;&lt;td colspan="7"&gt;Nenhuma roupa encontrada.&lt;/td&gt;&lt;/tr&gt;
+      <span class="c-tag">{% endfor %}</span>
+    &lt;/tbody&gt;
+  &lt;/table&gt;
+<span class="c-tag">{% endblock %}</span></pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="note">
+          <strong>Otimização de Performance:</strong> O uso de <code>select_related('categoria', 'fornecedor')</code> realiza um único
+          <code>SQL JOIN</code> no banco, evitando o problema clássico de <em>N+1 queries</em> ao renderizar a tabela no template.
+        </div>
+
+        <div class="tab-nav-footer">
+          <button class="btn-step" type="button" data-goto="tab-cad-clientes">← Anterior: Cadastrando Clientes</button>
+          <button class="btn-step next" type="button" data-goto="tab-list-clientes">Próxima Aba: Listando Clientes →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         ABA 4: LISTANDO CLIENTES
+         ========================================================================= -->
+    <section class="tab-panel" id="panel-list-clientes" role="tabpanel" aria-labelledby="tab-list-clientes">
+      <div class="panel">
+        <h2>4. Listando Clientes (<code>listar_clientes</code>)</h2>
+        <p>
+          Exibe todos os clientes cadastrados com pesquisa instantânea por nome, CPF ou telefone/WhatsApp, facilitando a localização
+          do cadastro tanto no balcão quanto durante solicitações remotas de retirada condicional.
+        </p>
+
+        <div class="grid-2">
+          <div>
+            <h3>4.1 View (<code>roupas/views.py</code>)</h3>
+            <div class="code-card">
+              <div class="code-head">
+                <span>roupas/views.py · listar_clientes</span>
+                <button class="copy-btn" type="button" data-copy="code-list-clientes">Copiar</button>
+              </div>
+              <pre id="code-list-clientes"><span class="c-kw">from</span> django.db.models <span class="c-kw">import</span> Count, Q
+<span class="c-kw">from</span> .models <span class="c-kw">import</span> Cliente
+
+<span class="c-kw">def</span> <span class="c-fn">listar_clientes</span>(request):
+    termo = request.GET.get(<span class="c-str">'q'</span>, <span class="c-str">''</span>).strip()
+    clientes = Cliente.objects.annotate(
+        total_vendas=Count(<span class="c-str">'venda'</span>)
+    ).order_by(<span class="c-str">'nome'</span>)
+
+    <span class="c-kw">if</span> termo:
+        clientes = clientes.filter(
+            Q(nome__icontains=termo) |
+            Q(cpf__icontains=termo) |
+            Q(telefone__icontains=termo)
+        )
+
+    <span class="c-kw">return</span> render(request, <span class="c-str">'roupas/lista_clientes.html'</span>, {
+        <span class="c-str">'clientes'</span>: clientes,
+        <span class="c-str">'termo'</span>: termo,
+    })
+
+<span class="c-com"># Rota em roupas/urls.py:</span>
+<span class="c-com"># path('clientes/', views.listar_clientes, name='listar_clientes'),</span></pre>
+            </div>
+          </div>
+
+          <div>
+            <h3>4.2 Template (<code>roupas/lista_clientes.html</code>)</h3>
+            <div class="code-card">
+              <div class="code-head">
+                <span>roupas/templates/roupas/lista_clientes.html</span>
+                <button class="copy-btn" type="button" data-copy="code-tpl-list-clientes">Copiar</button>
+              </div>
+              <pre id="code-tpl-list-clientes"><span class="c-tag">{% extends 'base.html' %}</span>
+<span class="c-tag">{% block title %}</span>Clientes Cadastrados<span class="c-tag">{% endblock %}</span>
+
+<span class="c-tag">{% block content %}</span>
+  &lt;div class="topo-lista"&gt;
+    &lt;h1&gt;Clientes da Loja&lt;/h1&gt;
+    &lt;a href="<span class="c-tag">{% url 'roupas:cadastrar_cliente' %}</span>"&gt;+ Novo Cliente&lt;/a&gt;
+  &lt;/div&gt;
+
+  &lt;form method="get"&gt;
+    &lt;input type="text" name="q" value="{{ termo }}" placeholder="Pesquisar nome, CPF ou WhatsApp..."&gt;
+    &lt;button type="submit"&gt;Buscar&lt;/button&gt;
+  &lt;/form&gt;
+
+  &lt;table&gt;
+    &lt;thead&gt;
+      &lt;tr&gt;
+        &lt;th&gt;Nome&lt;/th&gt;&lt;th&gt;CPF&lt;/th&gt;&lt;th&gt;WhatsApp / Tel.&lt;/th&gt;
+        &lt;th&gt;E-mail&lt;/th&gt;&lt;th&gt;Compras&lt;/th&gt;
+      &lt;/tr&gt;
+    &lt;/thead&gt;
+    &lt;tbody&gt;
+      <span class="c-tag">{% for c in clientes %}</span>
+      &lt;tr&gt;
+        &lt;td&gt;{{ c.nome }}&lt;/td&gt;
+        &lt;td&gt;{{ c.cpf }}&lt;/td&gt;
+        &lt;td&gt;{{ c.telefone }}&lt;/td&gt;
+        &lt;td&gt;{{ c.email|default:"—" }}&lt;/td&gt;
+        &lt;td&gt;{{ c.total_vendas }}&lt;/td&gt;
+      &lt;/tr&gt;
+      <span class="c-tag">{% empty %}</span>
+      &lt;tr&gt;&lt;td colspan="5"&gt;Nenhum cliente encontrado.&lt;/td&gt;&lt;/tr&gt;
+      <span class="c-tag">{% endfor %}</span>
+    &lt;/tbody&gt;
+  &lt;/table&gt;
+<span class="c-tag">{% endblock %}</span></pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-nav-footer">
+          <button class="btn-step" type="button" data-goto="tab-list-roupas">← Anterior: Listando Roupas</button>
+          <button class="btn-step next" type="button" data-goto="tab-cad-vendas">Próxima Aba: Cadastrando Vendas →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         ABA 5: CADASTRANDO VENDAS
+         ========================================================================= -->
+    <section class="tab-panel" id="panel-cad-vendas" role="tabpanel" aria-labelledby="tab-cad-vendas">
+      <div class="panel">
+        <h2>5. Cadastrando Vendas (<code>cadastrar_venda</code>)</h2>
+        <p>
+          Uma venda é composta por um cabeçalho (<code>Venda</code>: cliente, vendedor e status inicial
+          <em>Aguardando Caixa</em>) e por múltiplos itens (<code>ItemVenda</code>: cada peça e quantidade).
+          Utilizamos <code>inlineformset_factory</code> e <code>@transaction.atomic</code> para garantir que o estoque
+          seja validado e baixado com total integridade.
+        </p>
+
+        <div class="grid-2">
+          <div>
+            <h3>5.1 Forms de Venda e Itens (<code>roupas/forms.py</code>)</h3>
+            <div class="code-card">
+              <div class="code-head">
+                <span>roupas/forms.py · VendaForm &amp; ItemVendaFormSet</span>
+                <button class="copy-btn" type="button" data-copy="code-form-venda">Copiar</button>
+              </div>
+              <pre id="code-form-venda"><span class="c-kw">from</span> django.forms <span class="c-kw">import</span> inlineformset_factory
+<span class="c-kw">from</span> .models <span class="c-kw">import</span> Venda, ItemVenda
+
+<span class="c-kw">class</span> <span class="c-fn">VendaForm</span>(forms.ModelForm):
+    <span class="c-kw">class</span> <span class="c-fn">Meta</span>:
+        model = Venda
+        fields = [<span class="c-str">'cliente'</span>, <span class="c-str">'vendedor'</span>]
+
+ItemVendaFormSet = inlineformset_factory(
+    Venda,
+    ItemVenda,
+    fields=[<span class="c-str">'roupa'</span>, <span class="c-str">'quantidade'</span>],
+    extra=3,
+    can_delete=<span class="c-kw">True</span>
+)</pre>
+            </div>
+
+            <h3 style="margin-top:1rem;">5.2 Template (<code>roupas/form_venda.html</code>)</h3>
+            <div class="code-card">
+              <div class="code-head">
+                <span>roupas/templates/roupas/form_venda.html</span>
+                <button class="copy-btn" type="button" data-copy="code-tpl-venda">Copiar</button>
+              </div>
+              <pre id="code-tpl-venda"><span class="c-tag">{% extends 'base.html' %}</span>
+<span class="c-tag">{% block title %}</span>Registrar Nova Venda<span class="c-tag">{% endblock %}</span>
+
+<span class="c-tag">{% block content %}</span>
+  &lt;h1&gt;Lançar Venda de Roupas&lt;/h1&gt;
+  &lt;form method="post"&gt;
+    <span class="c-tag">{% csrf_token %}</span>
+    &lt;h3&gt;Dados Gerais&lt;/h3&gt;
+    {{ form.as_p }}
+
+    &lt;h3&gt;Peças Selecionadas&lt;/h3&gt;
+    {{ formset.management_form }}
+    <span class="c-tag">{% for item_form in formset %}</span>
+      &lt;div class="linha-item"&gt;{{ item_form.as_p }}&lt;/div&gt;
+    <span class="c-tag">{% endfor %}</span>
+
+    &lt;button type="submit"&gt;Enviar Venda para o Caixa&lt;/button&gt;
+  &lt;/form&gt;
+<span class="c-tag">{% endblock %}</span></pre>
+            </div>
+          </div>
+
+          <div>
+            <h3>5.3 View Transacional (<code>roupas/views.py</code>)</h3>
+            <div class="code-card">
+              <div class="code-head">
+                <span>roupas/views.py · cadastrar_venda</span>
+                <button class="copy-btn" type="button" data-copy="code-view-venda">Copiar</button>
+              </div>
+              <pre id="code-view-venda"><span class="c-kw">from</span> decimal <span class="c-kw">import</span> Decimal
+<span class="c-kw">from</span> django.db <span class="c-kw">import</span> transaction
+<span class="c-kw">from</span> .forms <span class="c-kw">import</span> VendaForm, ItemVendaFormSet
+
+<span class="c-dec">@transaction.atomic</span>
+<span class="c-kw">def</span> <span class="c-fn">cadastrar_venda</span>(request):
+    <span class="c-kw">if</span> request.method == <span class="c-str">'POST'</span>:
+        form = VendaForm(request.POST)
+        formset = ItemVendaFormSet(request.POST)
+
+        <span class="c-kw">if</span> form.is_valid() <span class="c-kw">and</span> formset.is_valid():
+            venda = form.save(commit=<span class="c-kw">False</span>)
+            venda.save()
+
+            total_bruto = Decimal(<span class="c-str">'0.00'</span>)
+            itens = formset.save(commit=<span class="c-kw">False</span>)
+
+            <span class="c-kw">for</span> item <span class="c-kw">in</span> itens:
+                roupa = item.roupa
+                <span class="c-kw">if</span> roupa.quantidade_estoque &lt; item.quantidade:
+                    messages.error(request, f<span class="c-str">'Estoque insuficiente para {roupa.descricao}!'</span>)
+                    transaction.set_rollback(<span class="c-kw">True</span>)
+                    <span class="c-kw">return</span> render(request, <span class="c-str">'roupas/form_venda.html'</span>, {<span class="c-str">'form'</span>: form, <span class="c-str">'formset'</span>: formset})
+
+                <span class="c-com"># Congela o preço atual da roupa e baixa o estoque</span>
+                item.venda = venda
+                item.preco_unitario_aplicado = roupa.preco_venda
+                item.save()
+
+                roupa.quantidade_estoque -= item.quantidade
+                roupa.save()
+
+                total_bruto += item.subtotal
+
+            venda.valor_bruto = total_bruto
+            venda.valor_final = total_bruto
+            venda.save()
+
+            messages.success(request, f<span class="c-str">'Venda #{venda.id} enviada ao Caixa!'</span>)
+            <span class="c-kw">return</span> redirect(<span class="c-str">'roupas:listar_vendas'</span>)
+    <span class="c-kw">else</span>:
+        form = VendaForm()
+        formset = ItemVendaFormSet()
+
+    <span class="c-kw">return</span> render(request, <span class="c-str">'roupas/form_venda.html'</span>, {<span class="c-str">'form'</span>: form, <span class="c-str">'formset'</span>: formset})</pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="note">
+          <strong>Por que usar <code>@transaction.atomic</code>?</strong> Se a 3ª roupa da venda não tiver estoque suficiente,
+          o Django desfaz automaticamente o salvamento da <code>Venda</code> e a baixa de estoque das duas primeiras peças, evitando dados inconsistentes.
+        </div>
+
+        <div class="tab-nav-footer">
+          <button class="btn-step" type="button" data-goto="tab-list-clientes">← Anterior: Listando Clientes</button>
+          <button class="btn-step next" type="button" data-goto="tab-list-vendas">Próxima Aba: Listando Vendas →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         ABA 6: LISTANDO VENDAS
+         ========================================================================= -->
+    <section class="tab-panel" id="panel-list-vendas" role="tabpanel" aria-labelledby="tab-list-vendas">
+      <div class="panel">
+        <h2>6. Listando Vendas e Faturamento (<code>listar_vendas</code>)</h2>
+        <p>
+          Apresenta o histórico completo de vendas da loja com filtro por status
+          (<strong>Aguardando Caixa</strong>, <strong>Finalizada e Entregue</strong> ou <strong>Cancelada</strong>),
+          exibindo os itens comprados, o desconto aplicado (quando pago em dinheiro) e o faturamento consolidado.
+        </p>
+
+        <div class="grid-2">
+          <div>
+            <h3>6.1 View com Agregação (<code>roupas/views.py</code>)</h3>
+            <div class="code-card">
+              <div class="code-head">
+                <span>roupas/views.py · listar_vendas</span>
+                <button class="copy-btn" type="button" data-copy="code-list-vendas">Copiar</button>
+              </div>
+              <pre id="code-list-vendas"><span class="c-kw">from</span> django.db.models <span class="c-kw">import</span> Sum
+<span class="c-kw">from</span> .models <span class="c-kw">import</span> Venda
+
+<span class="c-kw">def</span> <span class="c-fn">listar_vendas</span>(request):
+    status_filtro = request.GET.get(<span class="c-str">'status'</span>, <span class="c-str">''</span>)
+
+    vendas = Venda.objects.select_related(<span class="c-str">'cliente'</span>, <span class="c-str">'vendedor'</span>).prefetch_related(<span class="c-str">'itens__roupa'</span>).order_by(<span class="c-str">'-data_hora'</span>)
+
+    <span class="c-kw">if</span> status_filtro:
+        vendas = vendas.filter(status=status_filtro)
+
+    resumo = vendas.filter(status=Venda.Status.FINALIZADA).aggregate(
+        total_faturado=Sum(<span class="c-str">'valor_final'</span>),
+        total_descontos=Sum(<span class="c-str">'valor_desconto'</span>)
+    )
+
+    <span class="c-kw">return</span> render(request, <span class="c-str">'roupas/lista_vendas.html'</span>, {
+        <span class="c-str">'vendas'</span>: vendas,
+        <span class="c-str">'status_filtro'</span>: status_filtro,
+        <span class="c-str">'resumo'</span>: resumo,
+    })
+
+<span class="c-com"># Rota em roupas/urls.py:</span>
+<span class="c-com"># path('vendas/', views.listar_vendas, name='listar_vendas'),</span></pre>
+            </div>
+          </div>
+
+          <div>
+            <h3>6.2 Template (<code>roupas/lista_vendas.html</code>)</h3>
+            <div class="code-card">
+              <div class="code-head">
+                <span>roupas/templates/roupas/lista_vendas.html</span>
+                <button class="copy-btn" type="button" data-copy="code-tpl-list-vendas">Copiar</button>
+              </div>
+              <pre id="code-tpl-list-vendas"><span class="c-tag">{% extends 'base.html' %}</span>
+<span class="c-tag">{% block title %}</span>Histórico de Vendas<span class="c-tag">{% endblock %}</span>
+
+<span class="c-tag">{% block content %}</span>
+  &lt;div class="topo-lista"&gt;
+    &lt;h1&gt;Controle de Vendas&lt;/h1&gt;
+    &lt;a href="<span class="c-tag">{% url 'roupas:cadastrar_venda' %}</span>"&gt;+ Nova Venda&lt;/a&gt;
+  &lt;/div&gt;
+
+  &lt;p&gt;
+    &lt;strong&gt;Faturamento Finalizado:&lt;/strong&gt; R$ {{ resumo.total_faturado|default:"0.00" }} |
+    &lt;strong&gt;Descontos (Dinheiro):&lt;/strong&gt; R$ {{ resumo.total_descontos|default:"0.00" }}
+  &lt;/p&gt;
+
+  &lt;table&gt;
+    &lt;thead&gt;
+      &lt;tr&gt;
+        &lt;th&gt;#&lt;/th&gt;&lt;th&gt;Data/Hora&lt;/th&gt;&lt;th&gt;Cliente&lt;/th&gt;&lt;th&gt;Vendedor&lt;/th&gt;
+        &lt;th&gt;Bruto&lt;/th&gt;&lt;th&gt;Desconto&lt;/th&gt;&lt;th&gt;Final&lt;/th&gt;&lt;th&gt;Status&lt;/th&gt;
+      &lt;/tr&gt;
+    &lt;/thead&gt;
+    &lt;tbody&gt;
+      <span class="c-tag">{% for v in vendas %}</span>
+      &lt;tr&gt;
+        &lt;td&gt;#{{ v.id }}&lt;/td&gt;
+        &lt;td&gt;{{ v.data_hora|date:"d/m/Y H:i" }}&lt;/td&gt;
+        &lt;td&gt;{{ v.cliente.nome }}&lt;/td&gt;
+        &lt;td&gt;{{ v.vendedor.nome }}&lt;/td&gt;
+        &lt;td&gt;R$ {{ v.valor_bruto }}&lt;/td&gt;
+        &lt;td&gt;R$ {{ v.valor_desconto }}&lt;/td&gt;
+        &lt;td&gt;&lt;strong&gt;R$ {{ v.valor_final }}&lt;/strong&gt;&lt;/td&gt;
+        &lt;td&gt;{{ v.get_status_display }}&lt;/td&gt;
+      &lt;/tr&gt;
+      <span class="c-tag">{% empty %}</span>
+      &lt;tr&gt;&lt;td colspan="8"&gt;Nenhuma venda registrada.&lt;/td&gt;&lt;/tr&gt;
+      <span class="c-tag">{% endfor %}</span>
+    &lt;/tbody&gt;
+  &lt;/table&gt;
+<span class="c-tag">{% endblock %}</span></pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-nav-footer">
+          <button class="btn-step" type="button" data-goto="tab-cad-vendas">← Anterior: Cadastrando Vendas</button>
+          <a class="btn-step next" href="index.html">Concluir Views e Voltar ao Início ✓</a>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<!-- ===================== FOOTER ===================== -->
+<footer class="footer">
+  <div class="container footer-inner">
+    <span>IFMS · Professor Junior — Views, Forms e URLs Django (Sistema Loja de Roupas)</span>
+    <a href="index.html">← Voltar para a Trilha Principal</a>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+  /* ---------- Sistema de Abas ---------- */
+  (function () {
+    var tabBtns = document.querySelectorAll('.tab-btn');
+    var panels  = document.querySelectorAll('.tab-panel');
+
+    function activateTab(tabId) {
+      tabBtns.forEach(function (btn) {
+        var isTarget = btn.id === tabId;
+        btn.classList.toggle('active', isTarget);
+        btn.setAttribute('aria-selected', String(isTarget));
+      });
+      panels.forEach(function (panel) {
+        var isTarget = panel.getAttribute('aria-labelledby') === tabId;
+        panel.classList.toggle('active', isTarget);
+      });
+    }
+
+    tabBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        activateTab(btn.id);
+      });
+    });
+
+    document.querySelectorAll('[data-goto]').forEach(function (navBtn) {
+      navBtn.addEventListener('click', function () {
+        var targetId = navBtn.getAttribute('data-goto');
+        activateTab(targetId);
+        var targetBtn = document.getElementById(targetId);
+        if (targetBtn) targetBtn.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    });
+  })();
+
+  /* ---------- Tema claro / escuro ---------- */
+  (function () {
+    var root = document.documentElement;
+    var btn  = document.getElementById('theme-toggle');
+    var saved = null;
+    try { saved = localStorage.getItem('es-theme'); } catch (e) {}
+    if (saved) root.setAttribute('data-theme', saved);
+    else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)
+      root.setAttribute('data-theme', 'dark');
+
+    btn.addEventListener('click', function () {
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('es-theme', next); } catch (e) {}
+    });
+  })();
+
+  /* ---------- Tela cheia ---------- */
+  (function () {
+    var btn = document.getElementById('fs-btn');
+    function fsElement(){ return document.fullscreenElement || document.webkitFullscreenElement || null; }
+    btn.addEventListener('click', function () {
+      try {
+        if (!fsElement()) {
+          var el = document.documentElement;
+          var req = el.requestFullscreen || el.webkitRequestFullscreen;
+          if (req) { var p = req.call(el); if (p && p.catch) p.catch(function(){}); }
+        } else {
+          var exit = document.exitFullscreen || document.webkitExitFullscreen;
+          if (exit) { var q = exit.call(document); if (q && q.catch) q.catch(function(){}); }
+        }
+      } catch (e) {}
+    });
+    function sync(){ btn.classList.toggle('is-fs', !!fsElement()); }
+    document.addEventListener('fullscreenchange', sync);
+    document.addEventListener('webkitfullscreenchange', sync);
+  })();
+
+  /* ---------- Copiar código ---------- */
+  document.querySelectorAll('.copy-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var target = document.getElementById(btn.getAttribute('data-copy'));
+      if (!target) return;
+      navigator.clipboard.writeText(target.textContent);
+      var orig = btn.textContent;
+      btn.textContent = 'Copiado!';
+      setTimeout(function () { btn.textContent = orig; }, 1600);
+    });
+  });
+
+  /* ---------- Exportação PDF ---------- */
+  (function () {
+    var btn = document.getElementById('pdf-btn');
+    btn.addEventListener('click', function () {
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        alert('Biblioteca jsPDF indisponível.');
+        return;
+      }
+      var jsPDF = window.jspdf.jsPDF;
+      var doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+      var W = doc.internal.pageSize.getWidth();
+      var H = doc.internal.pageSize.getHeight();
+      var MX = 14, CW = W - MX * 2, page = 1;
+
+      function headerFooter(subtitle) {
+        doc.setFillColor(21, 128, 61);
+        doc.rect(0, 0, W, 13, 'F');
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(9.5); doc.setTextColor(255, 255, 255);
+        doc.text('IFMS · Professor Junior', MX, 8.5);
+        doc.text(subtitle, W - MX, 8.5, { align: 'right' });
+
+        doc.setDrawColor(225, 230, 238);
+        doc.line(MX, H - 12, W - MX, H - 12);
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(110, 122, 142);
+        doc.text('Camada de Views e CRUD Django — Sistema Loja de Roupas', MX, H - 7.5);
+        doc.text('Slide ' + page, W - MX, H - 7.5, { align: 'right' });
+      }
+
+      // Capa
+      doc.setFillColor(21, 128, 61);
+      doc.rect(0, 0, W, H, 'F');
+      doc.setTextColor(255, 255, 255);
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(34);
+      doc.text('Views, Forms e URLs no Django', W / 2, H / 2 - 8, { align: 'center' });
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(13.5);
+      doc.text('Roupas · Clientes · Vendas (Cadastro e Listagem)', W / 2, H / 2 + 10, { align: 'center' });
+      doc.setFontSize(12);
+      doc.text('IFMS · Professor Junior', W / 2, H / 2 + 25, { align: 'center' });
+
+      var slides = [
+        {
+          sub: 'Abas 1 & 3 · Roupas (Cadastro e Listagem)',
+          title: '1. Cadastrando e Listando Roupas por Prateleiras',
+          bullets: [
+            'cadastrar_roupa(request): utiliza RoupaForm (ModelForm) no padrão Post/Redirect/Get (PRG).',
+            'Registra Categoria, Tamanho, Cor, Material, Fornecedor, Data de Entrada, Estoque e Preços.',
+            'listar_roupas(request): usa select_related("categoria", "fornecedor") para evitar N+1 queries.',
+            'Suporta busca via request.GET.get("q") por peça, tamanho, cor ou material na prateleira.'
+          ]
+        },
+        {
+          sub: 'Abas 2 & 4 · Clientes (Cadastro e Listagem)',
+          title: '2. Cadastrando e Listando Clientes',
+          bullets: [
+            'cadastrar_cliente(request): salva nome, CPF único, telefone/WhatsApp e endereço com CSRF.',
+            'Base essencial para compras presenciais e solicitações remotas de retirada condicional.',
+            'listar_clientes(request): utiliza annotate(total_vendas=Count("venda")) e filtro Q().'
+          ]
+        },
+        {
+          sub: 'Abas 5 & 6 · Vendas (Cadastro Transacional e Listagem)',
+          title: '3. Cadastrando e Listando Vendas no Sistema',
+          bullets: [
+            'cadastrar_venda(request): combina VendaForm + ItemVendaFormSet (inlineformset_factory).',
+            'Decorada com @transaction.atomic: valida estoque e dá baixa automática nas peças vendidas.',
+            'Encaminha a venda com status AGUARDANDO_CAIXA para recebimento e desconto em dinheiro.',
+            'listar_vendas(request): consolida faturamento e descontos com aggregate(Sum(...)).'
+          ]
+        }
+      ];
+
+      slides.forEach(function (s) {
+        doc.addPage(); page++;
+        headerFooter(s.sub);
+        doc.setTextColor(17, 26, 43); doc.setFont('helvetica', 'bold'); doc.setFontSize(18);
+        doc.text(s.title, MX, 28);
+        doc.setFillColor(21, 128, 61); doc.rect(MX, 32, 26, 1.4, 'F');
+
+        var y = 46;
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(11.5); doc.setTextColor(40, 52, 72);
+        s.bullets.forEach(function (b) {
+          doc.setFillColor(21, 128, 61);
+          doc.circle(MX + 2, y - 1.3, 1.1, 'F');
+          var lines = doc.splitTextToSize(b, CW - 8);
+          doc.text(lines, MX + 7, y);
+          y += lines.length * 6.5 + 5;
+        });
+      });
+
+      doc.save('views-crud-django-loja-roupas-ifms.pdf');
+    });
+  })();
+</script>
+</body>
+</html>

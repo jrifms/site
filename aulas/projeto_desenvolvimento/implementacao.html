@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Implementação Django: Loja de Roupas — IFMS · Professor Junior</title>
+<meta name="description" content="Etapa 03: Implementação prática em Django para o sistema de Loja de Roupas — Construindo um projeto, Construindo Model e Registrando os models no Admin.">
+<style>
+  /* ===================== TOKENS ===================== */
+  :root{
+    --bg:            #f4f6fb;
+    --surface:       #ffffff;
+    --surface-2:     #f8fafc;
+    --text:          #111a2b;
+    --muted:         #5b6b82;
+    --border:        #e2e8f2;
+    --brand:         #d97706;
+    --brand-2:       #f59e0b;
+    --brand-soft:    rgba(217,119,6,.11);
+    --green:         #15803d;
+    --green-soft:    rgba(21,128,61,.11);
+    --indigo:        #4f46e5;
+    --indigo-soft:   rgba(79,70,229,.10);
+    --code-bg:       #0f172a;
+    --code-text:     #e2e8f0;
+    --shadow:        0 1px 2px rgba(16,24,40,.04), 0 8px 24px rgba(16,24,40,.06);
+    --radius:        18px;
+  }
+  html[data-theme="dark"]{
+    --bg:            #0b1020;
+    --surface:       #141c33;
+    --surface-2:     #10172b;
+    --text:          #e8edf9;
+    --muted:         #9aa9c4;
+    --border:        #26314f;
+    --brand:         #fbbf24;
+    --brand-2:       #f59e0b;
+    --brand-soft:    rgba(251,191,36,.14);
+    --green:         #4ade80;
+    --green-soft:    rgba(74,222,128,.14);
+    --indigo:        #8b8cf7;
+    --indigo-soft:   rgba(139,140,247,.16);
+    --code-bg:       #080c18;
+    --code-text:     #e2e8f0;
+    --shadow:        0 1px 2px rgba(0,0,0,.45), 0 8px 24px rgba(0,0,0,.35);
+  }
+
+  /* ===================== BASE ===================== */
+  *,*::before,*::after{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; overflow-x:hidden; }
+  body{
+    margin:0;
+    overflow-x:hidden;
+    font-family:"Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    color:var(--text);
+    background:
+      radial-gradient(920px 520px at 88% -10%, var(--brand-soft), transparent 60%),
+      radial-gradient(720px 420px at -10% 8%, rgba(79,70,229,.09), transparent 60%),
+      var(--bg);
+    background-attachment:fixed;
+    line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+    transition:background-color .3s ease, color .3s ease;
+    display:flex;
+    flex-direction:column;
+    min-height:100vh;
+  }
+  .container{
+    width:min(1160px, 100% - clamp(1.25rem, 4vw, 2.5rem));
+    margin-inline:auto;
+  }
+  a{ color:inherit; text-decoration:none; }
+  h1,h2,h3,h4{ letter-spacing:-.02em; }
+
+  /* ===================== TOPBAR ===================== */
+  .topbar{
+    position:sticky; top:0; z-index:60;
+    background:color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--border);
+  }
+  .topbar-inner{
+    display:flex; align-items:center; justify-content:space-between; gap:.6rem;
+    padding:.6rem 0;
+  }
+  .brand{
+    display:inline-flex; align-items:center; gap:.55rem;
+    font-weight:750; font-size:clamp(.88rem, 2.2vw, .96rem);
+    min-width:0;
+  }
+  .brand span:last-child{
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
+  .brand-mark{
+    display:grid; place-items:center; width:36px; height:36px; border-radius:11px;
+    background:linear-gradient(135deg, #d97706, #f59e0b);
+    color:#fff; font-size:.86rem; font-weight:800;
+    box-shadow:0 8px 20px rgba(217,119,6,.32);
+    flex:0 0 auto;
+  }
+  .topbar-actions{ display:flex; align-items:center; gap:.42rem; flex-shrink:0; }
+
+  .nav-link{
+    padding:.44rem .72rem; border-radius:10px; font-size:.82rem; font-weight:600;
+    color:var(--muted); transition:background-color .2s, color .2s; white-space:nowrap;
+  }
+  .nav-link:hover{ background:var(--brand-soft); color:var(--brand); }
+  @media (max-width:760px){ .nav-link{ display:none; } }
+
+  .icon-btn{
+    display:grid; place-items:center;
+    width:40px; height:40px; border-radius:11px; flex:0 0 auto;
+    border:1px solid var(--border); background:var(--surface); color:var(--muted);
+    cursor:pointer; transition:border-color .2s, color .2s, transform .2s;
+  }
+  .icon-btn:hover{ color:var(--brand); border-color:var(--brand); transform:translateY(-1px); }
+  .icon-btn svg{ width:18px; height:18px; }
+
+  .icon-moon{ display:none; }
+  html[data-theme="dark"] .icon-moon{ display:block; }
+  html[data-theme="dark"] .icon-sun{ display:none; }
+  #fs-btn .icon-collapse{ display:none; }
+  #fs-btn.is-fs .icon-collapse{ display:block; }
+  #fs-btn.is-fs .icon-expand{ display:none; }
+
+  .action-btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:.42rem;
+    min-height:40px; padding:.5rem .85rem; border-radius:11px; border:0;
+    background:linear-gradient(135deg, #d97706, #f59e0b);
+    color:#fff; font-weight:700; font-size:.82rem; font-family:inherit;
+    cursor:pointer; box-shadow:0 8px 18px rgba(217,119,6,.28);
+    transition:transform .2s, box-shadow .2s; white-space:nowrap;
+  }
+  .action-btn:hover{ transform:translateY(-1px); box-shadow:0 12px 24px rgba(217,119,6,.38); }
+  .action-btn svg{ width:16px; height:16px; flex:0 0 auto; }
+  @media (max-width:560px){
+    .action-btn{ padding:.5rem .65rem; }
+    .action-btn span{ display:none; }
+    #fs-btn{ display:none; }
+  }
+
+  /* ===================== HERO ===================== */
+  .hero{ padding:clamp(1.6rem, 4.2vw, 3rem) 0 clamp(1.1rem, 2.5vw, 1.6rem); }
+  .eyebrow{
+    display:inline-block; padding:.36rem .82rem; border-radius:999px;
+    background:var(--brand-soft); color:var(--brand);
+    font-size:clamp(.68rem, 1.8vw, .75rem); font-weight:800;
+    letter-spacing:.08em; text-transform:uppercase;
+  }
+  .hero h1{
+    margin:.7rem 0 .65rem;
+    font-size:clamp(1.8rem, 4.8vw, 2.9rem);
+    line-height:1.12; font-weight:850;
+  }
+  .grad{
+    background:linear-gradient(115deg, #d97706, #f59e0b);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  html[data-theme="dark"] .grad{
+    background:linear-gradient(115deg, #fbbf24, #38bdf8);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .lead{
+    max-width:72ch; margin:0;
+    font-size:clamp(.95rem, 1.5vw, 1.05rem); color:var(--muted);
+  }
+
+  /* ===================== SISTEMA DE ABAS (TABS) ===================== */
+  .tabs-wrapper{
+    margin-top:1.4rem;
+    margin-bottom:1.2rem;
+  }
+  .tablist{
+    display:grid;
+    grid-template-columns:repeat(3, minmax(0, 1fr));
+    gap:.6rem;
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:16px;
+    padding:.45rem;
+    box-shadow:var(--shadow);
+  }
+  @media (max-width:780px){
+    .tablist{ grid-template-columns:minmax(0, 1fr); }
+  }
+  .tab-btn{
+    display:flex; align-items:center; justify-content:center; gap:.55rem;
+    min-height:48px; padding:.7rem 1rem; border-radius:12px;
+    border:1px solid transparent;
+    background:transparent; color:var(--muted);
+    font-family:inherit; font-size:.9rem; font-weight:750;
+    cursor:pointer; transition:all .2s ease;
+    text-align:center;
+  }
+  .tab-btn:hover{
+    background:var(--surface-2);
+    color:var(--text);
+  }
+  .tab-btn.active{
+    background:linear-gradient(135deg, #d97706, #f59e0b);
+    color:#fff;
+    box-shadow:0 8px 20px rgba(217,119,6,.28);
+  }
+  .tab-num{
+    display:inline-grid; place-items:center;
+    width:24px; height:24px; border-radius:7px;
+    background:rgba(255,255,255,.22);
+    font-size:.76rem; font-weight:800; flex:0 0 auto;
+  }
+  .tab-btn:not(.active) .tab-num{
+    background:var(--brand-soft);
+    color:var(--brand);
+  }
+
+  .tab-panel{ display:none; animation:fadeTab .28s ease; }
+  .tab-panel.active{ display:block; }
+  @keyframes fadeTab{
+    from{ opacity:0; transform:translateY(8px); }
+    to{ opacity:1; transform:none; }
+  }
+
+  /* ===================== PANELS & GRIDS ===================== */
+  .panel{
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--radius); box-shadow:var(--shadow);
+    padding:clamp(1rem, 2.5vw, 1.55rem);
+    min-width:0;
+  }
+  .panel + .panel{ margin-top:1.15rem; }
+  .panel h2{
+    margin:0 0 .45rem;
+    font-size:clamp(1.25rem, 2.6vw, 1.65rem);
+    font-weight:800;
+  }
+  .panel h2::after{
+    content:""; display:block; width:48px; height:4px; margin-top:.5rem; border-radius:999px;
+    background:linear-gradient(90deg, var(--brand), var(--brand-2));
+  }
+  .panel h3{
+    margin:0 0 .7rem;
+    font-size:clamp(1rem, 2vw, 1.12rem);
+    font-weight:750;
+  }
+  .panel p{ margin:0 0 .85rem; color:var(--muted); font-size:.94rem; }
+  .panel p:last-child{ margin-bottom:0; }
+
+  .grid-2{
+    display:grid; gap:1.1rem;
+    grid-template-columns:repeat(2, minmax(0, 1fr));
+    align-items:start;
+  }
+  @media (max-width:880px){
+    .grid-2{ grid-template-columns:minmax(0, 1fr); }
+  }
+
+  /* Etapas numeradas */
+  .step-list{ display:grid; gap:.9rem; margin-top:.6rem; }
+  .step-card{
+    background:var(--surface-2); border:1px solid var(--border);
+    border-radius:14px; padding:1rem 1.1rem;
+    border-left:4px solid var(--brand);
+  }
+  .step-card h4{
+    margin:0 0 .35rem; font-size:.98rem; font-weight:800;
+    display:flex; align-items:center; gap:.5rem; flex-wrap:wrap;
+  }
+  .step-badge{
+    display:inline-flex; align-items:center; padding:.16rem .55rem; border-radius:6px;
+    background:var(--brand-soft); color:var(--brand);
+    font-size:.73rem; font-weight:800; text-transform:uppercase;
+  }
+  .step-card p{ margin:0; font-size:.89rem; color:var(--muted); }
+
+  code{
+    font-family:"Consolas", "Fira Code", monospace;
+    font-size:.85em;
+    padding:.1rem .36rem;
+    border-radius:6px;
+    background:var(--brand-soft);
+    color:var(--brand);
+    word-break:break-word;
+  }
+
+  /* ===================== BLOCOS DE CÓDIGO ===================== */
+  .code-card{
+    background:var(--code-bg);
+    color:var(--code-text);
+    border-radius:14px;
+    overflow:hidden;
+    border:1px solid #1e293b;
+    margin-top:.75rem;
+    max-width:100%;
+  }
+  .code-head{
+    display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.4rem;
+    padding:.5rem .85rem;
+    background:#1e293b;
+    font-size:.76rem; font-weight:700; color:#94a3b8;
+    font-family:"Consolas", monospace;
+  }
+  .copy-btn{
+    border:1px solid #334155; background:#0f172a; color:#cbd5e1;
+    padding:.26rem .65rem; border-radius:7px; font-size:.72rem; font-weight:600;
+    cursor:pointer; font-family:inherit; transition:all .15s;
+  }
+  .copy-btn:hover{ border-color:#fbbf24; color:#fbbf24; }
+  pre{
+    margin:0; padding:.9rem 1rem;
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+    font-family:"Consolas", "Fira Code", monospace;
+    font-size:clamp(.75rem, 1.3vw, .82rem);
+    line-height:1.56; color:#e2e8f0;
+  }
+  .c-com{ color:#64748b; font-style:italic; }
+  .c-kw{ color:#38bdf8; font-weight:600; }
+  .c-str{ color:#4ade80; }
+  .c-fn{ color:#fbbf24; }
+  .c-dec{ color:#c084fc; }
+
+  /* Tabela de campos do settings.py */
+  .table-wrap{
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+    border-radius:12px;
+    border:1px solid var(--border);
+    margin-top:.75rem;
+  }
+  table{ width:100%; border-collapse:collapse; font-size:.87rem; min-width:600px; }
+  th,td{ padding:.68rem .88rem; text-align:left; border-bottom:1px solid var(--border); vertical-align:top; }
+  th{ background:var(--brand-soft); color:var(--brand); font-size:.75rem; text-transform:uppercase; letter-spacing:.06em; }
+  tbody tr:last-child td{ border-bottom:0; }
+
+  /* Nota destaque */
+  .note{
+    border-left:4px solid var(--green);
+    background:var(--green-soft);
+    padding:.82rem .98rem; border-radius:0 12px 12px 0;
+    font-size:.89rem; color:var(--text);
+    margin-top:.95rem;
+  }
+  .note strong{ color:var(--green); }
+
+  /* Navegação entre abas no rodapé de cada painel */
+  .tab-nav-footer{
+    display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.6rem;
+    margin-top:1.3rem; padding-top:1rem; border-top:1px solid var(--border);
+  }
+  .btn-step{
+    display:inline-flex; align-items:center; gap:.45rem;
+    min-height:42px; padding:.58rem 1.05rem; border-radius:11px;
+    border:1px solid var(--border); background:var(--surface-2); color:var(--text);
+    font-family:inherit; font-size:.85rem; font-weight:700; cursor:pointer;
+    transition:all .18s;
+  }
+  .btn-step:hover{ border-color:var(--brand); color:var(--brand); transform:translateY(-1px); }
+  .btn-step.next{
+    background:linear-gradient(135deg, #d97706, #f59e0b);
+    color:#fff; border:0;
+  }
+  .btn-step.next:hover{ color:#fff; box-shadow:0 8px 20px rgba(217,119,6,.3); }
+
+  /* Footer */
+  .footer{ margin-top:auto; border-top:1px solid var(--border); padding:1.5rem 0 2rem; color:var(--muted); font-size:.84rem; }
+  .footer-inner{ display:flex; flex-wrap:wrap; gap:.6rem 1.5rem; align-items:center; justify-content:space-between; }
+</style>
+</head>
+<body>
+
+<!-- ===================== TOPBAR ===================== -->
+<nav class="topbar">
+  <div class="container topbar-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">IM</span>
+      <span>Implementação Django · IFMS</span>
+    </a>
+
+    <div class="topbar-actions">
+      <a class="nav-link" href="index.html">← Trilha Principal</a>
+      <a class="nav-link" href="django.html">Framework Django</a>
+      <a class="nav-link" href="requisitos.html">Projeto e Requisitos</a>
+
+      <button id="fs-btn" class="icon-btn" type="button" aria-label="Tela cheia" title="Tela cheia">
+        <svg class="icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+        <svg class="icon-collapse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3v3a2 2 0 0 1-2 2H3M16 3v3a2 2 0 0 0 2 2h3M8 21v-3a2 2 0 0 0-2-2H3M16 21v-3a2 2 0 0 1 2-2h3"/></svg>
+      </button>
+
+      <button id="pdf-btn" class="action-btn" type="button" title="Exportar guia de implementação em PDF">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 15h6M9 11h3"/></svg>
+        <span>Exportar PDF</span>
+      </button>
+
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="Alternar tema">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- ===================== HERO ===================== -->
+<header class="hero">
+  <div class="container">
+    <span class="eyebrow">Etapa 03 · Prática com Loja de Roupas</span>
+    <h1>Implementação em <span class="grad">Django</span></h1>
+    <p class="lead">
+      Coloque em prática o modelo da <strong>Loja de Roupas</strong> seguindo as três etapas essenciais de desenvolvimento:
+      configuração inicial do projeto e do app <code>roupas</code>, codificação das classes de domínio em <code>models.py</code>
+      e registro completo no painel administrativo (<code>admin.py</code>).
+    </p>
+
+    <!-- NAVEGAÇÃO POR ABAS -->
+    <div class="tabs-wrapper">
+      <div class="tablist" role="tablist" aria-label="Etapas de implementação Django">
+        <button class="tab-btn active" role="tab" aria-selected="true" aria-controls="panel-projeto" id="tab-projeto" type="button">
+          <span class="tab-num">1</span>
+          <span>Construindo um projeto</span>
+        </button>
+
+        <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-model" id="tab-model" type="button">
+          <span class="tab-num">2</span>
+          <span>Construindo Model</span>
+        </button>
+
+        <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-admin" id="tab-admin" type="button">
+          <span class="tab-num">3</span>
+          <span>Registrando os models no admin</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main style="padding-bottom:2.5rem;">
+  <div class="container">
+
+    <!-- =========================================================================
+         ABA 1: CONSTRUINDO UM PROJETO
+         ========================================================================= -->
+    <section class="tab-panel active" id="panel-projeto" role="tabpanel" aria-labelledby="tab-projeto">
+      <div class="panel">
+        <h2>Construindo um Projeto Django do Zero</h2>
+        <p>
+          Nesta primeira etapa, preparamos o ambiente de desenvolvimento, criamos a estrutura raiz do projeto da
+          <strong>Loja de Roupas</strong>, inicializamos o banco de dados administrativo, criamos o usuário administrador
+          e geramos a aplicação modular <code>roupas</code> devidamente registrada no arquivo <code>settings.py</code>.
+        </p>
+
+        <div class="grid-2">
+          <!-- Passo a passo detalhado -->
+          <div class="step-list">
+            <div class="step-card">
+              <h4><span class="step-badge">Passo 1</span> Criando o Projeto com <code>startproject</code></h4>
+              <p>
+                Após criar e ativar o ambiente virtual (<code>venv</code>) e instalar o Django (<code>pip install django</code>), executamos o comando
+                <code>django-admin startproject loja_roupas .</code> (o ponto final cria o projeto na pasta atual sem duplicar diretórios).
+                Esse comando gera o gerenciador <code>manage.py</code> e o pacote principal <code>loja_roupas/</code> contendo <code>settings.py</code>, <code>urls.py</code>, <code>wsgi.py</code> e <code>asgi.py</code>.
+              </p>
+            </div>
+
+            <div class="step-card">
+              <h4><span class="step-badge">Passo 2</span> Migrações Iniciais e <code>createsuperuser</code></h4>
+              <p>
+                Antes de criar o administrador, precisamos criar as tabelas padrão de autenticação e sessões do Django executando
+                <code>python manage.py migrate</code>. Em seguida, rodamos <code>python manage.py createsuperuser</code>, informando
+                <strong>nome de usuário</strong>, <strong>e-mail</strong> e <strong>senha</strong> para liberar o acesso ao painel <code>/admin/</code>.
+              </p>
+            </div>
+
+            <div class="step-card">
+              <h4><span class="step-badge">Passo 3</span> Criando a Aplicação <code>roupas</code> com <code>startapp</code></h4>
+              <p>
+                Com o projeto criado, executamos <code>python manage.py startapp roupas</code>. Esse comando cria o pacote modular
+                <code>roupas/</code> onde ficarão os modelos de dados (<code>models.py</code>), o registro administrativo (<code>admin.py</code>),
+                as regras de atendimento/vendas (<code>views.py</code>) e as rotas específicas da loja.
+              </p>
+            </div>
+
+            <div class="step-card">
+              <h4><span class="step-badge">Passo 4</span> Registrando <code>'roupas'</code> no <code>settings.py</code></h4>
+              <p>
+                Criar a pasta do app não basta para o Django reconhecê-lo. É obrigatório abrir <code>loja_roupas/settings.py</code>
+                e adicionar <code>'roupas'</code> (ou <code>'roupas.apps.RoupasConfig'</code>) dentro da lista <code>INSTALLED_APPS</code>.
+                Somente após esse registro o comando <code>makemigrations</code> detectará as tabelas do app.
+              </p>
+            </div>
+          </div>
+
+          <!-- Terminal + settings.py -->
+          <div>
+            <div class="code-card">
+              <div class="code-head">
+                <span>Terminal · Comandos em Sequência</span>
+                <button class="copy-btn" type="button" data-copy="cmd-start">Copiar</button>
+              </div>
+              <pre id="cmd-start"><span class="c-com"># 1. Criar pasta, ambiente virtual e instalar Django</span>
+mkdir sistema_loja &amp;&amp; cd sistema_loja
+python -m venv .venv
+source .venv/bin/activate   <span class="c-com"># Windows: .venv\Scripts\activate</span>
+pip install django
+
+<span class="c-com"># 2. Criar o projeto principal com startproject</span>
+django-admin startproject loja_roupas .
+
+<span class="c-com"># 3. Criar tabelas base e o superusuário com createsuperuser</span>
+python manage.py migrate
+python manage.py createsuperuser
+
+<span class="c-com"># 4. Criar a aplicação 'roupas' com startapp</span>
+python manage.py startapp roupas
+
+<span class="c-com"># 5. Iniciar servidor e testar http://127.0.0.1:8000/admin/</span>
+python manage.py runserver</pre>
+            </div>
+
+            <div class="code-card">
+              <div class="code-head">
+                <span>loja_roupas/settings.py · Registrando o App</span>
+                <button class="copy-btn" type="button" data-copy="code-settings">Copiar</button>
+              </div>
+              <pre id="code-settings">INSTALLED_APPS = [
+    <span class="c-str">'django.contrib.admin'</span>,
+    <span class="c-str">'django.contrib.auth'</span>,
+    <span class="c-str">'django.contrib.contenttypes'</span>,
+    <span class="c-str">'django.contrib.sessions'</span>,
+    <span class="c-str">'django.contrib.messages'</span>,
+    <span class="c-str">'django.contrib.staticfiles'</span>,
+    <span class="c-com"># Aplicação da Loja de Roupas registrada:</span>
+    <span class="c-str">'roupas'</span>,
+]
+
+LANGUAGE_CODE = <span class="c-str">'pt-br'</span>
+TIME_ZONE = <span class="c-str">'America/Campo_Grande'</span></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Descrição detalhada dos campos do settings.py -->
+      <div class="panel">
+        <h3>Descrição Detalhada dos Campos de <code>settings.py</code></h3>
+        <p>
+          O arquivo <code>settings.py</code> é o centro de configuração global de todo o projeto Django. Abaixo está o detalhamento
+          de cada diretiva presente nesse arquivo e seu papel no funcionamento da aplicação:
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Campo / Diretiva</th>
+                <th>Tipo / Estrutura</th>
+                <th>Descrição Detalhada e Finalidade</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>BASE_DIR</code></td>
+                <td><code>Path</code> (pathlib)</td>
+                <td>Aponta automaticamente para o diretório raiz do projeto onde está o <code>manage.py</code>. Serve de âncora para localizar o banco SQLite, templates e arquivos estáticos.</td>
+              </tr>
+              <tr>
+                <td><code>SECRET_KEY</code></td>
+                <td><code>str</code></td>
+                <td>Chave criptográfica exclusiva usada pelo Django para assinar cookies de sessão, tokens CSRF e links de redefinição de senha. Nunca deve ser exposta publicamente.</td>
+              </tr>
+              <tr>
+                <td><code>DEBUG</code></td>
+                <td><code>bool</code></td>
+                <td>Quando <code>True</code>, exibe páginas detalhadas de erro (traceback) durante o desenvolvimento. Em produção deve ser obrigatoriamente alterado para <code>False</code>.</td>
+              </tr>
+              <tr>
+                <td><code>ALLOWED_HOSTS</code></td>
+                <td><code>list[str]</code></td>
+                <td>Lista de domínios ou IPs autorizados a responder requisições HTTP deste servidor (ex.: <code>['localhost', '127.0.0.1', 'minhaloja.com.br']</code>).</td>
+              </tr>
+              <tr>
+                <td><code>INSTALLED_APPS</code></td>
+                <td><code>list[str]</code></td>
+                <td>Lista de todas as aplicações ativas no projeto: módulos nativos do Django (Admin, Auth, Sessions), bibliotecas de terceiros e nossos apps locais como <code>'roupas'</code>.</td>
+              </tr>
+              <tr>
+                <td><code>MIDDLEWARE</code></td>
+                <td><code>list[str]</code></td>
+                <td>Camadas intermediárias que interceptam toda requisição e resposta HTTP para aplicar segurança, gerenciar sessões, validar tokens CSRF e autenticar usuários.</td>
+              </tr>
+              <tr>
+                <td><code>ROOT_URLCONF</code></td>
+                <td><code>str</code></td>
+                <td>Indica o caminho Python do arquivo principal de rotas do projeto (<code>'loja_roupas.urls'</code>).</td>
+              </tr>
+              <tr>
+                <td><code>TEMPLATES</code></td>
+                <td><code>list[dict]</code></td>
+                <td>Configura o motor de renderização HTML (Django Template Language), diretórios globais de templates (<code>DIRS</code>), busca automática nas pastas <code>templates/</code> dos apps (<code>APP_DIRS: True</code>) e processadores de contexto.</td>
+              </tr>
+              <tr>
+                <td><code>WSGI_APPLICATION</code></td>
+                <td><code>str</code></td>
+                <td>Aponta para o ponto de entrada síncrono usado por servidores web em produção (Gunicorn, uWSGI, Apache).</td>
+              </tr>
+              <tr>
+                <td><code>DATABASES</code></td>
+                <td><code>dict</code></td>
+                <td>Define a conexão com o banco de dados (<code>ENGINE</code>, <code>NAME</code>, <code>USER</code>, <code>PASSWORD</code>, <code>HOST</code>, <code>PORT</code>). Por padrão inicia configurado com SQLite (<code>db.sqlite3</code>).</td>
+              </tr>
+              <tr>
+                <td><code>AUTH_PASSWORD_VALIDATORS</code></td>
+                <td><code>list[dict]</code></td>
+                <td>Conjunto de regras de segurança que impedem senhas fracas, muito curtas, numéricas ou parecidas com os dados do usuário.</td>
+              </tr>
+              <tr>
+                <td><code>LANGUAGE_CODE</code> &amp; <code>TIME_ZONE</code></td>
+                <td><code>str</code></td>
+                <td>Definem o idioma da interface administrativa e mensagens de validação (ex.: <code>'pt-br'</code>) e o fuso horário utilizado nos registros de data/hora (ex.: <code>'America/Campo_Grande'</code> ou <code>'America/Sao_Paulo'</code>).</td>
+              </tr>
+              <tr>
+                <td><code>STATIC_URL</code></td>
+                <td><code>str</code></td>
+                <td>Prefixo de URL (padrão <code>'static/'</code>) a partir do qual o navegador carrega arquivos estáticos como CSS, JavaScript e logotipos da loja.</td>
+              </tr>
+              <tr>
+                <td><code>DEFAULT_AUTO_FIELD</code></td>
+                <td><code>str</code></td>
+                <td>Define o tipo padrão de chave primária (<code>id</code>) criada automaticamente nos Models que não declaram uma chave explícita (padrão <code>'django.db.models.BigAutoField'</code>).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="tab-nav-footer">
+          <span></span>
+          <button class="btn-step next" type="button" data-goto="tab-model">Próxima Aba: Construindo Model →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         ABA 2: CONSTRUINDO MODEL
+         ========================================================================= -->
+    <section class="tab-panel" id="panel-model" role="tabpanel" aria-labelledby="tab-model">
+      <div class="panel">
+        <h2>Construindo os Models da Loja de Roupas (<code>roupas/models.py</code>)</h2>
+        <p>
+          Com o app <code>roupas</code> registrado no <code>settings.py</code>, traduzimos o Diagrama de Classes para classes Python
+          que herdam de <code>models.Model</code>. Cada classe representa uma tabela relacional e encapsula os atributos e regras de negócio
+          da loja:
+        </p>
+
+        <div class="grid-2">
+          <div class="step-card">
+            <h4><span class="step-badge">Domínio 1</span> Estoque e Organização em Prateleiras</h4>
+            <p>
+              <code>Fornecedor</code> armazena os dados do fabricante; <code>Categoria</code> identifica a seção da prateleira; e
+              <code>Roupa</code> reúne a hierarquia física (<code>categoria</code> → <code>tamanho</code> → <code>cor</code> → <code>tipo_material</code>),
+              além de <code>data_entrada</code>, <code>quantidade_estoque</code>, <code>preco_entrada</code> e <code>preco_venda</code>.
+            </p>
+          </div>
+
+          <div class="step-card">
+            <h4><span class="step-badge">Domínio 2</span> Colaboradores, Condicional, Venda e Caixa</h4>
+            <p>
+              <code>Colaborador</code> diferencia os cargos (<em>Vendedor, Caixa, Gerente e Gerente Geral</em>) e o status ativo/desligado;
+              <code>RetiradaCondicional</code> controla peças separadas remotamente para prova e devolução; <code>Venda</code>, <code>ItemVenda</code>,
+              <code>PoliticaDesconto</code> e <code>Pagamento</code> fecham o ciclo financeiro no caixa.
+            </p>
+          </div>
+        </div>
+
+        <div class="code-card">
+          <div class="code-head">
+            <span>roupas/models.py · Implementação Completa</span>
+            <button class="copy-btn" type="button" data-copy="code-models">Copiar</button>
+          </div>
+          <pre id="code-models"><span class="c-kw">from</span> decimal <span class="c-kw">import</span> Decimal
+<span class="c-kw">from</span> django.conf <span class="c-kw">import</span> settings
+<span class="c-kw">from</span> django.db <span class="c-kw">import</span> models
+
+
+<span class="c-kw">class</span> <span class="c-fn">Colaborador</span>(models.Model):
+    <span class="c-kw">class</span> <span class="c-fn">Cargo</span>(models.TextChoices):
+        VENDEDOR = <span class="c-str">'VENDEDOR'</span>, <span class="c-str">'Vendedor'</span>
+        CAIXA = <span class="c-str">'CAIXA'</span>, <span class="c-str">'Caixa'</span>
+        GERENTE = <span class="c-str">'GERENTE'</span>, <span class="c-str">'Gerente'</span>
+        GERENTE_GERAL = <span class="c-str">'GERENTE_GERAL'</span>, <span class="c-str">'Gerente Geral'</span>
+
+    usuario = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    nome = models.CharField(<span class="c-str">'Nome completo'</span>, max_length=120)
+    cpf = models.CharField(<span class="c-str">'CPF'</span>, max_length=14, unique=<span class="c-kw">True</span>)
+    cargo = models.CharField(<span class="c-str">'Cargo'</span>, max_length=20, choices=Cargo.choices, default=Cargo.VENDEDOR)
+    ativo = models.BooleanField(<span class="c-str">'Ativo na loja'</span>, default=<span class="c-kw">True</span>)
+    data_admissao = models.DateField(<span class="c-str">'Data de admissão'</span>, auto_now_add=<span class="c-kw">True</span>)
+    data_desligamento = models.DateField(<span class="c-str">'Data de desligamento'</span>, null=<span class="c-kw">True</span>, blank=<span class="c-kw">True</span>)
+
+    <span class="c-kw">class</span> <span class="c-fn">Meta</span>:
+        verbose_name = <span class="c-str">'Colaborador'</span>
+        verbose_name_plural = <span class="c-str">'Colaboradores'</span>
+
+    <span class="c-kw">def</span> <span class="c-fn">__str__</span>(self):
+        <span class="c-kw">return</span> f<span class="c-str">'{self.nome} ({self.get_cargo_display()})'</span>
+
+
+<span class="c-kw">class</span> <span class="c-fn">Fornecedor</span>(models.Model):
+    razao_social = models.CharField(<span class="c-str">'Razão Social'</span>, max_length=150)
+    cnpj = models.CharField(<span class="c-str">'CNPJ'</span>, max_length=18, unique=<span class="c-kw">True</span>)
+    telefone = models.CharField(<span class="c-str">'Telefone'</span>, max_length=20, blank=<span class="c-kw">True</span>)
+
+    <span class="c-kw">class</span> <span class="c-fn">Meta</span>:
+        verbose_name_plural = <span class="c-str">'Fornecedores'</span>
+
+    <span class="c-kw">def</span> <span class="c-fn">__str__</span>(self):
+        <span class="c-kw">return</span> self.razao_social
+
+
+<span class="c-kw">class</span> <span class="c-fn">Categoria</span>(models.Model):
+    nome = models.CharField(<span class="c-str">'Categoria'</span>, max_length=80, unique=<span class="c-kw">True</span>)
+    corredor_prateleira = models.CharField(<span class="c-str">'Corredor / Prateleira'</span>, max_length=50)
+
+    <span class="c-kw">def</span> <span class="c-fn">__str__</span>(self):
+        <span class="c-kw">return</span> f<span class="c-str">'{self.nome} ({self.corredor_prateleira})'</span>
+
+
+<span class="c-kw">class</span> <span class="c-fn">Roupa</span>(models.Model):
+    <span class="c-com"># Organização hierárquica: Categoria -> Tamanho -> Cor -> Tipo de Material</span>
+    categoria = models.ForeignKey(Categoria, on_delete=models.PROTECT, related_name=<span class="c-str">'roupas'</span>)
+    descricao = models.CharField(<span class="c-str">'Descrição da peça'</span>, max_length=150)
+    tamanho = models.CharField(<span class="c-str">'Tamanho'</span>, max_length=10)         <span class="c-com"># Ex.: PP, P, M, G, GG, 40</span>
+    cor = models.CharField(<span class="c-str">'Cor'</span>, max_length=40)
+    tipo_material = models.CharField(<span class="c-str">'Tipo de material'</span>, max_length=60)  <span class="c-com"># Ex.: Algodão, Linho, Jeans</span>
+
+    <span class="c-com"># Dados de compra e estoque</span>
+    fornecedor = models.ForeignKey(Fornecedor, on_delete=models.PROTECT, related_name=<span class="c-str">'roupas'</span>)
+    data_entrada = models.DateField(<span class="c-str">'Data de entrada'</span>)
+    quantidade_estoque = models.PositiveIntegerField(<span class="c-str">'Quantidade em estoque'</span>, default=0)
+    preco_entrada = models.DecimalField(<span class="c-str">'Preço de entrada (R$)'</span>, max_digits=10, decimal_places=2)
+    preco_venda = models.DecimalField(<span class="c-str">'Preço de venda (R$)'</span>, max_digits=10, decimal_places=2)
+
+    <span class="c-kw">class</span> <span class="c-fn">Meta</span>:
+        ordering = [<span class="c-str">'categoria'</span>, <span class="c-str">'tamanho'</span>, <span class="c-str">'cor'</span>, <span class="c-str">'tipo_material'</span>]
+
+    <span class="c-kw">def</span> <span class="c-fn">__str__</span>(self):
+        <span class="c-kw">return</span> f<span class="c-str">'[{self.categoria.nome}] {self.descricao} - {self.tamanho} - {self.cor} ({self.tipo_material})'</span>
+
+
+<span class="c-kw">class</span> <span class="c-fn">PoliticaDesconto</span>(models.Model):
+    percentual_dinheiro = models.DecimalField(
+        <span class="c-str">'Desconto pagamento em dinheiro (%)'</span>, max_digits=5, decimal_places=2, default=Decimal(<span class="c-str">'5.00'</span>)
+    )
+    definido_por = models.ForeignKey(
+        Colaborador, on_delete=models.PROTECT, limit_choices_to={<span class="c-str">'cargo'</span>: <span class="c-str">'GERENTE_GERAL'</span>}
+    )
+    atualizado_em = models.DateTimeField(auto_now=<span class="c-kw">True</span>)
+
+    <span class="c-kw">class</span> <span class="c-fn">Meta</span>:
+        verbose_name = <span class="c-str">'Política de Desconto'</span>
+        verbose_name_plural = <span class="c-str">'Políticas de Desconto'</span>
+
+    <span class="c-kw">def</span> <span class="c-fn">__str__</span>(self):
+        <span class="c-kw">return</span> f<span class="c-str">'Desconto Dinheiro: {self.percentual_dinheiro}%'</span>
+
+
+<span class="c-kw">class</span> <span class="c-fn">RetiradaCondicional</span>(models.Model):
+    <span class="c-kw">class</span> <span class="c-fn">Status</span>(models.TextChoices):
+        EM_PROVA = <span class="c-str">'EM_PROVA'</span>, <span class="c-str">'Em prova com cliente'</span>
+        BAIXADA = <span class="c-str">'BAIXADA'</span>, <span class="c-str">'Baixada / Conferida'</span>
+
+    cliente_nome = models.CharField(<span class="c-str">'Nome do cliente'</span>, max_length=120)
+    cliente_contato = models.CharField(<span class="c-str">'Contato remoto (WhatsApp/Tel)'</span>, max_length=40)
+    vendedor = models.ForeignKey(Colaborador, on_delete=models.PROTECT)
+    data_saida = models.DateTimeField(auto_now_add=<span class="c-kw">True</span>)
+    status = models.CharField(max_length=15, choices=Status.choices, default=Status.EM_PROVA)
+
+    <span class="c-kw">class</span> <span class="c-fn">Meta</span>:
+        verbose_name = <span class="c-str">'Retirada Condicional'</span>
+        verbose_name_plural = <span class="c-str">'Retiradas Condicionais'</span>
+
+    <span class="c-kw">def</span> <span class="c-fn">__str__</span>(self):
+        <span class="c-kw">return</span> f<span class="c-str">'Condicional #{self.id} - {self.cliente_nome}'</span>
+
+
+<span class="c-kw">class</span> <span class="c-fn">ItemRetirada</span>(models.Model):
+    retirada = models.ForeignKey(RetiradaCondicional, on_delete=models.CASCADE, related_name=<span class="c-str">'itens'</span>)
+    roupa = models.ForeignKey(Roupa, on_delete=models.PROTECT)
+    qtd_retirada = models.PositiveIntegerField(<span class="c-str">'Qtd. retirada'</span>, default=1)
+    qtd_devolvida = models.PositiveIntegerField(<span class="c-str">'Qtd. devolvida'</span>, default=0)
+
+    @property
+    <span class="c-kw">def</span> <span class="c-fn">qtd_comprada</span>(self):
+        <span class="c-kw">return</span> max(0, self.qtd_retirada - self.qtd_devolvida)
+
+
+<span class="c-kw">class</span> <span class="c-fn">Venda</span>(models.Model):
+    <span class="c-kw">class</span> <span class="c-fn">Status</span>(models.TextChoices):
+        AGUARDANDO_CAIXA = <span class="c-str">'AGUARDANDO_CAIXA'</span>, <span class="c-str">'Aguardando Caixa'</span>
+        FINALIZADA = <span class="c-str">'FINALIZADA'</span>, <span class="c-str">'Finalizada e Entregue'</span>
+        CANCELADA = <span class="c-str">'CANCELADA'</span>, <span class="c-str">'Cancelada'</span>
+
+    vendedor = models.ForeignKey(Colaborador, on_delete=models.PROTECT, related_name=<span class="c-str">'vendas_realizadas'</span>)
+    retirada_origem = models.OneToOneField(RetiradaCondicional, on_delete=models.SET_NULL, null=<span class="c-kw">True</span>, blank=<span class="c-kw">True</span>)
+    data_hora = models.DateTimeField(auto_now_add=<span class="c-kw">True</span>)
+    valor_bruto = models.DecimalField(max_digits=10, decimal_places=2, default=Decimal(<span class="c-str">'0.00'</span>))
+    valor_desconto = models.DecimalField(max_digits=10, decimal_places=2, default=Decimal(<span class="c-str">'0.00'</span>))
+    valor_final = models.DecimalField(max_digits=10, decimal_places=2, default=Decimal(<span class="c-str">'0.00'</span>))
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.AGUARDANDO_CAIXA)
+
+    <span class="c-kw">def</span> <span class="c-fn">__str__</span>(self):
+        <span class="c-kw">return</span> f<span class="c-str">'Venda #{self.id} - R$ {self.valor_final}'</span>
+
+
+<span class="c-kw">class</span> <span class="c-fn">ItemVenda</span>(models.Model):
+    venda = models.ForeignKey(Venda, on_delete=models.CASCADE, related_name=<span class="c-str">'itens'</span>)
+    roupa = models.ForeignKey(Roupa, on_delete=models.PROTECT)
+    quantidade = models.PositiveIntegerField(default=1)
+    preco_unitario_aplicado = models.DecimalField(max_digits=10, decimal_places=2)
+
+    @property
+    <span class="c-kw">def</span> <span class="c-fn">subtotal</span>(self):
+        <span class="c-kw">return</span> self.quantidade * self.preco_unitario_aplicado
+
+
+<span class="c-kw">class</span> <span class="c-fn">Pagamento</span>(models.Model):
+    <span class="c-kw">class</span> <span class="c-fn">Forma</span>(models.TextChoices):
+        DEBITO = <span class="c-str">'DEBITO'</span>, <span class="c-str">'Cartão de Débito'</span>
+        CREDITO = <span class="c-str">'CREDITO'</span>, <span class="c-str">'Cartão de Crédito'</span>
+        DINHEIRO = <span class="c-str">'DINHEIRO'</span>, <span class="c-str">'Dinheiro (com desconto)'</span>
+
+    venda = models.OneToOneField(Venda, on_delete=models.CASCADE, related_name=<span class="c-str">'pagamento'</span>)
+    caixa_responsavel = models.ForeignKey(Colaborador, on_delete=models.PROTECT)
+    forma = models.CharField(<span class="c-str">'Forma de pagamento'</span>, max_length=15, choices=Forma.choices)
+    valor_pago = models.DecimalField(<span class="c-str">'Valor recebido (R$)'</span>, max_digits=10, decimal_places=2)
+    produto_entregue = models.BooleanField(<span class="c-str">'Produto entregue ao cliente'</span>, default=<span class="c-kw">True</span>)
+    data_pagamento = models.DateTimeField(auto_now_add=<span class="c-kw">True</span>)
+
+    <span class="c-kw">def</span> <span class="c-fn">save</span>(self, *args, **kwargs):
+        <span class="c-com"># Aplica automaticamente o desconto vigente quando o pagamento é em DINHEIRO</span>
+        bruto = sum(item.subtotal <span class="c-kw">for</span> item <span class="c-kw">in</span> self.venda.itens.all())
+        desconto = Decimal(<span class="c-str">'0.00'</span>)
+        <span class="c-kw">if</span> self.forma == self.Forma.DINHEIRO:
+            politica = PoliticaDesconto.objects.order_by(<span class="c-str">'-atualizado_em'</span>).first()
+            <span class="c-kw">if</span> politica:
+                desconto = (bruto * politica.percentual_dinheiro) / Decimal(<span class="c-str">'100'</span>)
+        self.venda.valor_bruto = bruto
+        self.venda.valor_desconto = desconto
+        self.venda.valor_final = bruto - desconto
+        self.venda.status = Venda.Status.FINALIZADA
+        self.venda.save()
+        self.valor_pago = self.venda.valor_final
+        <span class="c-kw">super</span>().save(*args, **kwargs)</pre>
+        </div>
+
+        <div class="note">
+          <strong>Gerando as tabelas no banco de dados:</strong> Após salvar o arquivo <code>roupas/models.py</code>, execute no terminal:
+          <code>python manage.py makemigrations</code> e em seguida <code>python manage.py migrate</code>.
+        </div>
+
+        <div class="tab-nav-footer">
+          <button class="btn-step" type="button" data-goto="tab-projeto">← Anterior: Construindo um projeto</button>
+          <button class="btn-step next" type="button" data-goto="tab-admin">Próxima Aba: Registrando os models no admin →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         ABA 3: REGISTRANDO OS MODELS NO ADMIN
+         ========================================================================= -->
+    <section class="tab-panel" id="panel-admin" role="tabpanel" aria-labelledby="tab-admin">
+      <div class="panel">
+        <h2>Registrando os Models no Django Admin (<code>roupas/admin.py</code>)</h2>
+        <p>
+          O Django Admin oferece uma interface administrativa pronta para operar a loja desde o primeiro dia. Ao registrar nossos modelos
+          em <code>roupas/admin.py</code> com classes <code>ModelAdmin</code> personalizadas e <code>TabularInline</code>, permitimos:
+        </p>
+
+        <div class="grid-2">
+          <div class="step-card">
+            <h4><span class="step-badge">Recurso 1</span> Busca e Filtros de Prateleira</h4>
+            <p>
+              Na listagem de <code>RoupaAdmin</code>, configuramos <code>list_display</code> com Categoria, Tamanho, Cor, Material, Estoque e Preços,
+              além de filtros laterais (<code>list_filter</code>) para localizar qualquer peça nas prateleiras em segundos.
+            </p>
+          </div>
+
+          <div class="step-card">
+            <h4><span class="step-badge">Recurso 2</span> Itens Inline em Vendas e Retiradas</h4>
+            <p>
+              Usando <code>admin.TabularInline</code>, o Vendedor lança múltiplas peças dentro da mesma <code>RetiradaCondicional</code> ou <code>Venda</code>,
+              e o Caixa registra o <code>Pagamento</code> já aplicando o desconto automático em dinheiro.
+            </p>
+          </div>
+        </div>
+
+        <div class="code-card">
+          <div class="code-head">
+            <span>roupas/admin.py · Registro e Personalização Completa</span>
+            <button class="copy-btn" type="button" data-copy="code-admin">Copiar</button>
+          </div>
+          <pre id="code-admin"><span class="c-kw">from</span> django.contrib <span class="c-kw">import</span> admin
+<span class="c-kw">from</span> .models <span class="c-kw">import</span> (
+    Colaborador, Fornecedor, Categoria, Roupa,
+    PoliticaDesconto, RetiradaCondicional, ItemRetirada,
+    Venda, ItemVenda, Pagamento
+)
+
+<span class="c-com"># Personalização dos títulos do Painel Administrativo</span>
+admin.site.site_header = <span class="c-str">'Administração — Loja de Roupas'</span>
+admin.site.site_title = <span class="c-str">'Sistema Loja de Roupas'</span>
+admin.site.index_title = <span class="c-str">'Painel Gerencial e Operacional'</span>
+
+
+<span class="c-dec">@admin.register</span>(Colaborador)
+<span class="c-kw">class</span> <span class="c-fn">ColaboradorAdmin</span>(admin.ModelAdmin):
+    list_display = (<span class="c-str">'nome'</span>, <span class="c-str">'cpf'</span>, <span class="c-str">'cargo'</span>, <span class="c-str">'ativo'</span>, <span class="c-str">'data_admissao'</span>, <span class="c-str">'data_desligamento'</span>)
+    list_filter = (<span class="c-str">'cargo'</span>, <span class="c-str">'ativo'</span>)
+    search_fields = (<span class="c-str">'nome'</span>, <span class="c-str">'cpf'</span>)
+    list_editable = (<span class="c-str">'ativo'</span>,)
+
+
+<span class="c-dec">@admin.register</span>(Fornecedor)
+<span class="c-kw">class</span> <span class="c-fn">FornecedorAdmin</span>(admin.ModelAdmin):
+    list_display = (<span class="c-str">'razao_social'</span>, <span class="c-str">'cnpj'</span>, <span class="c-str">'telefone'</span>)
+    search_fields = (<span class="c-str">'razao_social'</span>, <span class="c-str">'cnpj'</span>)
+
+
+<span class="c-dec">@admin.register</span>(Categoria)
+<span class="c-kw">class</span> <span class="c-fn">CategoriaAdmin</span>(admin.ModelAdmin):
+    list_display = (<span class="c-str">'nome'</span>, <span class="c-str">'corredor_prateleira'</span>)
+    search_fields = (<span class="c-str">'nome'</span>, <span class="c-str">'corredor_prateleira'</span>)
+
+
+<span class="c-dec">@admin.register</span>(Roupa)
+<span class="c-kw">class</span> <span class="c-fn">RoupaAdmin</span>(admin.ModelAdmin):
+    list_display = (
+        <span class="c-str">'descricao'</span>, <span class="c-str">'categoria'</span>, <span class="c-str">'tamanho'</span>, <span class="c-str">'cor'</span>, <span class="c-str">'tipo_material'</span>,
+        <span class="c-str">'quantidade_estoque'</span>, <span class="c-str">'preco_entrada'</span>, <span class="c-str">'preco_venda'</span>, <span class="c-str">'fornecedor'</span>, <span class="c-str">'data_entrada'</span>
+    )
+    list_filter = (<span class="c-str">'categoria'</span>, <span class="c-str">'tamanho'</span>, <span class="c-str">'cor'</span>, <span class="c-str">'tipo_material'</span>, <span class="c-str">'fornecedor'</span>)
+    search_fields = (<span class="c-str">'descricao'</span>, <span class="c-str">'cor'</span>, <span class="c-str">'tipo_material'</span>)
+    list_editable = (<span class="c-str">'quantidade_estoque'</span>, <span class="c-str">'preco_venda'</span>)
+
+
+<span class="c-dec">@admin.register</span>(PoliticaDesconto)
+<span class="c-kw">class</span> <span class="c-fn">PoliticaDescontoAdmin</span>(admin.ModelAdmin):
+    list_display = (<span class="c-str">'percentual_dinheiro'</span>, <span class="c-str">'definido_por'</span>, <span class="c-str">'atualizado_em'</span>)
+
+
+<span class="c-kw">class</span> <span class="c-fn">ItemRetiradaInline</span>(admin.TabularInline):
+    model = ItemRetirada
+    extra = 1
+
+
+<span class="c-dec">@admin.register</span>(RetiradaCondicional)
+<span class="c-kw">class</span> <span class="c-fn">RetiradaCondicionalAdmin</span>(admin.ModelAdmin):
+    list_display = (<span class="c-str">'id'</span>, <span class="c-str">'cliente_nome'</span>, <span class="c-str">'cliente_contato'</span>, <span class="c-str">'vendedor'</span>, <span class="c-str">'data_saida'</span>, <span class="c-str">'status'</span>)
+    list_filter = (<span class="c-str">'status'</span>, <span class="c-str">'vendedor'</span>)
+    search_fields = (<span class="c-str">'cliente_nome'</span>, <span class="c-str">'cliente_contato'</span>)
+    inlines = [ItemRetiradaInline]
+
+
+<span class="c-kw">class</span> <span class="c-fn">ItemVendaInline</span>(admin.TabularInline):
+    model = ItemVenda
+    extra = 1
+
+
+<span class="c-dec">@admin.register</span>(Venda)
+<span class="c-kw">class</span> <span class="c-fn">VendaAdmin</span>(admin.ModelAdmin):
+    list_display = (<span class="c-str">'id'</span>, <span class="c-str">'vendedor'</span>, <span class="c-str">'data_hora'</span>, <span class="c-str">'valor_bruto'</span>, <span class="c-str">'valor_desconto'</span>, <span class="c-str">'valor_final'</span>, <span class="c-str">'status'</span>)
+    list_filter = (<span class="c-str">'status'</span>, <span class="c-str">'vendedor'</span>)
+    readonly_fields = (<span class="c-str">'valor_bruto'</span>, <span class="c-str">'valor_desconto'</span>, <span class="c-str">'valor_final'</span>)
+    inlines = [ItemVendaInline]
+
+
+<span class="c-dec">@admin.register</span>(Pagamento)
+<span class="c-kw">class</span> <span class="c-fn">PagamentoAdmin</span>(admin.ModelAdmin):
+    list_display = (<span class="c-str">'id'</span>, <span class="c-str">'venda'</span>, <span class="c-str">'forma'</span>, <span class="c-str">'valor_pago'</span>, <span class="c-str">'caixa_responsavel'</span>, <span class="c-str">'produto_entregue'</span>, <span class="c-str">'data_pagamento'</span>)
+    list_filter = (<span class="c-str">'forma'</span>, <span class="c-str">'produto_entregue'</span>)
+    readonly_fields = (<span class="c-str">'valor_pago'</span>,)</pre>
+        </div>
+
+        <div class="note">
+          <strong>Testando agora:</strong> Inicie o servidor com <code>python manage.py runserver</code>, acesse
+          <code>http://127.0.0.1:8000/admin/</code> e entre com o usuário criado pelo comando <code>createsuperuser</code>. Todos os cadastros da loja estarão prontos para uso!
+        </div>
+
+        <div class="tab-nav-footer">
+          <button class="btn-step" type="button" data-goto="tab-model">← Anterior: Construindo Model</button>
+          <a class="btn-step next" href="index.html">Concluir Etapa e Voltar ao Início ✓</a>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<!-- ===================== FOOTER ===================== -->
+<footer class="footer">
+  <div class="container footer-inner">
+    <span>IFMS · Professor Junior — Etapa 03: Implementação Django (Loja de Roupas)</span>
+    <a href="index.html">← Voltar para a Trilha Principal</a>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+  /* ---------- Sistema de Abas ---------- */
+  (function () {
+    var tabBtns = document.querySelectorAll('.tab-btn');
+    var panels  = document.querySelectorAll('.tab-panel');
+
+    function activateTab(tabId) {
+      tabBtns.forEach(function (btn) {
+        var isTarget = btn.id === tabId;
+        btn.classList.toggle('active', isTarget);
+        btn.setAttribute('aria-selected', String(isTarget));
+      });
+      panels.forEach(function (panel) {
+        var isTarget = panel.getAttribute('aria-labelledby') === tabId;
+        panel.classList.toggle('active', isTarget);
+      });
+    }
+
+    tabBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        activateTab(btn.id);
+      });
+    });
+
+    document.querySelectorAll('[data-goto]').forEach(function (navBtn) {
+      navBtn.addEventListener('click', function () {
+        var targetId = navBtn.getAttribute('data-goto');
+        activateTab(targetId);
+        var targetBtn = document.getElementById(targetId);
+        if (targetBtn) targetBtn.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    });
+  })();
+
+  /* ---------- Tema claro / escuro ---------- */
+  (function () {
+    var root = document.documentElement;
+    var btn  = document.getElementById('theme-toggle');
+    var saved = null;
+    try { saved = localStorage.getItem('es-theme'); } catch (e) {}
+    if (saved) root.setAttribute('data-theme', saved);
+    else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)
+      root.setAttribute('data-theme', 'dark');
+
+    btn.addEventListener('click', function () {
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('es-theme', next); } catch (e) {}
+    });
+  })();
+
+  /* ---------- Tela cheia ---------- */
+  (function () {
+    var btn = document.getElementById('fs-btn');
+    function fsElement(){ return document.fullscreenElement || document.webkitFullscreenElement || null; }
+    btn.addEventListener('click', function () {
+      try {
+        if (!fsElement()) {
+          var el = document.documentElement;
+          var req = el.requestFullscreen || el.webkitRequestFullscreen;
+          if (req) { var p = req.call(el); if (p && p.catch) p.catch(function(){}); }
+        } else {
+          var exit = document.exitFullscreen || document.webkitExitFullscreen;
+          if (exit) { var q = exit.call(document); if (q && q.catch) q.catch(function(){}); }
+        }
+      } catch (e) {}
+    });
+    function sync(){ btn.classList.toggle('is-fs', !!fsElement()); }
+    document.addEventListener('fullscreenchange', sync);
+    document.addEventListener('webkitfullscreenchange', sync);
+  })();
+
+  /* ---------- Copiar código ---------- */
+  document.querySelectorAll('.copy-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var target = document.getElementById(btn.getAttribute('data-copy'));
+      if (!target) return;
+      navigator.clipboard.writeText(target.textContent);
+      var orig = btn.textContent;
+      btn.textContent = 'Copiado!';
+      setTimeout(function () { btn.textContent = orig; }, 1600);
+    });
+  });
+
+  /* ---------- Exportação PDF ---------- */
+  (function () {
+    var btn = document.getElementById('pdf-btn');
+    btn.addEventListener('click', function () {
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        alert('Biblioteca jsPDF indisponível.');
+        return;
+      }
+      var jsPDF = window.jspdf.jsPDF;
+      var doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+      var W = doc.internal.pageSize.getWidth();
+      var H = doc.internal.pageSize.getHeight();
+      var MX = 14, CW = W - MX * 2, page = 1;
+
+      function headerFooter(subtitle) {
+        doc.setFillColor(217, 119, 6);
+        doc.rect(0, 0, W, 13, 'F');
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(9.5); doc.setTextColor(255, 255, 255);
+        doc.text('IFMS · Professor Junior', MX, 8.5);
+        doc.text(subtitle, W - MX, 8.5, { align: 'right' });
+
+        doc.setDrawColor(225, 230, 238);
+        doc.line(MX, H - 12, W - MX, H - 12);
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(110, 122, 142);
+        doc.text('Implementação Django — Sistema de Loja de Roupas', MX, H - 7.5);
+        doc.text('Slide ' + page, W - MX, H - 7.5, { align: 'right' });
+      }
+
+      // Capa
+      doc.setFillColor(217, 119, 6);
+      doc.rect(0, 0, W, H, 'F');
+      doc.setTextColor(255, 255, 255);
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(38);
+      doc.text('Implementação em Django', W / 2, H / 2 - 8, { align: 'center' });
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(15);
+      doc.text('1. Construindo um Projeto  |  2. Construindo Model  |  3. Registrando no Admin', W / 2, H / 2 + 10, { align: 'center' });
+      doc.setFontSize(12);
+      doc.text('IFMS · Professor Junior', W / 2, H / 2 + 25, { align: 'center' });
+
+      var slides = [
+        {
+          sub: 'Aba 1 · Construindo um Projeto',
+          title: '1. Setup Inicial: startproject, createsuperuser e startapp',
+          bullets: [
+            '1) django-admin startproject loja_roupas . -> cria a estrutura raiz (manage.py, settings.py, urls.py).',
+            '2) python manage.py migrate -> cria as tabelas base de usuários, sessões e permissões.',
+            '3) python manage.py createsuperuser -> cria o administrador inicial para acesso ao /admin/.',
+            '4) python manage.py startapp roupas -> cria o módulo de negócio da loja de roupas.',
+            '5) Registrar "roupas" na lista INSTALLED_APPS dentro de loja_roupas/settings.py.'
+          ]
+        },
+        {
+          sub: 'Aba 1 · Campos do settings.py',
+          title: '1.2 Principais Diretivas de Configuração em settings.py',
+          bullets: [
+            'BASE_DIR e SECRET_KEY: diretório raiz do projeto e chave criptográfica de sessões/CSRF.',
+            'DEBUG e ALLOWED_HOSTS: modo de depuração local (True/False) e domínios autorizados.',
+            'INSTALLED_APPS e MIDDLEWARE: aplicativos ativos no sistema e camadas de segurança HTTP.',
+            'TEMPLATES e DATABASES: motor de templates HTML e conexão com banco relacional.',
+            'LANGUAGE_CODE ("pt-br"), TIME_ZONE e STATIC_URL: localização e arquivos CSS/JS.'
+          ]
+        },
+        {
+          sub: 'Aba 2 · Construindo Model',
+          title: '2. Modelagem Relacional em roupas/models.py',
+          bullets: [
+            'Colaborador: gerencia cargos (Vendedor, Caixa, Gerente, Gerente Geral) e status ativo.',
+            'Categoria, Fornecedor e Roupa: prateleira (Categoria -> Tamanho -> Cor -> Material) e entrada.',
+            'RetiradaCondicional e ItemRetirada: controle de peças separadas remotamente e devoluções.',
+            'Venda, ItemVenda, PoliticaDesconto e Pagamento: cálculo automático de desconto em dinheiro.'
+          ]
+        },
+        {
+          sub: 'Aba 3 · Django Admin',
+          title: '3. Registrando os Models em roupas/admin.py',
+          bullets: [
+            '@admin.register(Modelo): vincula cada classe do models.py a uma interface administrativa.',
+            'list_display, list_filter e search_fields: busca e filtragem rápida nas prateleiras da loja.',
+            'TabularInline: permite lançar ItemRetirada e ItemVenda diretamente dentro do formulário pai.',
+            'readonly_fields: protege valores calculados automaticamente (bruto, desconto e valor final).'
+          ]
+        }
+      ];
+
+      slides.forEach(function (s) {
+        doc.addPage(); page++;
+        headerFooter(s.sub);
+        doc.setTextColor(17, 26, 43); doc.setFont('helvetica', 'bold'); doc.setFontSize(18);
+        doc.text(s.title, MX, 28);
+        doc.setFillColor(217, 119, 6); doc.rect(MX, 32, 26, 1.4, 'F');
+
+        var y = 46;
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(11.5); doc.setTextColor(40, 52, 72);
+        s.bullets.forEach(function (b) {
+          doc.setFillColor(217, 119, 6);
+          doc.circle(MX + 2, y - 1.3, 1.1, 'F');
+          var lines = doc.splitTextToSize(b, CW - 8);
+          doc.text(lines, MX + 7, y);
+          y += lines.length * 6.5 + 5;
+        });
+      });
+
+      doc.save('implementacao-django-loja-roupas-ifms.pdf');
+    });
+  })();
+</script>
+</body>
+</html>

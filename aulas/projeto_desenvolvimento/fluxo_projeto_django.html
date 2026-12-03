@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fluxo de Desenvolvimento Django — IFMS · Professor Junior</title>
+<meta name="description" content="Diagrama didático passo a passo do fluxo de desenvolvimento no Django: Construindo uma aplicação (Projeto único vs Múltiplos Apps) e Criando um modelo vinculando Form, Admin, Template, View e URL.">
+<style>
+  /* ===================== TOKENS ===================== */
+  :root{
+    --bg:            #f4f6fb;
+    --surface:       #ffffff;
+    --surface-2:     #f8fafc;
+    --text:          #111a2b;
+    --muted:         #5b6b82;
+    --border:        #e2e8f2;
+    --brand:         #4f46e5;
+    --brand-2:       #0ea5e9;
+    --brand-soft:    rgba(79,70,229,.10);
+    --green:         #15803d;
+    --green-soft:    rgba(21,128,61,.11);
+    --amber:         #d97706;
+    --amber-soft:    rgba(217,119,6,.12);
+    --rose:          #e11d48;
+    --rose-soft:     rgba(225,29,72,.10);
+    --code-bg:       #0f172a;
+    --code-text:     #e2e8f0;
+    --shadow:        0 1px 2px rgba(16,24,40,.04), 0 8px 24px rgba(16,24,40,.06);
+    --radius:        18px;
+  }
+  html[data-theme="dark"]{
+    --bg:            #0b1020;
+    --surface:       #141c33;
+    --surface-2:     #10172b;
+    --text:          #e8edf9;
+    --muted:         #9aa9c4;
+    --border:        #26314f;
+    --brand:         #8b8cf7;
+    --brand-2:       #38bdf8;
+    --brand-soft:    rgba(139,140,247,.16);
+    --green:         #4ade80;
+    --green-soft:    rgba(74,222,128,.14);
+    --amber:         #fbbf24;
+    --amber-soft:    rgba(251,191,36,.14);
+    --rose:          #fb7185;
+    --rose-soft:     rgba(251,113,133,.14);
+    --code-bg:       #080c18;
+    --code-text:     #e2e8f0;
+    --shadow:        0 1px 2px rgba(0,0,0,.45), 0 8px 24px rgba(0,0,0,.35);
+  }
+
+  /* ===================== BASE ===================== */
+  *,*::before,*::after{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; overflow-x:hidden; }
+  body{
+    margin:0;
+    overflow-x:hidden;
+    font-family:"Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    color:var(--text);
+    background:
+      radial-gradient(920px 520px at 88% -10%, var(--brand-soft), transparent 60%),
+      radial-gradient(720px 420px at -10% 8%, rgba(14,165,233,.10), transparent 60%),
+      var(--bg);
+    background-attachment:fixed;
+    line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+    transition:background-color .3s ease, color .3s ease;
+    display:flex;
+    flex-direction:column;
+    min-height:100vh;
+  }
+  .container{
+    width:min(1180px, 100% - clamp(1.25rem, 4vw, 2.5rem));
+    margin-inline:auto;
+  }
+  a{ color:inherit; text-decoration:none; }
+  h1,h2,h3,h4{ letter-spacing:-.02em; }
+
+  /* ===================== TOPBAR ===================== */
+  .topbar{
+    position:sticky; top:0; z-index:60;
+    background:color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--border);
+  }
+  .topbar-inner{
+    display:flex; align-items:center; justify-content:space-between; gap:.6rem;
+    padding:.6rem 0;
+  }
+  .brand{
+    display:inline-flex; align-items:center; gap:.55rem;
+    font-weight:750; font-size:clamp(.88rem, 2.2vw, .96rem);
+    min-width:0;
+  }
+  .brand span:last-child{
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
+  .brand-mark{
+    display:grid; place-items:center; width:36px; height:36px; border-radius:11px;
+    background:linear-gradient(135deg, var(--brand), var(--brand-2));
+    color:#fff; font-size:.86rem; font-weight:800;
+    box-shadow:0 8px 20px rgba(79,70,229,.32);
+    flex:0 0 auto;
+  }
+  .topbar-actions{ display:flex; align-items:center; gap:.42rem; flex-shrink:0; }
+
+  .nav-link{
+    padding:.44rem .72rem; border-radius:10px; font-size:.82rem; font-weight:600;
+    color:var(--muted); transition:background-color .2s, color .2s; white-space:nowrap;
+  }
+  .nav-link:hover{ background:var(--brand-soft); color:var(--brand); }
+  @media (max-width:880px){ .nav-link{ display:none; } }
+
+  .icon-btn{
+    display:grid; place-items:center;
+    width:40px; height:40px; border-radius:11px; flex:0 0 auto;
+    border:1px solid var(--border); background:var(--surface); color:var(--muted);
+    cursor:pointer; transition:border-color .2s, color .2s, transform .2s;
+  }
+  .icon-btn:hover{ color:var(--brand); border-color:var(--brand); transform:translateY(-1px); }
+  .icon-btn svg{ width:18px; height:18px; }
+
+  .icon-moon{ display:none; }
+  html[data-theme="dark"] .icon-moon{ display:block; }
+  html[data-theme="dark"] .icon-sun{ display:none; }
+  #fs-btn .icon-collapse{ display:none; }
+  #fs-btn.is-fs .icon-collapse{ display:block; }
+  #fs-btn.is-fs .icon-expand{ display:none; }
+
+  .action-btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:.42rem;
+    min-height:40px; padding:.5rem .85rem; border-radius:11px; border:0;
+    background:linear-gradient(135deg, var(--brand), var(--brand-2));
+    color:#fff; font-weight:700; font-size:.82rem; font-family:inherit;
+    cursor:pointer; box-shadow:0 8px 18px rgba(79,70,229,.28);
+    transition:transform .2s, box-shadow .2s; white-space:nowrap;
+  }
+  .action-btn:hover{ transform:translateY(-1px); box-shadow:0 12px 24px rgba(79,70,229,.38); }
+  .action-btn svg{ width:16px; height:16px; flex:0 0 auto; }
+  @media (max-width:560px){
+    .action-btn{ padding:.5rem .65rem; }
+    .action-btn span{ display:none; }
+    #fs-btn{ display:none; }
+  }
+
+  /* ===================== HERO ===================== */
+  .hero{ padding:clamp(1.6rem, 4.2vw, 2.8rem) 0 clamp(1.1rem, 2.5vw, 1.5rem); }
+  .eyebrow{
+    display:inline-block; padding:.36rem .82rem; border-radius:999px;
+    background:var(--brand-soft); color:var(--brand);
+    font-size:clamp(.68rem, 1.8vw, .75rem); font-weight:800;
+    letter-spacing:.08em; text-transform:uppercase;
+  }
+  .hero h1{
+    margin:.7rem 0 .65rem;
+    font-size:clamp(1.85rem, 4.8vw, 2.95rem);
+    line-height:1.12; font-weight:850;
+  }
+  .grad{
+    background:linear-gradient(115deg, var(--brand), var(--brand-2));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .lead{
+    max-width:75ch; margin:0;
+    font-size:clamp(.95rem, 1.5vw, 1.05rem); color:var(--muted);
+  }
+
+  /* ===================== SISTEMA DE 2 ABAS (TABS) ===================== */
+  .tabs-wrapper{
+    margin-top:1.4rem;
+    margin-bottom:1.2rem;
+  }
+  .tablist{
+    display:grid;
+    grid-template-columns:repeat(2, minmax(0, 1fr));
+    gap:.6rem;
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:16px;
+    padding:.48rem;
+    box-shadow:var(--shadow);
+  }
+  @media (max-width:740px){
+    .tablist{ grid-template-columns:minmax(0, 1fr); }
+  }
+  .tab-btn{
+    display:flex; align-items:center; justify-content:center; gap:.6rem;
+    min-height:50px; padding:.7rem 1.05rem; border-radius:12px;
+    border:1px solid transparent;
+    background:transparent; color:var(--muted);
+    font-family:inherit; font-size:.92rem; font-weight:750;
+    cursor:pointer; transition:all .2s ease;
+    text-align:center;
+  }
+  .tab-btn:hover{
+    background:var(--surface-2);
+    color:var(--text);
+  }
+  .tab-btn.active{
+    background:linear-gradient(135deg, var(--brand), var(--brand-2));
+    color:#fff;
+    box-shadow:0 8px 20px rgba(79,70,229,.28);
+  }
+  .tab-num{
+    display:inline-grid; place-items:center;
+    width:26px; height:26px; border-radius:8px;
+    background:rgba(255,255,255,.22);
+    font-size:.78rem; font-weight:800; flex:0 0 auto;
+  }
+  .tab-btn:not(.active) .tab-num{
+    background:var(--brand-soft);
+    color:var(--brand);
+  }
+
+  .tab-panel{ display:none; animation:fadeTab .28s ease; }
+  .tab-panel.active{ display:block; }
+  @keyframes fadeTab{
+    from{ opacity:0; transform:translateY(8px); }
+    to{ opacity:1; transform:none; }
+  }
+
+  /* ===================== PANELS & GRIDS ===================== */
+  .panel{
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--radius); box-shadow:var(--shadow);
+    padding:clamp(1rem, 2.5vw, 1.55rem);
+    min-width:0;
+  }
+  .panel + .panel{ margin-top:1.15rem; }
+  .panel h2{
+    margin:0 0 .45rem;
+    font-size:clamp(1.25rem, 2.6vw, 1.65rem);
+    font-weight:800;
+  }
+  .panel h2::after{
+    content:""; display:block; width:48px; height:4px; margin-top:.5rem; border-radius:999px;
+    background:linear-gradient(90deg, var(--brand), var(--brand-2));
+  }
+  .panel h3{
+    margin:0 0 .65rem;
+    font-size:clamp(1rem, 2vw, 1.12rem);
+    font-weight:750;
+  }
+  .panel p{ margin:0 0 .85rem; color:var(--muted); font-size:.94rem; }
+  .panel p:last-child{ margin-bottom:0; }
+
+  .grid-2{
+    display:grid; gap:1.1rem;
+    grid-template-columns:repeat(2, minmax(0, 1fr));
+    align-items:start;
+  }
+  .grid-3{
+    display:grid; gap:.95rem;
+    grid-template-columns:repeat(3, minmax(0, 1fr));
+    align-items:stretch;
+  }
+  @media (max-width:960px){
+    .grid-3{ grid-template-columns:repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width:860px){
+    .grid-2{ grid-template-columns:minmax(0, 1fr); }
+  }
+  @media (max-width:600px){
+    .grid-3{ grid-template-columns:minmax(0, 1fr); }
+  }
+
+  /* Cartões de Passo Didático */
+  .flow-card{
+    background:var(--surface-2); border:1px solid var(--border);
+    border-radius:14px; padding:1rem 1.05rem;
+    border-top:4px solid var(--brand);
+    display:flex; flex-direction:column; gap:.4rem;
+  }
+  .flow-card.is-green{ border-top-color:var(--green); }
+  .flow-card.is-amber{ border-top-color:var(--amber); }
+  .flow-card.is-sky{ border-top-color:var(--brand-2); }
+  .flow-card.is-rose{ border-top-color:var(--rose); }
+
+  .flow-step-tag{
+    display:inline-flex; align-items:center; align-self:flex-start;
+    padding:.18rem .58rem; border-radius:6px;
+    background:var(--brand-soft); color:var(--brand);
+    font-size:.72rem; font-weight:800; text-transform:uppercase; letter-spacing:.04em;
+  }
+  .is-green .flow-step-tag{ background:var(--green-soft); color:var(--green); }
+  .is-amber .flow-step-tag{ background:var(--amber-soft); color:var(--amber); }
+  .is-rose .flow-step-tag{ background:var(--rose-soft); color:var(--rose); }
+
+  .flow-card h4{ margin:0; font-size:.98rem; font-weight:800; color:var(--text); }
+  .flow-card p{ margin:0; font-size:.87rem; color:var(--muted); line-height:1.5; }
+
+  code{
+    font-family:"Consolas", "Fira Code", monospace;
+    font-size:.85em;
+    padding:.1rem .36rem;
+    border-radius:6px;
+    background:var(--brand-soft);
+    color:var(--brand);
+    word-break:break-word;
+  }
+
+  /* ===================== DIAGRAMAS SVG ===================== */
+  .diagram-wrap{
+    width:100%;
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+    border-radius:15px;
+    border:1px solid var(--border);
+    background:var(--surface-2);
+    padding:.85rem;
+    margin:.6rem 0 1rem;
+  }
+  .diagram-hint{
+    display:none;
+    font-size:.76rem; color:var(--muted); margin:0 0 .45rem; font-weight:600;
+  }
+  @media (max-width:780px){ .diagram-hint{ display:block; } }
+
+  .svg-diagram{ display:block; width:100%; height:auto; }
+  .svg-app{ min-width:780px; }
+  .svg-pipeline{ min-width:940px; }
+
+  .d-bg{ fill:var(--surface-2); }
+  .d-box{ fill:var(--surface); stroke:var(--border); stroke-width:1.7; }
+  .d-box-brand{ fill:var(--surface); stroke:var(--brand); stroke-width:2.1; }
+  .d-box-green{ fill:var(--surface); stroke:var(--green); stroke-width:2.1; }
+  .d-box-amber{ fill:var(--surface); stroke:var(--amber); stroke-width:2.1; stroke-dasharray:6 4; }
+  .d-hdr-brand{ fill:var(--brand); }
+  .d-hdr-sky{ fill:var(--brand-2); }
+  .d-hdr-green{ fill:var(--green); }
+  .d-hdr-amber{ fill:var(--amber); }
+  .d-hdr-rose{ fill:var(--rose); }
+  .d-soft{ fill:var(--brand-soft); }
+  .d-soft-green{ fill:var(--green-soft); }
+  .d-soft-amber{ fill:var(--amber-soft); }
+  .d-line{ stroke:var(--brand); stroke-width:2.2; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+  .d-line-green{ stroke:var(--green); stroke-width:2.2; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+  .d-line-amber{ stroke:var(--amber); stroke-width:2; stroke-dasharray:5 4; fill:none; stroke-linecap:round; }
+  .t-title{ fill:var(--text); font:800 13px "Segoe UI",system-ui,sans-serif; }
+  .t-bold{ fill:var(--text); font:700 11.5px "Segoe UI",system-ui,sans-serif; }
+  .t-muted{ fill:var(--muted); font:600 10px "Segoe UI",system-ui,sans-serif; }
+  .t-wh{ fill:#fff; font:700 11px "Segoe UI",system-ui,sans-serif; }
+  .t-wh-sm{ fill:#fff; font:600 9.5px "Segoe UI",system-ui,sans-serif; }
+  .t-code{ fill:var(--brand); font:700 10px "Consolas",monospace; }
+  .t-amber{ fill:var(--amber); font:800 10px "Segoe UI",system-ui,sans-serif; }
+  .t-green{ fill:var(--green); font:800 10px "Segoe UI",system-ui,sans-serif; }
+
+  /* ===================== BLOCOS DE CÓDIGO ===================== */
+  .code-card{
+    background:var(--code-bg);
+    color:var(--code-text);
+    border-radius:14px;
+    overflow:hidden;
+    border:1px solid #1e293b;
+    margin-top:.65rem;
+    max-width:100%;
+  }
+  .code-head{
+    display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.4rem;
+    padding:.5rem .85rem;
+    background:#1e293b;
+    font-size:.76rem; font-weight:700; color:#94a3b8;
+    font-family:"Consolas", monospace;
+  }
+  .copy-btn{
+    border:1px solid #334155; background:#0f172a; color:#cbd5e1;
+    padding:.26rem .65rem; border-radius:7px; font-size:.72rem; font-weight:600;
+    cursor:pointer; font-family:inherit; transition:all .15s;
+  }
+  .copy-btn:hover{ border-color:#38bdf8; color:#38bdf8; }
+  pre{
+    margin:0; padding:.9rem 1rem;
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+    font-family:"Consolas", "Fira Code", monospace;
+    font-size:clamp(.75rem, 1.3vw, .82rem);
+    line-height:1.56; color:#e2e8f0;
+  }
+  .c-com{ color:#64748b; font-style:italic; }
+  .c-kw{ color:#38bdf8; font-weight:600; }
+  .c-str{ color:#4ade80; }
+  .c-fn{ color:#fbbf24; }
+  .c-dec{ color:#c084fc; }
+  .c-tag{ color:#f472b6; }
+
+  /* Notas destaque */
+  .note{
+    border-left:4px solid var(--green);
+    background:var(--green-soft);
+    padding:.85rem 1rem; border-radius:0 12px 12px 0;
+    font-size:.89rem; color:var(--text);
+    margin-top:1rem;
+  }
+  .note strong{ color:var(--green); }
+
+  /* Navegação entre abas no rodapé */
+  .tab-nav-footer{
+    display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.6rem;
+    margin-top:1.3rem; padding-top:1rem; border-top:1px solid var(--border);
+  }
+  .btn-step{
+    display:inline-flex; align-items:center; gap:.45rem;
+    min-height:42px; padding:.58rem 1.05rem; border-radius:11px;
+    border:1px solid var(--border); background:var(--surface-2); color:var(--text);
+    font-family:inherit; font-size:.85rem; font-weight:700; cursor:pointer;
+    transition:all .18s;
+  }
+  .btn-step:hover{ border-color:var(--brand); color:var(--brand); transform:translateY(-1px); }
+  .btn-step.next{
+    background:linear-gradient(135deg, var(--brand), var(--brand-2));
+    color:#fff; border:0;
+  }
+  .btn-step.next:hover{ color:#fff; box-shadow:0 8px 20px rgba(79,70,229,.3); }
+
+  /* Footer */
+  .footer{ margin-top:auto; border-top:1px solid var(--border); padding:1.5rem 0 2rem; color:var(--muted); font-size:.84rem; }
+  .footer-inner{ display:flex; flex-wrap:wrap; gap:.6rem 1.5rem; align-items:center; justify-content:space-between; }
+</style>
+</head>
+<body>
+
+<!-- ===================== TOPBAR ===================== -->
+<nav class="topbar">
+  <div class="container topbar-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">FL</span>
+      <span>Fluxo de Desenvolvimento · IFMS</span>
+    </a>
+
+    <div class="topbar-actions">
+      <a class="nav-link" href="index.html">← Trilha Principal</a>
+      <a class="nav-link" href="implementacao.html">Models &amp; Admin</a>
+      <a class="nav-link" href="views.html">Views &amp; CRUD</a>
+
+      <button id="fs-btn" class="icon-btn" type="button" aria-label="Tela cheia" title="Tela cheia">
+        <svg class="icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+        <svg class="icon-collapse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3v3a2 2 0 0 1-2 2H3M16 3v3a2 2 0 0 0 2 2h3M8 21v-3a2 2 0 0 0-2-2H3M16 21v-3a2 2 0 0 1 2-2h3"/></svg>
+      </button>
+
+      <button id="pdf-btn" class="action-btn" type="button" title="Exportar mapa de fluxo em PDF">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 15h6M9 11h3"/></svg>
+        <span>Exportar PDF</span>
+      </button>
+
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="Alternar tema">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- ===================== HERO ===================== -->
+<header class="hero">
+  <div class="container">
+    <span class="eyebrow">Mapa Didático de Engenharia · Django MVT</span>
+    <h1>Fluxo de Desenvolvimento no <span class="grad">Django</span></h1>
+    <p class="lead">
+      Visualize de forma clara e sequencial como um sistema Django é estruturado: desde a criação única do
+      <strong>Projeto</strong> e múltiplas <strong>Aplicações (Apps)</strong> até o ciclo completo de construção
+      de uma funcionalidade (<strong>Model → Form → Admin [opcional] → Template HTML → View → URL</strong>).
+    </p>
+
+    <!-- NAVEGAÇÃO POR ABAS -->
+    <div class="tabs-wrapper">
+      <div class="tablist" role="tablist" aria-label="Fluxos de Desenvolvimento Django">
+        <button class="tab-btn active" role="tab" aria-selected="true" aria-controls="panel-app" id="tab-app" type="button">
+          <span class="tab-num">1</span>
+          <span>Construindo uma aplicação</span>
+        </button>
+
+        <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-pipeline" id="tab-pipeline" type="button">
+          <span class="tab-num">2</span>
+          <span>Criando um modelo e vinculando todos os passos</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main style="padding-bottom:2.5rem;">
+  <div class="container">
+
+    <!-- =========================================================================
+         ABA 1: CONSTRUINDO UMA APLICAÇÃO (1 PROJETO -> N APPS -> SETTINGS.PY)
+         ========================================================================= -->
+    <section class="tab-panel active" id="panel-app" role="tabpanel" aria-labelledby="tab-app">
+      <div class="panel">
+        <h2>1. Construindo uma Aplicação: Projeto Único × Múltiplos Apps</h2>
+        <p>
+          Uma das regras fundamentais da arquitetura Django é compreender a diferença entre <strong>Projeto</strong> e <strong>Aplicação (App)</strong>:
+          o comando <code>startproject</code> é executado <strong>uma única vez</strong> para criar o núcleo de configuração global,
+          enquanto o comando <code>startapp</code> pode ser executado <strong>quantas vezes forem necessárias</strong> para modularizar cada área do sistema,
+          registrando cada nova aplicação em <code>INSTALLED_APPS</code> no <code>settings.py</code>.
+        </p>
+
+        <!-- DIAGRAMA SVG: 1 PROJETO -> MÚLTIPLOS APPS -> SETTINGS.PY -->
+        <p class="diagram-hint">↔ Arraste horizontalmente para visualizar todo o diagrama.</p>
+        <div class="diagram-wrap">
+          <svg class="svg-diagram svg-app" viewBox="0 0 920 330" role="img" aria-label="Diagrama mostrando projeto criado uma única vez e múltiplas aplicações registradas no settings.py">
+            <defs>
+              <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M1 1 L9 5 L1 9" fill="none" stroke="#4f46e5" stroke-width="2" stroke-linecap="round"/>
+              </marker>
+              <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M1 1 L9 5 L1 9" fill="none" stroke="#15803d" stroke-width="2" stroke-linecap="round"/>
+              </marker>
+            </defs>
+
+            <rect x="4" y="4" width="912" height="322" rx="14" class="d-bg"/>
+
+            <!-- ETAPA 1: PROJETO (CRIADO UMA ÚNICA VEZ) -->
+            <rect x="20" y="34" width="245" height="260" rx="13" class="d-box-brand"/>
+            <rect x="20" y="34" width="245" height="34" rx="11" class="d-hdr-brand"/>
+            <text class="t-wh" x="142" y="55" text-anchor="middle">1. PROJETO (CRIADO 1 ÚNICA VEZ)</text>
+
+            <rect x="36" y="82" width="213" height="34" rx="8" class="d-soft"/>
+            <text class="t-code" x="142" y="103" text-anchor="middle">django-admin startproject loja_roupas .</text>
+
+            <text class="t-bold" x="38" y="138">Contêiner Global do Sistema:</text>
+            <text class="t-muted" x="38" y="156">• manage.py (CLI administrativa)</text>
+            <text class="t-muted" x="38" y="173">• settings.py (Configurações centrais)</text>
+            <text class="t-muted" x="38" y="190">• urls.py (Tabela de rotas raiz)</text>
+            <text class="t-muted" x="38" y="207">• wsgi.py / asgi.py (Servidor web)</text>
+
+            <rect x="36" y="226" width="213" height="52" rx="9" class="d-soft-amber"/>
+            <text class="t-amber" x="142" y="246" text-anchor="middle">REGRA DE ARQUITETURA</text>
+            <text class="t-muted" x="142" y="262" text-anchor="middle">Não se cria outro startproject</text>
+            <text class="t-muted" x="142" y="274" text-anchor="middle">para novas funcionalidades!</text>
+
+            <!-- SETAS DO PROJETO PARA OS MÚLTIPLOS APPS -->
+            <path d="M265 110 H322 V66 H348" class="d-line-green" marker-end="url(#arr-g)"/>
+            <path d="M265 164 H348" class="d-line-green" marker-end="url(#arr-g)"/>
+            <path d="M265 218 H322 V262 H348" class="d-line-green" marker-end="url(#arr-g)"/>
+
+            <!-- ETAPA 2: MÚLTIPLAS APLICAÇÕES (startapp) -->
+            <!-- App 1 -->
+            <rect x="352" y="24" width="248" height="84" rx="11" class="d-box-green"/>
+            <rect x="352" y="24" width="248" height="24" rx="9" class="d-hdr-green"/>
+            <text class="t-wh" x="476" y="40" text-anchor="middle">App 1: roupas (Catálogo &amp; Estoque)</text>
+            <text class="t-code" x="476" y="65" text-anchor="middle">python manage.py startapp roupas</text>
+            <text class="t-muted" x="476" y="83" text-anchor="middle">models.py · forms.py · views.py · urls.py</text>
+            <text class="t-muted" x="476" y="97" text-anchor="middle">templates/roupas/</text>
+
+            <!-- App 2 -->
+            <rect x="352" y="122" width="248" height="84" rx="11" class="d-box-green"/>
+            <rect x="352" y="122" width="248" height="24" rx="9" class="d-hdr-sky"/>
+            <text class="t-wh" x="476" y="138" text-anchor="middle">App 2: clientes (Cadastro &amp; Remoto)</text>
+            <text class="t-code" x="476" y="163" text-anchor="middle">python manage.py startapp clientes</text>
+            <text class="t-muted" x="476" y="181" text-anchor="middle">models.py · forms.py · views.py · urls.py</text>
+            <text class="t-muted" x="476" y="195" text-anchor="middle">templates/clientes/</text>
+
+            <!-- App N -->
+            <rect x="352" y="220" width="248" height="84" rx="11" class="d-box-green"/>
+            <rect x="352" y="220" width="248" height="24" rx="9" class="d-hdr-amber"/>
+            <text class="t-wh" x="476" y="236" text-anchor="middle">App N: vendas (PDV &amp; Caixa)</text>
+            <text class="t-code" x="476" y="261" text-anchor="middle">python manage.py startapp vendas</text>
+            <text class="t-muted" x="476" y="279" text-anchor="middle">models.py · forms.py · views.py · urls.py</text>
+            <text class="t-muted" x="476" y="293" text-anchor="middle">templates/vendas/</text>
+
+            <!-- SETAS DOS APPS PARA O SETTINGS.PY -->
+            <path d="M600 66 H635 V125 H662" class="d-line" marker-end="url(#arr-b)"/>
+            <path d="M600 164 H662" class="d-line" marker-end="url(#arr-b)"/>
+            <path d="M600 262 H635 V205 H662" class="d-line" marker-end="url(#arr-b)"/>
+
+            <!-- ETAPA 3: REGISTRO NO SETTINGS.PY -->
+            <rect x="666" y="42" width="234" height="244" rx="13" class="d-box-brand"/>
+            <rect x="666" y="42" width="234" height="32" rx="11" class="d-hdr-brand"/>
+            <text class="t-wh" x="783" y="62" text-anchor="middle">3. CONFIGURAÇÃO EM settings.py</text>
+
+            <text class="t-bold" x="682" y="95">INSTALLED_APPS = [</text>
+            <text class="t-muted" x="692" y="113">'django.contrib.admin',</text>
+            <text class="t-muted" x="692" y="129">'django.contrib.auth',</text>
+            <text class="t-muted" x="692" y="145">...</text>
+            <text class="t-green" x="692" y="165">'roupas',      # App 1 ativo</text>
+            <text class="t-green" x="692" y="182">'clientes',    # App 2 ativo</text>
+            <text class="t-green" x="692" y="199">'vendas',      # App N ativo</text>
+            <text class="t-bold" x="682" y="217">]</text>
+
+            <rect x="680" y="230" width="206" height="44" rx="8" class="d-soft-green"/>
+            <text class="t-green" x="783" y="248" text-anchor="middle">✓ Apps Reconhecidos pelo Django</text>
+            <text class="t-muted" x="783" y="263" text-anchor="middle">Habilita migrations, templates e admin</text>
+          </svg>
+        </div>
+
+        <div class="grid-2">
+          <div class="code-card">
+            <div class="code-head">
+              <span>Terminal · Criando 1 Projeto e Múltiplas Aplicações</span>
+              <button class="copy-btn" type="button" data-copy="code-multi-app">Copiar</button>
+            </div>
+            <pre id="code-multi-app"><span class="c-com"># 1. O PROJETO é criado UMA ÚNICA VEZ:</span>
+django-admin startproject loja_roupas .
+
+<span class="c-com"># 2. Podemos criar VÁRIAS APLICAÇÕES modulares conforme o domínio:</span>
+python manage.py startapp roupas
+python manage.py startapp clientes
+python manage.py startapp vendas</pre>
+          </div>
+
+          <div class="code-card">
+            <div class="code-head">
+              <span>loja_roupas/settings.py · Registrando todas as aplicações</span>
+              <button class="copy-btn" type="button" data-copy="code-reg-apps">Copiar</button>
+            </div>
+            <pre id="code-reg-apps">INSTALLED_APPS = [
+    <span class="c-str">'django.contrib.admin'</span>,
+    <span class="c-str">'django.contrib.auth'</span>,
+    <span class="c-str">'django.contrib.contenttypes'</span>,
+    <span class="c-str">'django.contrib.sessions'</span>,
+    <span class="c-str">'django.contrib.messages'</span>,
+    <span class="c-str">'django.contrib.staticfiles'</span>,
+    <span class="c-com"># Cada aplicação criada com startapp deve ser registrada aqui:</span>
+    <span class="c-str">'roupas'</span>,
+    <span class="c-str">'clientes'</span>,
+    <span class="c-str">'vendas'</span>,
+]</pre>
+          </div>
+        </div>
+
+        <div class="note">
+          <strong>Por que dividir em múltiplas aplicações?</strong> Se amanhã você precisar reaproveitar o módulo de
+          <code>clientes</code> ou <code>estoque</code> em outro sistema da empresa, basta copiar a pasta do app e adicioná-lo
+          no <code>INSTALLED_APPS</code> do novo projeto.
+        </div>
+
+        <div class="tab-nav-footer">
+          <span></span>
+          <button class="btn-step next" type="button" data-goto="tab-pipeline">Próxima Aba: Criando um modelo e vinculando todos os passos →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         ABA 2: CRIANDO UM MODELO E VINCULANDO TODOS OS PASSOS
+         ========================================================================= -->
+    <section class="tab-panel" id="panel-pipeline" role="tabpanel" aria-labelledby="tab-pipeline">
+      <div class="panel">
+        <h2>2. Criando um Modelo e Vinculando Todos os Passos</h2>
+        <p>
+          Sempre que precisamos construir uma nova funcionalidade dentro de uma aplicação (por exemplo, o cadastro e listagem de
+          <strong>Roupas</strong> no app <code>roupas</code>), seguimos um fluxo lógico encadeado de <strong>6 etapas</strong>:
+          partimos da definição do <strong>Model</strong>, criamos o <strong>Form</strong>, decidimos se desejamos
+          <strong>anexar ou não ao Admin</strong>, construímos a <strong>página HTML (Template)</strong>, escrevemos a
+          <strong>View</strong> e finalizamos conectando tudo na <strong>URL</strong>.
+        </p>
+
+        <!-- DIAGRAMA COMPLETO DO PIPELINE DE 6 PASSOS -->
+        <p class="diagram-hint">↔ Arraste horizontalmente para acompanhar todas as 6 etapas conectadas.</p>
+        <div class="diagram-wrap">
+          <svg class="svg-diagram svg-pipeline" viewBox="0 0 1060 390" role="img" aria-label="Diagrama de fluxo passo a passo: Model -> Form -> Admin (opcional) -> Página HTML -> View -> URL">
+            <defs>
+              <marker id="p-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+                <path d="M1 1 L9 5 L1 9" fill="none" stroke="#4f46e5" stroke-width="2" stroke-linecap="round"/>
+              </marker>
+              <marker id="p-arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+                <path d="M1 1 L9 5 L1 9" fill="none" stroke="#15803d" stroke-width="2" stroke-linecap="round"/>
+              </marker>
+              <marker id="p-arr-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+                <path d="M1 1 L9 5 L1 9" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round"/>
+              </marker>
+            </defs>
+
+            <rect x="4" y="4" width="1052" height="382" rx="14" class="d-bg"/>
+
+            <!-- ==================== PASSO 1: MODEL ==================== -->
+            <rect x="20" y="32" width="215" height="126" rx="12" class="d-box-brand"/>
+            <rect x="20" y="32" width="215" height="28" rx="10" class="d-hdr-brand"/>
+            <text class="t-wh" x="127" y="50" text-anchor="middle">PASSO 1 · MODEL (models.py)</text>
+            <text class="t-bold" x="127" y="78" text-anchor="middle">Define a Tabela no Banco</text>
+            <text class="t-muted" x="127" y="96" text-anchor="middle">class Roupa(models.Model):</text>
+            <text class="t-muted" x="127" y="111" text-anchor="middle">categoria, tamanho, cor, estoque</text>
+            <text class="t-code" x="127" y="131" text-anchor="middle">makemigrations &amp;&amp; migrate</text>
+
+            <!-- Seta Passo 1 -> Passo 2 -->
+            <path d="M235 95 H282" class="d-line" marker-end="url(#p-arr)"/>
+
+            <!-- ==================== PASSO 2: FORM ==================== -->
+            <rect x="286" y="32" width="215" height="126" rx="12" class="d-box-brand"/>
+            <rect x="286" y="32" width="215" height="28" rx="10" class="d-hdr-sky"/>
+            <text class="t-wh" x="393" y="50" text-anchor="middle">PASSO 2 · FORM (forms.py)</text>
+            <text class="t-bold" x="393" y="78" text-anchor="middle">Cria Formulário e Validação</text>
+            <text class="t-muted" x="393" y="96" text-anchor="middle">class RoupaForm(forms.ModelForm):</text>
+            <text class="t-muted" x="393" y="111" text-anchor="middle">Meta: model = Roupa</text>
+            <text class="t-code" x="393" y="131" text-anchor="middle">fields = [...] / widgets</text>
+
+            <!-- Seta Passo 2 -> Decisão Passo 3 (Admin Opcional) -->
+            <path d="M501 95 H556" class="d-line" marker-end="url(#p-arr)"/>
+
+            <!-- ==================== PASSO 3: DECISÃO ADMIN (OPCIONAL) ==================== -->
+            <!-- Losango de decisão -->
+            <polygon points="635,36 712,95 635,154 558,95" class="d-box-amber"/>
+            <text class="t-amber" x="635" y="88" text-anchor="middle">PASSO 3 · ADMIN</text>
+            <text class="t-bold" x="635" y="102" text-anchor="middle">Anexar ao</text>
+            <text class="t-bold" x="635" y="115" text-anchor="middle">admin.py?</text>
+
+            <!-- Ramo SIM (para direita/cima -> Caixa Admin) -->
+            <path d="M712 95 H780" class="d-line-amber" marker-end="url(#p-arr-a)"/>
+            <text class="t-amber" x="745" y="87" text-anchor="middle">SIM (Opcional)</text>
+
+            <rect x="784" y="42" width="250" height="106" rx="12" class="d-box-amber"/>
+            <rect x="784" y="42" width="250" height="26" rx="10" class="d-hdr-amber"/>
+            <text class="t-wh" x="909" y="59" text-anchor="middle">ADMIN (admin.py)</text>
+            <text class="t-bold" x="909" y="85" text-anchor="middle">@admin.register(Roupa)</text>
+            <text class="t-muted" x="909" y="102" text-anchor="middle">Libera CRUD rápido em /admin/</text>
+            <text class="t-muted" x="909" y="118" text-anchor="middle">(Se NÃO anexar, segue o fluxo normal)</text>
+
+            <!-- Seta de continuação do Passo 3 (NÃO ou após SIM) descendo para o Passo 4 -->
+            <path d="M635 154 V192 H127 V224" class="d-line" marker-end="url(#p-arr)"/>
+            <text class="t-muted" x="395" y="185" text-anchor="middle">Segue para a interface do usuário (independente de anexar ou não ao Admin)</text>
+
+            <!-- ==================== PASSO 4: PÁGINA HTML (TEMPLATE) ==================== -->
+            <rect x="20" y="228" width="265" height="134" rx="12" class="d-box-green"/>
+            <rect x="20" y="228" width="265" height="28" rx="10" class="d-hdr-green"/>
+            <text class="t-wh" x="152" y="246" text-anchor="middle">PASSO 4 · PÁGINA HTML (Template)</text>
+            <text class="t-bold" x="152" y="274" text-anchor="middle">templates/roupas/form_roupa.html</text>
+            <text class="t-muted" x="152" y="292" text-anchor="middle">{% extends 'base.html' %}</text>
+            <text class="t-muted" x="152" y="308" text-anchor="middle">&lt;form method="post"&gt; {% csrf_token %}</text>
+            <text class="t-code" x="152" y="328" text-anchor="middle">Renderiza {{ form.as_p }} ou {{ lista }}</text>
+
+            <!-- Seta Passo 4 -> Passo 5 -->
+            <path d="M285 295 H376" class="d-line-green" marker-end="url(#p-arr-g)"/>
+            <text class="t-green" x="330" y="286" text-anchor="middle">render()</text>
+
+            <!-- ==================== PASSO 5: VIEW ==================== -->
+            <rect x="380" y="228" width="290" height="134" rx="12" class="d-box-brand"/>
+            <rect x="380" y="228" width="290" height="28" rx="10" class="d-hdr-brand"/>
+            <text class="t-wh" x="525" y="246" text-anchor="middle">PASSO 5 · VIEW (views.py)</text>
+            <text class="t-bold" x="525" y="274" text-anchor="middle">Orquestra Model + Form + Template</text>
+            <text class="t-muted" x="525" y="292" text-anchor="middle">def cadastrar_roupa(request):</text>
+            <text class="t-muted" x="525" y="308" text-anchor="middle">Valida POST (form.is_valid() → form.save())</text>
+            <text class="t-code" x="525" y="328" text-anchor="middle">Retorna render(request, 'roupas/form.html')</text>
+
+            <!-- Seta Passo 5 -> Passo 6 -->
+            <path d="M670 295 H764" class="d-line" marker-end="url(#p-arr)"/>
+            <text class="t-code" x="717" y="286" text-anchor="middle">aponta</text>
+
+            <!-- ==================== PASSO 6: URL (FINALIZAÇÃO) ==================== -->
+            <rect x="768" y="228" width="268" height="134" rx="12" class="d-box-brand"/>
+            <rect x="768" y="228" width="268" height="28" rx="10" class="d-hdr-rose"/>
+            <text class="t-wh" x="902" y="246" text-anchor="middle">PASSO 6 · URL (urls.py) · FIM</text>
+            <text class="t-bold" x="902" y="274" text-anchor="middle">Publica a Rota para o Navegador</text>
+            <text class="t-muted" x="902" y="292" text-anchor="middle">path('nova/', views.cadastrar_roupa,</text>
+            <text class="t-muted" x="902" y="308" text-anchor="middle">     name='cadastrar_roupa')</text>
+            <text class="t-code" x="902" y="328" text-anchor="middle">Conectada ao urls.py raiz via include()</text>
+          </svg>
+        </div>
+
+        <!-- RESUMO DOS 6 PASSOS EM CARDS -->
+        <div class="grid-3">
+          <div class="flow-card">
+            <span class="flow-step-tag">Passo 1 · models.py</span>
+            <h4>Criar o Modelo</h4>
+            <p>Define os campos e tipos da tabela no banco de dados. Em seguida, gera e aplica as migrações com <code>makemigrations</code> e <code>migrate</code>.</p>
+          </div>
+
+          <div class="flow-card is-sky">
+            <span class="flow-step-tag">Passo 2 · forms.py</span>
+            <h4>Criar o Form</h4>
+            <p>Cria uma classe <code>ModelForm</code> vinculada ao modelo criado no Passo 1, definindo quais campos o usuário preencherá e suas validações.</p>
+          </div>
+
+          <div class="flow-card is-amber">
+            <span class="flow-step-tag">Passo 3 · admin.py (Opcional)</span>
+            <h4>Anexar ou Não ao Admin</h4>
+            <p>Decisão opcional: se registrar no <code>admin.py</code>, ganha uma tela administrativa pronta em <code>/admin/</code>; se não anexar, o fluxo segue normalmente para o HTML.</p>
+          </div>
+
+          <div class="flow-card is-green">
+            <span class="flow-step-tag">Passo 4 · templates/</span>
+            <h4>Criar a Página HTML</h4>
+            <p>Cria o template HTML dentro de <code>templates/app/</code> herdando <code>base.html</code> e exibindo o formulário (<code>{{ form }}</code>) ou listagem.</p>
+          </div>
+
+          <div class="flow-card">
+            <span class="flow-step-tag">Passo 5 · views.py</span>
+            <h4>Criar a View</h4>
+            <p>Escreve a função Python que recebe a requisição HTTP, instancia o <code>Form</code> ou consulta o <code>Model</code> e renderiza a página HTML do Passo 4.</p>
+          </div>
+
+          <div class="flow-card is-rose">
+            <span class="flow-step-tag">Passo 6 · urls.py (Final)</span>
+            <h4>Criar a URL</h4>
+            <p>Associa um endereço web (ex.: <code>roupas/nova/</code>) à <code>View</code> do Passo 5, tornando a funcionalidade acessível pelo navegador.</p>
+          </div>
+        </div>
+
+        <!-- EXEMPLO COMPLETO VINCULANDO OS 6 ARQUIVOS -->
+        <div class="grid-2" style="margin-top:1.15rem;">
+          <div>
+            <h3>Passos 1, 2 e 3 (Dados, Formulário e Admin Opcional)</h3>
+            <div class="code-card">
+              <div class="code-head">
+                <span>1. roupas/models.py → 2. forms.py → 3. admin.py</span>
+                <button class="copy-btn" type="button" data-copy="code-pipe-123">Copiar</button>
+              </div>
+              <pre id="code-pipe-123"><span class="c-com"># PASSO 1: roupas/models.py</span>
+<span class="c-kw">from</span> django.db <span class="c-kw">import</span> models
+
+<span class="c-kw">class</span> <span class="c-fn">Roupa</span>(models.Model):
+    descricao = models.CharField(max_length=150)
+    tamanho = models.CharField(max_length=10)
+    cor = models.CharField(max_length=40)
+    preco_venda = models.DecimalField(max_digits=10, decimal_places=2)
+
+<span class="c-com"># PASSO 2: roupas/forms.py (vinculado ao Model Roupa)</span>
+<span class="c-kw">from</span> django <span class="c-kw">import</span> forms
+<span class="c-kw">from</span> .models <span class="c-kw">import</span> Roupa
+
+<span class="c-kw">class</span> <span class="c-fn">RoupaForm</span>(forms.ModelForm):
+    <span class="c-kw">class</span> <span class="c-fn">Meta</span>:
+        model = Roupa
+        fields = [<span class="c-str">'descricao'</span>, <span class="c-str">'tamanho'</span>, <span class="c-str">'cor'</span>, <span class="c-str">'preco_venda'</span>]
+
+<span class="c-com"># PASSO 3 (OPCIONAL): roupas/admin.py</span>
+<span class="c-kw">from</span> django.contrib <span class="c-kw">import</span> admin
+<span class="c-kw">from</span> .models <span class="c-kw">import</span> Roupa
+
+admin.site.register(Roupa)  <span class="c-com"># Pode anexar ou omitir esta linha</span></pre>
+            </div>
+          </div>
+
+          <div>
+            <h3>Passos 4, 5 e 6 (HTML, View e URL Final)</h3>
+            <div class="code-card">
+              <div class="code-head">
+                <span>4. form_roupa.html → 5. views.py → 6. urls.py</span>
+                <button class="copy-btn" type="button" data-copy="code-pipe-456">Copiar</button>
+              </div>
+              <pre id="code-pipe-456"><span class="c-com">&lt;!-- PASSO 4: roupas/templates/roupas/form_roupa.html --&gt;</span>
+<span class="c-tag">{% extends 'base.html' %}</span>
+<span class="c-tag">{% block content %}</span>
+  &lt;form method="post"&gt;<span class="c-tag">{% csrf_token %}</span> {{ form.as_p }} &lt;button&gt;Salvar&lt;/button&gt;&lt;/form&gt;
+<span class="c-tag">{% endblock %}</span>
+
+<span class="c-com"># PASSO 5: roupas/views.py (une Form + HTML)</span>
+<span class="c-kw">from</span> django.shortcuts <span class="c-kw">import</span> render, redirect
+<span class="c-kw">from</span> .forms <span class="c-kw">import</span> RoupaForm
+
+<span class="c-kw">def</span> <span class="c-fn">cadastrar_roupa</span>(request):
+    form = RoupaForm(request.POST <span class="c-kw">or None</span>)
+    <span class="c-kw">if</span> form.is_valid():
+        form.save()
+        <span class="c-kw">return</span> redirect(<span class="c-str">'cadastrar_roupa'</span>)
+    <span class="c-kw">return</span> render(request, <span class="c-str">'roupas/form_roupa.html'</span>, {<span class="c-str">'form'</span>: form})
+
+<span class="c-com"># PASSO 6 (FINAL): roupas/urls.py (publica a rota)</span>
+<span class="c-kw">from</span> django.urls <span class="c-kw">import</span> path
+<span class="c-kw">from</span> . <span class="c-kw">import</span> views
+
+urlpatterns = [
+    path(<span class="c-str">'roupas/nova/'</span>, views.cadastrar_roupa, name=<span class="c-str">'cadastrar_roupa'</span>),
+]</pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-nav-footer">
+          <button class="btn-step" type="button" data-goto="tab-app">← Anterior: Construindo uma aplicação</button>
+          <a class="btn-step next" href="index.html">Concluir Fluxo e Voltar ao Início ✓</a>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<!-- ===================== FOOTER ===================== -->
+<footer class="footer">
+  <div class="container footer-inner">
+    <span>IFMS · Professor Junior — Fluxo Didático de Desenvolvimento Django</span>
+    <a href="index.html">← Voltar para a Trilha Principal</a>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+  /* ---------- Sistema de Abas ---------- */
+  (function () {
+    var tabBtns = document.querySelectorAll('.tab-btn');
+    var panels  = document.querySelectorAll('.tab-panel');
+
+    function activateTab(tabId) {
+      tabBtns.forEach(function (btn) {
+        var isTarget = btn.id === tabId;
+        btn.classList.toggle('active', isTarget);
+        btn.setAttribute('aria-selected', String(isTarget));
+      });
+      panels.forEach(function (panel) {
+        var isTarget = panel.getAttribute('aria-labelledby') === tabId;
+        panel.classList.toggle('active', isTarget);
+      });
+    }
+
+    tabBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        activateTab(btn.id);
+      });
+    });
+
+    document.querySelectorAll('[data-goto]').forEach(function (navBtn) {
+      navBtn.addEventListener('click', function () {
+        var targetId = navBtn.getAttribute('data-goto');
+        activateTab(targetId);
+        var targetBtn = document.getElementById(targetId);
+        if (targetBtn) targetBtn.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    });
+  })();
+
+  /* ---------- Tema claro / escuro ---------- */
+  (function () {
+    var root = document.documentElement;
+    var btn  = document.getElementById('theme-toggle');
+    var saved = null;
+    try { saved = localStorage.getItem('es-theme'); } catch (e) {}
+    if (saved) root.setAttribute('data-theme', saved);
+    else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)
+      root.setAttribute('data-theme', 'dark');
+
+    btn.addEventListener('click', function () {
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('es-theme', next); } catch (e) {}
+    });
+  })();
+
+  /* ---------- Tela cheia ---------- */
+  (function () {
+    var btn = document.getElementById('fs-btn');
+    function fsElement(){ return document.fullscreenElement || document.webkitFullscreenElement || null; }
+    btn.addEventListener('click', function () {
+      try {
+        if (!fsElement()) {
+          var el = document.documentElement;
+          var req = el.requestFullscreen || el.webkitRequestFullscreen;
+          if (req) { var p = req.call(el); if (p && p.catch) p.catch(function(){}); }
+        } else {
+          var exit = document.exitFullscreen || document.webkitExitFullscreen;
+          if (exit) { var q = exit.call(document); if (q && q.catch) q.catch(function(){}); }
+        }
+      } catch (e) {}
+    });
+    function sync(){ btn.classList.toggle('is-fs', !!fsElement()); }
+    document.addEventListener('fullscreenchange', sync);
+    document.addEventListener('webkitfullscreenchange', sync);
+  })();
+
+  /* ---------- Copiar código ---------- */
+  document.querySelectorAll('.copy-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var target = document.getElementById(btn.getAttribute('data-copy'));
+      if (!target) return;
+      navigator.clipboard.writeText(target.textContent);
+      var orig = btn.textContent;
+      btn.textContent = 'Copiado!';
+      setTimeout(function () { btn.textContent = orig; }, 1600);
+    });
+  });
+
+  /* ---------- Exportação PDF ---------- */
+  (function () {
+    var btn = document.getElementById('pdf-btn');
+    btn.addEventListener('click', function () {
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        alert('Biblioteca jsPDF indisponível.');
+        return;
+      }
+      var jsPDF = window.jspdf.jsPDF;
+      var doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+      var W = doc.internal.pageSize.getWidth();
+      var H = doc.internal.pageSize.getHeight();
+      var MX = 14, CW = W - MX * 2, page = 1;
+
+      function headerFooter(subtitle) {
+        doc.setFillColor(79, 70, 229);
+        doc.rect(0, 0, W, 13, 'F');
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(9.5); doc.setTextColor(255, 255, 255);
+        doc.text('IFMS · Professor Junior', MX, 8.5);
+        doc.text(subtitle, W - MX, 8.5, { align: 'right' });
+
+        doc.setDrawColor(225, 230, 238);
+        doc.line(MX, H - 12, W - MX, H - 12);
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(110, 122, 142);
+        doc.text('Fluxo Didático de Desenvolvimento Django', MX, H - 7.5);
+        doc.text('Slide ' + page, W - MX, H - 7.5, { align: 'right' });
+      }
+
+      // Capa
+      doc.setFillColor(79, 70, 229);
+      doc.rect(0, 0, W, H, 'F');
+      doc.setTextColor(255, 255, 255);
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(34);
+      doc.text('Fluxo de Desenvolvimento Django', W / 2, H / 2 - 8, { align: 'center' });
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(13.5);
+      doc.text('1. Construindo uma Aplicação  |  2. Criando um Modelo e Vinculando Todos os Passos', W / 2, H / 2 + 10, { align: 'center' });
+      doc.setFontSize(12);
+      doc.text('IFMS · Professor Junior', W / 2, H / 2 + 25, { align: 'center' });
+
+      var slides = [
+        {
+          sub: 'Aba 1 · Construindo uma aplicação',
+          title: '1. Projeto Único (startproject) × Múltiplas Aplicações (startapp)',
+          bullets: [
+            'O Projeto (django-admin startproject) é desenvolvido UMA ÚNICA VEZ como contêiner global (settings.py, urls.py).',
+            'Conforme o sistema cresce, criamos VÁRIAS APLICAÇÕES modulares com python manage.py startapp <nome>.',
+            'Cada aplicação possui seus próprios models.py, forms.py, views.py, urls.py e templates.',
+            'Todas as aplicações criadas devem ser registradas na lista INSTALLED_APPS dentro de settings.py.'
+          ]
+        },
+        {
+          sub: 'Aba 2 · Criando um modelo e vinculando todos os passos',
+          title: '2. Fluxo Completo: Model → Form → Admin → HTML → View → URL',
+          bullets: [
+            'Passo 1 (Model - models.py): cria a classe da tabela e aplica no banco (makemigrations + migrate).',
+            'Passo 2 (Form - forms.py): cria o ModelForm vinculado ao Model para entrada e validação de dados.',
+            'Passo 3 (Admin - admin.py [Opcional]): decide se anexa ou não ao painel /admin/ com @admin.register.',
+            'Passo 4 (Template HTML): cria a página em templates/app/ herdando base.html e renderizando o form.',
+            'Passo 5 (View - views.py): processa GET/POST, valida form.is_valid(), salva e renderiza o HTML.',
+            'Passo 6 (URL - urls.py): finaliza expondo a rota path(...) para acesso pelo navegador.'
+          ]
+        }
+      ];
+
+      slides.forEach(function (s) {
+        doc.addPage(); page++;
+        headerFooter(s.sub);
+        doc.setTextColor(17, 26, 43); doc.setFont('helvetica', 'bold'); doc.setFontSize(18);
+        doc.text(s.title, MX, 28);
+        doc.setFillColor(79, 70, 229); doc.rect(MX, 32, 26, 1.4, 'F');
+
+        var y = 46;
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(11.5); doc.setTextColor(40, 52, 72);
+        s.bullets.forEach(function (b) {
+          doc.setFillColor(79, 70, 229);
+          doc.circle(MX + 2, y - 1.3, 1.1, 'F');
+          var lines = doc.splitTextToSize(b, CW - 8);
+          doc.text(lines, MX + 7, y);
+          y += lines.length * 6.5 + 4.5;
+        });
+      });
+
+      doc.save('fluxo-desenvolvimento-django-ifms.pdf');
+    });
+  })();
+</script>
+</body>
+</html>
