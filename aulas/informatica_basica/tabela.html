@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planilhas: Edição, Fórmulas e Gráficos — IFMS · Professor Junior</title>
+<meta name="description" content="Material didático sobre edição e formatação de planilhas, referências, fórmulas, funções (SOMA, MÉDIA, SE, CONT.SE) e criação de gráficos.">
+<style>
+  /* ===================== TOKENS ===================== */
+  :root{
+    --bg:            #f4f6fb;
+    --surface:       #ffffff;
+    --text:          #111a2b;
+    --muted:         #5b6b82;
+    --border:        #e2e8f2;
+    --brand:         #4f46e5;
+    --brand-2:       #0ea5e9;
+    --brand-soft:    rgba(79,70,229,.10);
+    --shadow:        0 1px 2px rgba(16,24,40,.04), 0 8px 24px rgba(16,24,40,.06);
+    --shadow-hover:  0 2px 4px rgba(16,24,40,.06), 0 18px 40px rgba(79,70,229,.18);
+    --radius:        18px;
+    --code-bg:       #0f172a;
+    --code-text:     #e2e8f0;
+  }
+  html[data-theme="dark"]{
+    --bg:            #0b1020;
+    --surface:       #141c33;
+    --text:          #e8edf9;
+    --muted:         #9aa9c4;
+    --border:        #26314f;
+    --brand:         #8b8cf7;
+    --brand-2:       #38bdf8;
+    --brand-soft:    rgba(139,140,247,.16);
+    --shadow:        0 1px 2px rgba(0,0,0,.45), 0 8px 24px rgba(0,0,0,.35);
+    --shadow-hover:  0 2px 6px rgba(0,0,0,.5), 0 18px 40px rgba(56,189,248,.20);
+    --code-bg:       #0a1124;
+    --code-text:     #dbe4f5;
+  }
+
+  /* ===================== BASE ===================== */
+  *,*::before,*::after{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  body{
+    margin:0;
+    font-family:"Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    color:var(--text);
+    background:
+      radial-gradient(900px 520px at 88% -10%, var(--brand-soft), transparent 60%),
+      radial-gradient(700px 420px at -10% 8%, rgba(14,165,233,.12), transparent 60%),
+      var(--bg);
+    background-attachment:fixed;
+    line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+    transition:background-color .3s ease, color .3s ease;
+  }
+  .container{ width:min(1120px, 100% - 2.5rem); margin-inline:auto; }
+  a{ color:inherit; text-decoration:none; }
+  section[id]{ scroll-margin-top:100px; }
+  h2,h3{ letter-spacing:-.02em; }
+
+  /* ===================== TOPBAR ===================== */
+  .topbar{
+    position:sticky; top:0; z-index:60;
+    background:color-mix(in srgb, var(--bg) 82%, transparent);
+    backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--border);
+  }
+  .topbar-inner{ display:flex; align-items:center; justify-content:space-between; gap:.75rem; padding:.65rem 0; }
+  .brand{ display:inline-flex; align-items:center; gap:.6rem; font-weight:700; font-size:.96rem; white-space:nowrap; }
+  .brand-mark{
+    display:grid; place-items:center; width:38px; height:38px; border-radius:12px;
+    background:linear-gradient(135deg, var(--brand), var(--brand-2));
+    color:#fff; font-size:.9rem; font-weight:800;
+    box-shadow:0 8px 20px rgba(79,70,229,.35);
+    flex:0 0 auto;
+  }
+  .topbar-actions{ display:flex; align-items:center; gap:.5rem; }
+  .nav{ display:flex; gap:.05rem; margin-right:.35rem; }
+  .nav a{
+    padding:.42rem .55rem; border-radius:10px; font-size:.8rem; font-weight:600;
+    color:var(--muted); transition:background-color .2s, color .2s; white-space:nowrap;
+  }
+  .nav a:hover{ background:var(--brand-soft); color:var(--brand); }
+
+  .theme-toggle{
+    display:grid; place-items:center;
+    width:40px; height:40px; border-radius:12px; flex:0 0 auto;
+    border:1px solid var(--border); background:var(--surface); color:var(--muted);
+    cursor:pointer; transition:border-color .2s, color .2s, transform .2s;
+  }
+  .theme-toggle:hover{ color:var(--brand); border-color:var(--brand); transform:translateY(-1px); }
+  .theme-toggle svg{ width:19px; height:19px; }
+  .icon-moon{ display:none; }
+  html[data-theme="dark"] .icon-moon{ display:block; }
+  html[data-theme="dark"] .icon-sun{ display:none; }
+  #fs-btn .icon-collapse{ display:none; }
+  #fs-btn.is-fs .icon-collapse{ display:block; }
+  #fs-btn.is-fs .icon-expand{ display:none; }
+
+  .action-btn{
+    display:inline-flex; align-items:center; gap:.45rem;
+    padding:.55rem .95rem; border-radius:12px; border:0;
+    background:linear-gradient(135deg, #15803d, #22c55e);
+    color:#fff; font-weight:700; font-size:.85rem; font-family:inherit;
+    cursor:pointer; box-shadow:0 8px 18px rgba(21,128,61,.30);
+    transition:transform .2s, box-shadow .2s;
+    white-space:nowrap;
+  }
+  .action-btn:hover{ transform:translateY(-1px); box-shadow:0 12px 24px rgba(21,128,61,.40); }
+  .action-btn:disabled{ opacity:.8; cursor:progress; transform:none; }
+  .spinner{
+    width:14px; height:14px; border-radius:50%; display:inline-block;
+    border:2px solid rgba(255,255,255,.35); border-top-color:#fff;
+    animation:spin .7s linear infinite; vertical-align:-2px;
+  }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+
+  /* ===================== HERO ===================== */
+  .hero{ padding:clamp(2.6rem, 6.5vw, 4.8rem) 0 clamp(1.6rem, 3.5vw, 2.6rem); }
+  .eyebrow{
+    display:inline-block; padding:.4rem .85rem; border-radius:999px;
+    background:var(--brand-soft); color:var(--brand);
+    font-size:.76rem; font-weight:700; letter-spacing:.09em; text-transform:uppercase;
+  }
+  .hero h1{
+    margin:1rem 0 .9rem; font-size:clamp(2rem, 5.2vw, 3.3rem);
+    line-height:1.12; letter-spacing:-.035em; font-weight:800;
+  }
+  .grad{ background:linear-gradient(115deg, var(--brand), var(--brand-2)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .lead{ max-width:66ch; margin:0 0 1.7rem; font-size:clamp(1rem, 1.5vw, 1.1rem); color:var(--muted); }
+  .hero-actions{ display:flex; flex-wrap:wrap; gap:.7rem; }
+
+  .btn{
+    display:inline-flex; align-items:center; gap:.5rem;
+    padding:.75rem 1.25rem; border-radius:12px; font-weight:700; font-size:.92rem;
+    transition:transform .2s, box-shadow .2s, border-color .2s, color .2s;
+  }
+  .btn-primary{ background:linear-gradient(135deg, var(--brand), var(--brand-2)); color:#fff; box-shadow:0 10px 24px rgba(79,70,229,.32); }
+  .btn-primary:hover{ transform:translateY(-2px); box-shadow:0 14px 30px rgba(79,70,229,.42); }
+  .btn-ghost{ background:var(--surface); color:var(--text); border:1px solid var(--border); }
+  .btn-ghost:hover{ transform:translateY(-2px); border-color:var(--brand); color:var(--brand); }
+
+  .chips{ display:flex; flex-wrap:wrap; gap:.5rem; margin-top:1.6rem; }
+  .chip{
+    padding:.34rem .75rem; border-radius:999px;
+    background:var(--surface); border:1px solid var(--border);
+    font-size:.79rem; font-weight:600; color:var(--muted);
+  }
+
+  /* ===================== SEÇÕES ===================== */
+  .section{ padding:clamp(1.8rem, 4vw, 2.8rem) 0; }
+  .section-head{ margin-bottom:1.5rem; }
+  .section-head h2{ margin:0 0 .4rem; font-size:clamp(1.45rem, 2.8vw, 1.95rem); font-weight:800; }
+  .section-head h2::after{
+    content:""; display:block; width:52px; height:4px; margin-top:.7rem; border-radius:999px;
+    background:linear-gradient(90deg, var(--brand), var(--brand-2));
+  }
+  .section-head p{ margin:.85rem 0 0; color:var(--muted); max-width:72ch; }
+
+  .panel{
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--radius); box-shadow:var(--shadow);
+    padding:1.45rem 1.5rem 1.3rem;
+  }
+  .panel + .panel{ margin-top:1.1rem; }
+  .panel h3{ margin:0 0 .8rem; font-size:1.05rem; font-weight:750; }
+
+  .doc-grid{ display:grid; gap:1.1rem; grid-template-columns:1.05fr .95fr; align-items:start; }
+  @media (max-width:900px){ .doc-grid{ grid-template-columns:1fr; } }
+
+  /* listas */
+  .clean{ margin:0; padding:0; list-style:none; display:grid; gap:.7rem; }
+  .clean li{ position:relative; padding-left:1.15rem; color:var(--muted); font-size:.94rem; }
+  .clean li::before{
+    content:""; position:absolute; left:0; top:.6em;
+    width:6px; height:6px; border-radius:50%;
+    background:var(--brand); opacity:.6;
+  }
+  .clean strong{ color:var(--text); }
+
+  /* tabela */
+  .table-wrap{ overflow-x:auto; border-radius:12px; border:1px solid var(--border); }
+  table{ width:100%; border-collapse:collapse; font-size:.88rem; min-width:500px; }
+  th,td{ padding:.65rem .85rem; text-align:left; border-bottom:1px solid var(--border); vertical-align:top; }
+  th{ background:var(--brand-soft); color:var(--brand); font-size:.78rem; text-transform:uppercase; letter-spacing:.06em; }
+  tbody tr:last-child td{ border-bottom:0; }
+  td code, p code, li code{ font-family:"Consolas",monospace; font-size:.86em; color:var(--brand); background:var(--brand-soft); padding:.1rem .35rem; border-radius:5px; font-weight:600; }
+
+  .note{
+    margin-top:1rem;
+    border-left:4px solid var(--brand);
+    background:var(--brand-soft);
+    padding:.85rem 1rem; border-radius:0 12px 12px 0;
+    font-size:.9rem; color:var(--text);
+  }
+  .note strong{ color:var(--brand); }
+  .note.warn{
+    border-left-color:#ef4444;
+    background:rgba(239,68,68,.10);
+  }
+  .note.warn strong{ color:#ef4444; }
+  .note.good{
+    border-left-color:#22c55e;
+    background:rgba(34,197,94,.10);
+  }
+  .note.good strong{ color:#16a34a; }
+
+  kbd{display:inline-block;padding:.12rem .42rem;border:1px solid var(--border);border-bottom-width:2px;border-radius:6px;background:var(--bg);color:var(--text);font:600 .78rem/1.5 "Consolas",monospace;white-space:nowrap}
+
+  /* CARDS & GRIDS */
+  .topic-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+  .topic-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:1.15rem;box-shadow:var(--shadow)}
+  .topic-card h3{margin:.2rem 0 .5rem;font-size:1rem}.topic-card p{margin:0 0 .5rem;color:var(--muted);font-size:.9rem}
+  .topic-card p:last-child{margin-bottom:0}
+  @media(max-width:850px){.topic-grid{grid-template-columns:1fr 1fr}}@media(max-width:560px){.topic-grid{grid-template-columns:1fr}}
+
+  .flow-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.8rem;margin-top:1rem}
+  .flow-step{padding:1rem;border:1px solid var(--border);border-radius:12px;background:var(--bg)}
+  .flow-step span{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--brand);color:white;font-weight:800;margin-bottom:.6rem;font-size:.85rem}
+  .flow-step p{font-size:.88rem;color:var(--muted);margin:.35rem 0 0}
+  @media(max-width:720px){.flow-grid{grid-template-columns:1fr 1fr}}@media(max-width:480px){.flow-grid{grid-template-columns:1fr}}
+
+  /* ===================== GRADE DE PLANILHA INTERATIVA ===================== */
+  .sheet-ui{
+    border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--surface);
+    font-size:.84rem;
+  }
+  .formula-bar{
+    display:flex;align-items:center;gap:.5rem;padding:.5rem .75rem;
+    background:var(--bg);border-bottom:1px solid var(--border);font-family:"Consolas",monospace;
+  }
+  .name-box{
+    padding:.2rem .55rem;border:1px solid var(--border);border-radius:6px;
+    background:var(--surface);font-weight:700;color:var(--brand);min-width:64px;text-align:center;
+  }
+  .fx-label{font-weight:800;color:var(--muted);font-style:italic}
+  .fx-text{color:var(--text);overflow-x:auto;white-space:nowrap}
+  .grid-scroll{overflow-x:auto}
+  .calc-grid{width:100%;border-collapse:collapse;min-width:420px;font-family:"Consolas",monospace}
+  .calc-grid th,.calc-grid td{
+    border:1px solid var(--border);padding:.45rem .6rem;text-align:center;font-size:.82rem;
+  }
+  .calc-grid th{
+    background:var(--bg);color:var(--muted);font-weight:700;text-transform:none;letter-spacing:0;
+  }
+  .calc-grid td{cursor:pointer;transition:background-color .15s}
+  .calc-grid td:hover{background:var(--brand-soft)}
+  .calc-grid td.selected{outline:2px solid var(--brand);outline-offset:-2px;background:var(--brand-soft);font-weight:700}
+  .calc-grid td.in-range{background:rgba(14,165,233,.14)}
+  .calc-grid td.text-cell{text-align:left;font-family:inherit}
+  .sheet-tabs{
+    display:flex;gap:.35rem;padding:.45rem .75rem;background:var(--bg);border-top:1px solid var(--border);font-size:.78rem;
+  }
+  .sheet-tab{padding:.25rem .65rem;border-radius:6px;border:1px solid var(--border);color:var(--muted)}
+  .sheet-tab.active{background:var(--surface);color:var(--brand);font-weight:700;border-bottom-color:var(--brand)}
+
+  /* ===================== SIMULADOR DE GRÁFICOS & FÓRMULAS ===================== */
+  .sim-controls{display:flex;flex-wrap:wrap;gap:.45rem;margin-bottom:.9rem}
+  .sim-btn{
+    border:1px solid var(--border);background:var(--bg);color:var(--text);
+    border-radius:9px;padding:.42rem .75rem;font-size:.8rem;font-weight:600;
+    cursor:pointer;font-family:inherit;transition:all .15s;
+  }
+  .sim-btn:hover{border-color:var(--brand);color:var(--brand)}
+  .sim-btn.active{background:var(--brand);color:#fff;border-color:var(--brand)}
+
+  .chart-stage{
+    border:1px solid var(--border);border-radius:14px;padding:1.2rem;
+    background:var(--bg);text-align:center;
+  }
+  .chart-title{font-weight:700;font-size:.95rem;margin-bottom:.2rem}
+  .chart-sub{font-size:.78rem;color:var(--muted);margin-bottom:1rem}
+  .bars-v{display:flex;align-items:flex-end;justify-content:center;gap:1.4rem;height:170px;padding:1rem 1rem 0;border-bottom:2px solid var(--border)}
+  .bar-col{display:flex;flex-direction:column;align-items:center;gap:.35rem;width:54px}
+  .bar-fill{width:100%;border-radius:8px 8px 0 0;background:linear-gradient(180deg,var(--brand-2),var(--brand));transition:height .4s ease}
+  .bar-val{font-size:.76rem;font-weight:700;color:var(--brand)}
+  .bar-lbl{font-size:.76rem;color:var(--muted);margin-top:.4rem}
+
+  .bars-h{display:grid;gap:.75rem;max-width:440px;margin:0 auto;text-align:left}
+  .barh-row{display:grid;grid-template-columns:85px 1fr 48px;align-items:center;gap:.6rem;font-size:.82rem}
+  .barh-track{height:20px;background:var(--surface);border-radius:6px;overflow:hidden;border:1px solid var(--border)}
+  .barh-fill{height:100%;background:linear-gradient(90deg,var(--brand),var(--brand-2));border-radius:5px}
+
+  .pie-wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:1.5rem;padding:.5rem}
+  .pie-circle{
+    width:155px;height:155px;border-radius:50%;
+    background:conic-gradient(#4f46e5 0% 45%, #0ea5e9 45% 75%, #22c55e 75% 90%, #f59e0b 90% 100%);
+    box-shadow:var(--shadow);
+  }
+  .pie-legend{display:grid;gap:.45rem;text-align:left;font-size:.82rem}
+  .pie-legend div{display:flex;align-items:center;gap:.5rem}
+  .dot{width:12px;height:12px;border-radius:3px;flex:0 0 auto}
+
+  /* ===================== QUIZ ===================== */
+  .quiz-bar{
+    position:sticky; top:70px; z-index:30;
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:14px; padding:.85rem 1rem; margin-bottom:1.2rem;
+    box-shadow:var(--shadow);
+  }
+  .quiz-bar-info{ display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-bottom:.6rem; font-size:.9rem; color:var(--muted); }
+  .quiz-bar-info strong{ color:var(--brand); font-size:1.05rem; }
+  .quiz-reset{
+    padding:.4rem .85rem; border-radius:9px; border:1px solid var(--border);
+    background:var(--surface); color:var(--muted); font-weight:600;
+    font-size:.8rem; cursor:pointer; font-family:inherit;
+    transition:color .2s, border-color .2s;
+  }
+  .quiz-reset:hover{ color:var(--brand); border-color:var(--brand); }
+  .progress{ height:8px; background:var(--border); border-radius:999px; overflow:hidden; }
+  .progress-fill{
+    height:100%; width:0;
+    background:linear-gradient(90deg, var(--brand), var(--brand-2));
+    border-radius:999px; transition:width .35s ease;
+  }
+
+  .quiz-item{
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:16px; padding:1.15rem 1.25rem; box-shadow:var(--shadow);
+  }
+  .quiz-item + .quiz-item{ margin-top:.9rem; }
+  .quiz-q{ margin:0 0 .9rem; font-weight:600; font-size:.98rem; line-height:1.55; }
+  .quiz-num{
+    display:inline-grid; place-items:center;
+    min-width:28px; height:24px; padding:0 .35rem; border-radius:6px;
+    background:var(--brand-soft); color:var(--brand);
+    font-size:.76rem; font-weight:800; margin-right:.45rem; vertical-align:1px;
+  }
+  .quiz-opts{ display:grid; gap:.55rem; grid-template-columns:1fr 1fr; }
+  .opt{
+    display:flex; align-items:center; gap:.6rem;
+    padding:.65rem .8rem; border-radius:11px;
+    border:1px solid var(--border); background:var(--surface); color:var(--text);
+    font-size:.87rem; text-align:left; cursor:pointer;
+    font-family:inherit; line-height:1.4;
+    transition:border-color .2s, background-color .2s, transform .15s;
+  }
+  .opt:hover:not(.disabled){ border-color:var(--brand); background:var(--brand-soft); transform:translateY(-1px); }
+  .opt-letter{
+    display:inline-grid; place-items:center;
+    width:24px; height:24px; border-radius:7px;
+    background:var(--brand-soft); color:var(--brand);
+    font-weight:800; font-size:.75rem; flex:0 0 auto;
+  }
+  .opt.disabled{ cursor:default; }
+  .opt.correct{ border-color:#22c55e; background:rgba(34,197,94,.12); }
+  .opt.correct .opt-letter{ background:#22c55e; color:#fff; }
+  .opt.wrong{ border-color:#ef4444; background:rgba(239,68,68,.10); }
+  .opt.wrong .opt-letter{ background:#ef4444; color:#fff; }
+  .explanation{
+    display:none; margin:.9rem 0 0;
+    padding:.7rem .9rem; border-radius:10px;
+    background:var(--brand-soft); border-left:3px solid var(--brand);
+    font-size:.85rem; color:var(--text);
+  }
+  .explanation.show{ display:block; }
+  @media (max-width:720px){ .quiz-opts{ grid-template-columns:1fr; } }
+
+  /* footer */
+  .footer{ margin-top:2rem; border-top:1px solid var(--border); padding:1.8rem 0 2.4rem; color:var(--muted); font-size:.86rem; }
+  .footer-inner{ display:flex; flex-wrap:wrap; gap:.6rem 1.5rem; align-items:center; justify-content:space-between; }
+
+  /* animação */
+  .js .reveal{ opacity:0; transform:translateY(16px); }
+  .js .reveal.in{ opacity:1; transform:none; transition:opacity .55s ease, transform .55s cubic-bezier(.22,.75,.35,1); }
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior:auto; }
+    .js .reveal{ opacity:1 !important; transform:none !important; transition:none !important; }
+    *{ animation:none !important; }
+  }
+
+  /* responsivo */
+  @media (max-width:1140px){ .nav{ display:none; } }
+  @media (max-width:900px){ .action-btn span{ display:none; } .action-btn{ padding:.55rem .7rem; } }
+  @media (max-width:560px){
+    .brand-text{ display:none; }
+    .hero-actions .btn{ flex:1 1 100%; justify-content:center; }
+    .quiz-bar{ top:64px; }
+  }
+</style>
+</head>
+<body id="top">
+<nav class="topbar">
+  <div class="container topbar-inner">
+    <a class="brand" href="#top"><span class="brand-mark">J</span><span class="brand-text">Informática · Planilhas</span></a>
+    <div class="topbar-actions">
+      <div class="nav">
+        <a href="#estrutura">Estrutura</a>
+        <a href="#formatacao">Formatação</a>
+        <a href="#formulas">Fórmulas</a>
+        <a href="#funcoes">Funções</a>
+        <a href="#graficos">Gráficos</a>
+        <a href="#questionario">Questionário</a>
+      </div>
+      <button id="fs-btn" class="theme-toggle" type="button" aria-label="Tela cheia" title="Tela cheia">
+        <svg class="icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+        <svg class="icon-collapse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3v3a2 2 0 0 1-2 2H3M16 3v3a2 2 0 0 0 2 2h3M8 21v-3a2 2 0 0 0-2-2H3M16 21v-3a2 2 0 0 0 2 2h3"/></svg>
+      </button>
+      <button id="pdf-btn" class="action-btn" type="button"><span>Slides PDF</span></button>
+      <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Alternar tema claro/escuro">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="container">
+    <span class="eyebrow">Aula · Informática básica</span>
+    <h1><span class="grad">Planilhas: edição, fórmulas e gráficos</span></h1>
+    <p class="lead">Aprenda a estruturar tabelas, formatar tipos de dados, criar cálculos automáticos com referências e funções essenciais e transformar números em gráficos claros.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#estrutura">Começar a estudar →</a>
+      <a class="btn btn-ghost" href="#questionario">Ir ao questionário</a>
+    </div>
+    <div class="chips">
+      <span class="chip">Células e intervalos</span>
+      <span class="chip">Formatação e filtros</span>
+      <span class="chip">Referências relativas e absolutas</span>
+      <span class="chip">SOMA, MÉDIA, CONT.SE e SE</span>
+      <span class="chip">Visualização de dados</span>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- SEÇÃO 1: ESTRUTURA, EDIÇÃO E REFERÊNCIAS -->
+  <section class="section" id="estrutura">
+    <div class="container">
+      <div class="section-head">
+        <h2>1. Estrutura da planilha, edição e referências</h2>
+        <p>Planilhas eletrônicas (como LibreOffice Calc, Microsoft Excel e Google Planilhas) organizam dados em grades bidimensionais para cálculo e análise.</p>
+      </div>
+
+      <div class="topic-grid">
+        <article class="topic-card reveal">
+          <h3>▣ Pasta de trabalho e planilhas</h3>
+          <p>A <strong>pasta de trabalho</strong> é o arquivo completo (<code>.xlsx</code> ou <code>.ods</code>). Dentro dela ficam uma ou mais <strong>planilhas</strong> (abas inferiores) para separar meses, turmas ou categorias.</p>
+        </article>
+        <article class="topic-card reveal">
+          <h3>⊞ Linhas, colunas e células</h3>
+          <p><strong>Colunas</strong> são identificadas por letras (<code>A, B, C...</code>) e <strong>linhas</strong> por números (<code>1, 2, 3...</code>). O cruzamento forma uma <strong>célula</strong> (ex.: <code>B3</code>).</p>
+        </article>
+        <article class="topic-card reveal">
+          <h3>⬚ Intervalos de células</h3>
+          <p>Conjunto retangular indicado pela célula inicial e final separadas por dois-pontos (<code>:</code>). Ex.: <code>A2:A10</code> (coluna) ou <code>B2:D5</code> (bloco). Ponto e vírgula (<code>;</code>) separa células alternadas.</p>
+        </article>
+      </div>
+
+      <div class="doc-grid" style="margin-top:1.1rem">
+        <div class="panel reveal">
+          <h3>Inserção, edição, cópia e movimentação</h3>
+          <ul class="clean">
+            <li><strong>Inserir e editar:</strong> clique na célula e digite; para editar sem apagar o conteúdo anterior, pressione <kbd>F2</kbd> ou dê duplo clique na célula.</li>
+            <li><strong>Copiar e mover:</strong> use <kbd>Ctrl</kbd> + <kbd>C</kbd> / <kbd>Ctrl</kbd> + <kbd>V</kbd> para duplicar ou <kbd>Ctrl</kbd> + <kbd>X</kbd> / <kbd>Ctrl</kbd> + <kbd>V</kbd> (ou arraste pela borda da seleção) para mover.</li>
+            <li><strong>Alça de preenchimento:</strong> o pequeno quadrado no canto inferior direito da célula selecionada permite copiar fórmulas ou gerar sequências automáticas (datas, meses, números) ao arrastar.</li>
+          </ul>
+          <div class="note"><strong>Dica:</strong> clique nas células da planilha ao lado para inspecionar a barra de fórmulas e os intervalos selecionados.</div>
+        </div>
+
+        <div class="panel reveal">
+          <h3>Planilha interativa (clique nas células)</h3>
+          <div class="sheet-ui">
+            <div class="formula-bar">
+              <span class="name-box" id="cell-addr">D2</span>
+              <span class="fx-label">fx</span>
+              <span class="fx-text" id="cell-fx">=MÉDIA(B2:C2)</span>
+            </div>
+            <div class="grid-scroll">
+              <table class="calc-grid" id="demo-grid">
+                <thead>
+                  <tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th></tr>
+                </thead>
+                <tbody>
+                  <tr><th>1</th><td data-addr="A1" data-fx="Estudante" class="text-cell"><strong>Estudante</strong></td><td data-addr="B1" data-fx="Nota 1"><strong>Nota 1</strong></td><td data-addr="C1" data-fx="Nota 2"><strong>Nota 2</strong></td><td data-addr="D1" data-fx="Média"><strong>Média</strong></td></tr>
+                  <tr><th>2</th><td data-addr="A2" data-fx="Ana Lima" class="text-cell">Ana Lima</td><td data-addr="B2" data-fx="8,5" data-range="B2:C2">8,5</td><td data-addr="C2" data-fx="9,5" data-range="B2:C2">9,5</td><td data-addr="D2" data-fx="=MÉDIA(B2:C2)" class="selected">9,0</td></tr>
+                  <tr><th>3</th><td data-addr="A3" data-fx="Bruno Souza" class="text-cell">Bruno Souza</td><td data-addr="B3" data-fx="6,0">6,0</td><td data-addr="C3" data-fx="7,0">7,0</td><td data-addr="D3" data-fx="=MÉDIA(B3:C3)">6,5</td></tr>
+                  <tr><th>4</th><td data-addr="A4" data-fx="Carla Dias" class="text-cell">Carla Dias</td><td data-addr="B4" data-fx="9,0">9,0</td><td data-addr="C4" data-fx="10,0">10,0</td><td data-addr="D4" data-fx="=MÉDIA(B4:C4)">9,5</td></tr>
+                  <tr><th>5</th><td data-addr="A5" data-fx="Média Geral" class="text-cell"><strong>Média Geral</strong></td><td data-addr="B5" data-fx="=MÉDIA(B2:B4)">7,8</td><td data-addr="C5" data-fx="=MÉDIA(C2:C4)">8,8</td><td data-addr="D5" data-fx="=MÉDIA(D2:D4)">8,3</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="sheet-tabs">
+              <span class="sheet-tab active">Notas_2026</span>
+              <span class="sheet-tab">Frequência</span>
+              <span class="sheet-tab">Resumo</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SEÇÃO 2: FORMATAÇÃO, CLASSIFICAÇÃO E FILTROS -->
+  <section class="section" id="formatacao">
+    <div class="container">
+      <div class="section-head">
+        <h2>2. Formatação, classificação, filtros e ajuste de grade</h2>
+        <p>Formatar corretamente define como os dados são exibidos e interpretados nos cálculos, enquanto filtros e classificação facilitam a consulta.</p>
+      </div>
+
+      <div class="doc-grid">
+        <div class="panel reveal">
+          <h3>Formatação de dados e aparência</h3>
+          <ul class="clean">
+            <li><strong>Números e moedas:</strong> defina casas decimais, separador de milhar, formato <strong>Moeda</strong> (<code>R$ 1.250,00</code>) ou <strong>Porcentagem</strong> (<code>15%</code>) sem digitar símbolos manualmente no meio de contas.</li>
+            <li><strong>Datas e horas:</strong> armazenadas internamente como números sequenciais, permitindo calcular diferenças de dias e prazos (ex.: <code>03/12/2026</code>).</li>
+            <li><strong>Textos, bordas e preenchimento:</strong> aplique negrito e cor de fundo nos cabeçalhos, alinhe textos à esquerda e números à direita, e adicione <strong>bordas</strong> para delimitar a tabela na impressão.</li>
+            <li><strong>Ajuste de colunas e linhas:</strong> dê duplo clique na divisória entre os cabeçalhos das colunas (ex.: entre <code>A</code> e <code>B</code>) para ajustar automaticamente a largura ao maior conteúdo, evitando o erro <code>###</code>.</li>
+          </ul>
+        </div>
+
+        <div class="panel reveal">
+          <h3>Classificação e Filtros</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Ferramenta</th>
+                  <th>Finalidade</th>
+                  <th>Exemplo prático</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Classificação (A→Z / Z→A)</strong></td>
+                  <td>Reordena todas as linhas da tabela com base nos valores de uma coluna.</td>
+                  <td>Ordenar estudantes em ordem alfabética ou vendas da maior para a menor.</td>
+                </tr>
+                <tr>
+                  <td><strong>AutoFiltro</strong></td>
+                  <td>Exibe apenas as linhas que atendem a um critério, ocultando temporariamente as demais.</td>
+                  <td>Mostrar somente estudantes com status <em>"Aprovado"</em> ou vendas de um mês específico.</td>
+                </tr>
+                <tr>
+                  <td><strong>Congelar painéis</strong></td>
+                  <td>Mantém a linha de título visível enquanto você rola uma planilha longa para baixo.</td>
+                  <td>Fixar a linha 1 (cabeçalho) ao analisar 500 registros.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="note warn"><strong>Atenção ao classificar:</strong> sempre selecione toda a tabela (ou clique em apenas uma célula dentro dela) antes de classificar, evitando embaralhar nomes com notas de outras pessoas.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SEÇÃO 3: OPERADORES E REFERÊNCIAS -->
+  <section class="section" id="formulas">
+    <div class="container">
+      <div class="section-head">
+        <h2>3. Operadores aritméticos e tipos de referências</h2>
+        <p>Toda fórmula começa obrigatoriamente com o sinal de igual (<code>=</code>) e recalcula o resultado automaticamente sempre que uma célula de origem muda.</p>
+      </div>
+
+      <div class="doc-grid">
+        <div class="panel reveal">
+          <h3>Operadores aritméticos e precedência</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Operador</th>
+                  <th>Operação</th>
+                  <th>Exemplo</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><code>+</code></td><td>Adição</td><td><code>=A1+B1</code></td></tr>
+                <tr><td><code>-</code></td><td>Subtração</td><td><code>=A1-B1</code></td></tr>
+                <tr><td><code>*</code></td><td>Multiplicação (asterisco)</td><td><code>=B2*C2</code></td></tr>
+                <tr><td><code>/</code></td><td>Divisão (barra)</td><td><code>=A1/2</code></td></tr>
+                <tr><td><code>^</code></td><td>Exponenciação (potência)</td><td><code>=A1^2</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p style="color:var(--muted);font-size:.88rem;margin-top:.85rem"><strong>Ordem de cálculo:</strong> primeiro parênteses <code>()</code>, depois potência <code>^</code>, multiplicação/divisão <code>* /</code> e por último soma/subtração <code>+ -</code>. Ex.: <code>=(B2+C2)/2</code>.</p>
+        </div>
+
+        <div class="panel reveal">
+          <h3>Referências relativas, absolutas e mistas (<kbd>F4</kbd>)</h3>
+          <ul class="clean">
+            <li><strong>Relativa (<code>A1</code>):</strong> ajusta-se automaticamente quando a fórmula é copiada para outras linhas ou colunas (ex.: de <code>=B2*C2</code> para <code>=B3*C3</code>).</li>
+            <li><strong>Absoluta (<code>$A$1</code>):</strong> trava tanto a coluna quanto a linha com o cifrão (<code>$</code>). Ideal para taxas fixas, metas ou cotações (ex.: <code>=B2*$F$1</code>).</li>
+            <li><strong>Mista (<code>$A1</code> ou <code>A$1</code>):</strong> trava apenas a coluna (<code>$A1</code>) ou apenas a linha (<code>A$1</code>), útil em tabelas de dupla entrada.</li>
+          </ul>
+          <div class="note good"><strong>Atalho rápido:</strong> ao digitar uma referência na fórmula, pressione <kbd>F4</kbd> repetidamente para alternar entre <code>A1</code> → <code>$A$1</code> → <code>A$1</code> → <code>$A1</code>.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SEÇÃO 4: FUNÇÕES ESSENCIAIS -->
+  <section class="section" id="funcoes">
+    <div class="container">
+      <div class="section-head">
+        <h2>4. Funções essenciais e tratamento básico de dados</h2>
+        <p>Funções são fórmulas predefinidas que recebem argumentos entre parênteses para resumir, contar e tomar decisões lógicas sobre intervalos de dados.</p>
+      </div>
+
+      <div class="panel reveal">
+        <h3>Catálogo de funções fundamentais</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Função</th>
+                <th>Sintaxe</th>
+                <th>O que faz</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>SOMA</code></td>
+                <td><code>=SOMA(B2:B10)</code></td>
+                <td>Soma todos os valores numéricos do intervalo especificado.</td>
+              </tr>
+              <tr>
+                <td><code>MÉDIA</code></td>
+                <td><code>=MÉDIA(B2:B10)</code></td>
+                <td>Calcula a média aritmética (ignora células vazias ou com texto).</td>
+              </tr>
+              <tr>
+                <td><code>MÍNIMO</code></td>
+                <td><code>=MÍNIMO(B2:B10)</code></td>
+                <td>Retorna o menor valor numérico encontrado no intervalo.</td>
+              </tr>
+              <tr>
+                <td><code>MÁXIMO</code></td>
+                <td><code>=MÁXIMO(B2:B10)</code></td>
+                <td>Retorna o maior valor numérico encontrado no intervalo.</td>
+              </tr>
+              <tr>
+                <td><code>CONT.NÚM</code></td>
+                <td><code>=CONT.NÚM(B2:B10)</code></td>
+                <td>Conta quantas células do intervalo contêm <strong>números</strong> (ou datas).</td>
+              </tr>
+              <tr>
+                <td><code>CONT.VALORES</code></td>
+                <td><code>=CONT.VALORES(A2:A10)</code></td>
+                <td>Conta quantas células <strong>não estão vazias</strong> (textos, números ou símbolos).</td>
+              </tr>
+              <tr>
+                <td><code>CONT.SE</code></td>
+                <td><code>=CONT.SE(D2:D10;"Aprovado")</code></td>
+                <td>Conta quantas células atendem a um critério específico (ex.: <code>"&gt;=7"</code>).</td>
+              </tr>
+              <tr>
+                <td><code>SE</code></td>
+                <td><code>=SE(C2&gt;=6;"Aprovado";"Reprovado")</code></td>
+                <td>Testa uma condição lógica e retorna um valor se for verdadeira e outro se for falsa.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="note"><strong>Tratamento básico de dados:</strong> além da função <code>SE</code>, funções como <code>ARRUMAR</code> (remove espaços extras), <code>MAIÚSCULA</code> / <code>MINÚSCULA</code> (padroniza textos) e <code>SEERRO</code> (evita mensagens como <code>#DIV/0!</code>) ajudam a limpar bases de dados.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SEÇÃO 5: GRÁFICOS E APRESENTAÇÃO VISUAL -->
+  <section class="section" id="graficos">
+    <div class="container">
+      <div class="section-head">
+        <h2>5. Criação, escolha e interpretação de gráficos</h2>
+        <p>Gráficos convertem tabelas numéricas em padrões visuais imediatos. Uma boa visualização exige selecionar os dados certos e escolher o modelo adequado.</p>
+      </div>
+
+      <div class="flow-grid reveal">
+        <div class="flow-step">
+          <span>1</span>
+          <strong>Preparar dados</strong>
+          <p>Organize rótulos e valores em colunas adjacentes, sem linhas em branco no meio.</p>
+        </div>
+        <div class="flow-step">
+          <span>2</span>
+          <strong>Escolher tipo</strong>
+          <p>Selecione o gráfico compatível com o objetivo (comparação, evolução ou proporção).</p>
+        </div>
+        <div class="flow-step">
+          <span>3</span>
+          <strong>Configurar elementos</strong>
+          <p>Adicione título claro, legendas, rótulos de dados e unidades nos eixos.</p>
+        </div>
+        <div class="flow-step">
+          <span>4</span>
+          <strong>Interpretar</strong>
+          <p>Destaque tendências, picos, quedas ou participações percentuais para apoiar decisões.</p>
+        </div>
+      </div>
+
+      <div class="doc-grid" style="margin-top:1.1rem">
+        <div class="panel reveal">
+          <h3>Qual tipo de gráfico escolher?</h3>
+          <ul class="clean">
+            <li><strong>Colunas (verticais):</strong> ideal para comparar quantidades entre categorias distintas (ex.: vendas por filial ou notas por disciplina).</li>
+            <li><strong>Barras (horizontais):</strong> excelente quando os nomes das categorias são longos ou para exibir rankings do maior para o menor.</li>
+            <li><strong>Linhas:</strong> mostra tendências e evolução ao longo do tempo (ex.: faturamento mensal, temperatura diária ou crescimento anual).</li>
+            <li><strong>Setores (pizza):</strong> representa partes de um todo (100%). Deve ser usado apenas com poucas categorias (até 5 ou 6) e valores positivos.</li>
+          </ul>
+          <h3 style="margin-top:1.1rem">Elementos essenciais do gráfico</h3>
+          <ul class="clean">
+            <li><strong>Título:</strong> resume o que está sendo medido e o período.</li>
+            <li><strong>Eixos (X e Y):</strong> identificam categorias e escalas numéricas.</li>
+            <li><strong>Legenda e rótulos de dados:</strong> identificam cada série de cores e exibem os valores exatos sobre as barras ou fatias.</li>
+          </ul>
+        </div>
+
+        <div class="panel reveal">
+          <h3>Simulador visual de tipos de gráficos</h3>
+          <div class="sim-controls" id="chart-controls">
+            <button type="button" class="sim-btn active" data-chart="col">Colunas</button>
+            <button type="button" class="sim-btn" data-chart="bar">Barras</button>
+            <button type="button" class="sim-btn" data-chart="line">Linhas</button>
+            <button type="button" class="sim-btn" data-chart="pie">Setores (Pizza)</button>
+          </div>
+          <div class="chart-stage" id="chart-stage">
+            <!-- Renderizado via JS -->
+          </div>
+          <p id="chart-caption" style="color:var(--muted);font-size:.84rem;margin:.75rem 0 0"><strong>Uso recomendado:</strong> comparar valores entre diferentes categorias lado a lado.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SEÇÃO 6: QUESTIONÁRIO -->
+  <section class="section" id="questionario">
+    <div class="container">
+      <div class="section-head">
+        <h2>6. Questionário de fixação</h2>
+        <p>Responda às questões para verificar sua compreensão sobre estrutura de planilhas, referências, funções e gráficos.</p>
+      </div>
+
+      <div class="quiz-bar">
+        <div class="quiz-bar-info">
+          <span>Acertos: <strong id="quiz-score">0</strong> / <span id="quiz-total">0</span></span>
+          <button class="quiz-reset" id="quiz-reset" type="button">Reiniciar</button>
+        </div>
+        <div class="progress"><div class="progress-fill" id="quiz-progress"></div></div>
+      </div>
+
+      <article class="quiz-item reveal" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">01</span>Como é representado um intervalo contínuo de células da coluna A, da linha 2 até a linha 15?</p>
+        <div class="quiz-opts">
+          <button class="opt" type="button" data-i="0"><span class="opt-letter">A</span>A2;A15</button>
+          <button class="opt" type="button" data-i="1"><span class="opt-letter">B</span>A2:A15</button>
+          <button class="opt" type="button" data-i="2"><span class="opt-letter">C</span>A2-A15</button>
+          <button class="opt" type="button" data-i="3"><span class="opt-letter">D</span>2A:15A</button>
+        </div>
+        <p class="explanation">Os dois-pontos (:) indicam um intervalo contínuo entre a célula inicial e a final; o ponto e vírgula (;) separa células alternadas.</p>
+      </article>
+
+      <article class="quiz-item reveal" data-correct="2">
+        <p class="quiz-q"><span class="quiz-num">02</span>O que significa quando uma célula exibe vários sinais de cerquilha (<code>###</code>)?</p>
+        <div class="quiz-opts">
+          <button class="opt" type="button" data-i="0"><span class="opt-letter">A</span>A fórmula foi apagada permanentemente</button>
+          <button class="opt" type="button" data-i="1"><span class="opt-letter">B</span>Existe uma divisão por zero na fórmula</button>
+          <button class="opt" type="button" data-i="2"><span class="opt-letter">C</span>A largura da coluna está estreita demais para exibir o número ou a data</button>
+          <button class="opt" type="button" data-i="3"><span class="opt-letter">D</span>A planilha está protegida contra leitura</button>
+        </div>
+        <p class="explanation">O indicador ### ocorre quando o valor numérico ou data não cabe na largura atual da coluna; basta alargar a coluna.</p>
+      </article>
+
+      <article class="quiz-item reveal" data-correct="0">
+        <p class="quiz-q"><span class="quiz-num">03</span>Para que serve o sinal de cifrão (<code>$</code>) em uma referência como <code>$D$1</code>?</p>
+        <div class="quiz-opts">
+          <button class="opt" type="button" data-i="0"><span class="opt-letter">A</span>Tornar a referência absoluta, mantendo coluna e linha fixas ao copiar a fórmula</button>
+          <button class="opt" type="button" data-i="1"><span class="opt-letter">B</span>Converter automaticamente o número em dólar americano</button>
+          <button class="opt" type="button" data-i="2"><span class="opt-letter">C</span>Ocultar o resultado da célula na impressão</button>
+          <button class="opt" type="button" data-i="3"><span class="opt-letter">D</span>Apagar o conteúdo da célula D1</button>
+        </div>
+        <p class="explanation">O cifrão trava a coluna ($D) e a linha ($1), impedindo que a referência mude quando a fórmula é arrastada.</p>
+      </article>
+
+      <article class="quiz-item reveal" data-correct="3">
+        <p class="quiz-q"><span class="quiz-num">04</span>Qual é o resultado da fórmula <code>=2+3*4</code> em uma planilha eletrônica?</p>
+        <div class="quiz-opts">
+          <button class="opt" type="button" data-i="0"><span class="opt-letter">A</span>20</button>
+          <button class="opt" type="button" data-i="1"><span class="opt-letter">B</span>24</button>
+          <button class="opt" type="button" data-i="2"><span class="opt-letter">C</span>9</button>
+          <button class="opt" type="button" data-i="3"><span class="opt-letter">D</span>14</button>
+        </div>
+        <p class="explanation">Pela precedência matemática, a multiplicação (3*4 = 12) é executada antes da adição (2+12 = 14).</p>
+      </article>
+
+      <article class="quiz-item reveal" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">05</span>Qual função retorna o maior valor numérico de um intervalo de células?</p>
+        <div class="quiz-opts">
+          <button class="opt" type="button" data-i="0"><span class="opt-letter">A</span>=SOMA(A1:A10)</button>
+          <button class="opt" type="button" data-i="1"><span class="opt-letter">B</span>=MÁXIMO(A1:A10)</button>
+          <button class="opt" type="button" data-i="2"><span class="opt-letter">C</span>=MÍNIMO(A1:A10)</button>
+          <button class="opt" type="button" data-i="3"><span class="opt-letter">D</span>=CONT.NÚM(A1:A10)</button>
+        </div>
+        <p class="explanation">A função MÁXIMO identifica o maior número do intervalo, enquanto MÍNIMO identifica o menor.</p>
+      </article>
+
+      <article class="quiz-item reveal" data-correct="2">
+        <p class="quiz-q"><span class="quiz-num">06</span>Qual é a diferença entre <code>CONT.NÚM</code> e <code>CONT.VALORES</code>?</p>
+        <div class="quiz-opts">
+          <button class="opt" type="button" data-i="0"><span class="opt-letter">A</span>CONT.NÚM soma os valores e CONT.VALORES calcula a média</button>
+          <button class="opt" type="button" data-i="1"><span class="opt-letter">B</span>CONT.VALORES conta apenas células vazias</button>
+          <button class="opt" type="button" data-i="2"><span class="opt-letter">C</span>CONT.NÚM conta apenas células com números; CONT.VALORES conta qualquer célula preenchida</button>
+          <button class="opt" type="button" data-i="3"><span class="opt-letter">D</span>Ambas fazem exatamente a mesma contagem</button>
+        </div>
+        <p class="explanation">CONT.NÚM ignora textos e conta somente números, enquanto CONT.VALORES conta todas as células não vazias.</p>
+      </article>
+
+      <article class="quiz-item reveal" data-correct="0">
+        <p class="quiz-q"><span class="quiz-num">07</span>Qual fórmula conta quantas células no intervalo <code>C2:C20</code> têm valor maior ou igual a 7?</p>
+        <div class="quiz-opts">
+          <button class="opt" type="button" data-i="0"><span class="opt-letter">A</span>=CONT.SE(C2:C20;"&gt;=7")</button>
+          <button class="opt" type="button" data-i="1"><span class="opt-letter">B</span>=SOMA(C2:C20;"&gt;=7")</button>
+          <button class="opt" type="button" data-i="2"><span class="opt-letter">C</span>=MÉDIA(C2:C20;"&gt;=7")</button>
+          <button class="opt" type="button" data-i="3"><span class="opt-letter">D</span>=CONT.NÚM(C2:C20;"&gt;=7")</button>
+        </div>
+        <p class="explanation">A função CONT.SE recebe o intervalo e o critério entre aspas para contar apenas as células que atendem à condição.</p>
+      </article>
+
+      <article class="quiz-item reveal" data-correct="3">
+        <p class="quiz-q"><span class="quiz-num">08</span>Na fórmula <code>=SE(B2&gt;=6;"Aprovado";"Recuperação")</code>, o que será exibido se <code>B2</code> valer <code>5,5</code>?</p>
+        <div class="quiz-opts">
+          <button class="opt" type="button" data-i="0"><span class="opt-letter">A</span>Aprovado</button>
+          <button class="opt" type="button" data-i="1"><span class="opt-letter">B</span>5,5</button>
+          <button class="opt" type="button" data-i="2"><span class="opt-letter">C</span>VERDADEIRO</button>
+          <button class="opt" type="button" data-i="3"><span class="opt-letter">D</span>Recuperação</button>
+        </div>
+        <p class="explanation">Como 5,5 não é maior ou igual a 6, o teste lógico é falso e a função retorna o terceiro argumento ("Recuperação").</p>
+      </article>
+
+      <article class="quiz-item reveal" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">09</span>Qual tipo de gráfico é mais adequado para visualizar a evolução mensal de vendas ao longo de um ano?</p>
+        <div class="quiz-opts">
+          <button class="opt" type="button" data-i="0"><span class="opt-letter">A</span>Gráfico de setores (pizza)</button>
+          <button class="opt" type="button" data-i="1"><span class="opt-letter">B</span>Gráfico de linhas</button>
+          <button class="opt" type="button" data-i="2"><span class="opt-letter">C</span>Tabela sem cabeçalho</button>
+          <button class="opt" type="button" data-i="3"><span class="opt-letter">D</span>Gráfico de dispersão sem eixos</button>
+        </div>
+        <p class="explanation">Gráficos de linhas evidenciam tendências, crescimento e variações contínuas ao longo do tempo.</p>
+      </article>
+
+      <article class="quiz-item reveal" data-correct="2">
+        <p class="quiz-q"><span class="quiz-num">10</span>Qual recomendação deve ser seguida ao utilizar um gráfico de setores (pizza)?</p>
+        <div class="quiz-opts">
+          <button class="opt" type="button" data-i="0"><span class="opt-letter">A</span>Usar quando houver mais de 25 categorias diferentes</button>
+          <button class="opt" type="button" data-i="1"><span class="opt-letter">B</span>Representar valores negativos e prejuízos</button>
+          <button class="opt" type="button" data-i="2"><span class="opt-letter">C</span>Representar proporções de um todo (100%) com poucas categorias</button>
+          <button class="opt" type="button" data-i="3"><span class="opt-letter">D</span>Ocultar sempre a legenda e os rótulos de porcentagem</button>
+        </div>
+        <p class="explanation">Gráficos de setores funcionam melhor para mostrar a participação percentual de poucas fatias que compõem um total.</p>
+      </article>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="container footer-inner">
+    <span><strong>IFMS · Professor Junior</strong></span>
+    <span>Material didático · Planilhas: edição, fórmulas e gráficos</span>
+    <a href="#top">Voltar ao início ↑</a>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+document.documentElement.classList.add('js');
+
+// Tema claro/escuro
+(function(){
+  var root = document.documentElement, btn = document.getElementById('theme-toggle'), saved = null;
+  try { saved = localStorage.getItem('oo-theme'); } catch(e) {}
+  if (saved) root.setAttribute('data-theme', saved);
+  else if (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) root.setAttribute('data-theme', 'dark');
+  btn.addEventListener('click', function(){
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('oo-theme', next); } catch(e) {}
+  });
+})();
+
+// Tela cheia
+(function(){
+  var btn = document.getElementById('fs-btn');
+  function active(){ return document.fullscreenElement || document.webkitFullscreenElement; }
+  btn.addEventListener('click', function(){
+    var on = !!active(), fn = on ? (document.exitFullscreen || document.webkitExitFullscreen) : (document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
+    if (fn) { var p = fn.call(on ? document : document.documentElement); if (p && p.catch) p.catch(function(){}); }
+  });
+  function sync(){
+    var on = !!active();
+    btn.classList.toggle('is-fs', on);
+    btn.title = on ? 'Sair da tela cheia' : 'Tela cheia';
+  }
+  document.addEventListener('fullscreenchange', sync);
+  document.addEventListener('webkitfullscreenchange', sync);
+})();
+
+// Animação ao rolar
+(function(){
+  var els = document.querySelectorAll('.reveal');
+  if (!('IntersectionObserver' in window)) { els.forEach(function(e){ e.classList.add('in'); }); return; }
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){ if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { threshold: .08 });
+  els.forEach(function(e){ io.observe(e); });
+})();
+
+// Planilha interativa (barra de fórmulas)
+(function(){
+  var grid = document.getElementById('demo-grid');
+  var addrEl = document.getElementById('cell-addr');
+  var fxEl = document.getElementById('cell-fx');
+  if (!grid) return;
+  grid.querySelectorAll('td').forEach(function(td){
+    td.addEventListener('click', function(){
+      grid.querySelectorAll('td').forEach(function(c){ c.classList.remove('selected', 'in-range'); });
+      td.classList.add('selected');
+      addrEl.textContent = td.dataset.addr;
+      fxEl.textContent = td.dataset.fx;
+      var m = td.dataset.fx.match(/\(([A-Z]\d+):([A-Z]\d+)\)/);
+      if (m) {
+        var c1 = m[1].charCodeAt(0), r1 = +m[1].slice(1);
+        var c2 = m[2].charCodeAt(0), r2 = +m[2].slice(1);
+        grid.querySelectorAll('td').forEach(function(c){
+          var a = c.dataset.addr;
+          if (!a) return;
+          var cc = a.charCodeAt(0), rr = +a.slice(1);
+          if (cc >= c1 && cc <= c2 && rr >= r1 && rr <= r2 && c !== td) c.classList.add('in-range');
+        });
+      }
+    });
+  });
+})();
+
+// Simulador de Gráficos
+(function(){
+  var stage = document.getElementById('chart-stage');
+  var caption = document.getElementById('chart-caption');
+  var controls = document.getElementById('chart-controls');
+  if (!stage || !controls) return;
+
+  var views = {
+    col: {
+      html: '<div class="chart-title">Média de Notas por Disciplina (2026)</div><div class="chart-sub">Eixo X: Disciplinas · Eixo Y: Nota (0 a 10)</div><div class="bars-v"><div class="bar-col"><span class="bar-val">8,5</span><div class="bar-fill" style="height:115px"></div><span class="bar-lbl">Informática</span></div><div class="bar-col"><span class="bar-val">7,2</span><div class="bar-fill" style="height:95px"></div><span class="bar-lbl">Matemática</span></div><div class="bar-col"><span class="bar-val">9,1</span><div class="bar-fill" style="height:125px"></div><span class="bar-lbl">Português</span></div><div class="bar-col"><span class="bar-val">6,8</span><div class="bar-fill" style="height:88px"></div><span class="bar-lbl">Física</span></div></div>',
+      desc: '<strong>Gráfico de colunas:</strong> ideal para comparar quantidades entre categorias distintas lado a lado.'
+    },
+    bar: {
+      html: '<div class="chart-title">Ranking de Acessos por Plataforma</div><div class="chart-sub">Eixo horizontal: Total de estudantes</div><div class="bars-h"><div class="barh-row"><span>Google Drive</span><div class="barh-track"><div class="barh-fill" style="width:90%"></div></div><strong>90%</strong></div><div class="barh-row"><span>LibreOffice</span><div class="barh-track"><div class="barh-fill" style="width:74%"></div></div><strong>74%</strong></div><div class="barh-row"><span>Excel Web</span><div class="barh-track"><div class="barh-fill" style="width:62%"></div></div><strong>62%</strong></div><div class="barh-row"><span>Outros</span><div class="barh-track"><div class="barh-fill" style="width:28%"></div></div><strong>28%</strong></div></div>',
+      desc: '<strong>Gráfico de barras:</strong> facilita a leitura de rótulos extensos e rankings horizontais.'
+    },
+    line: {
+      html: '<div class="chart-title">Evolução de Entregas no Semestre</div><div class="chart-sub">Tendência mensal de atividades concluídas</div><svg viewBox="0 0 360 155" style="max-width:380px;width:100%;height:auto"><line x1="30" y1="130" x2="340" y2="130" stroke="var(--border)" stroke-width="2"/><polyline fill="none" stroke="var(--brand)" stroke-width="3.5" points="45,105 115,85 185,92 255,52 325,30"/><circle cx="45" cy="105" r="5" fill="var(--brand-2)"/><circle cx="115" cy="85" r="5" fill="var(--brand-2)"/><circle cx="185" cy="92" r="5" fill="var(--brand-2)"/><circle cx="255" cy="52" r="5" fill="var(--brand-2)"/><circle cx="325" cy="30" r="5" fill="var(--brand-2)"/><text x="45" y="146" font-size="11" fill="var(--muted)" text-anchor="middle">Ago</text><text x="115" y="146" font-size="11" fill="var(--muted)" text-anchor="middle">Set</text><text x="185" y="146" font-size="11" fill="var(--muted)" text-anchor="middle">Out</text><text x="255" y="146" font-size="11" fill="var(--muted)" text-anchor="middle">Nov</text><text x="325" y="146" font-size="11" fill="var(--muted)" text-anchor="middle">Dez</text></svg>',
+      desc: '<strong>Gráfico de linhas:</strong> evidencia tendências, quedas e crescimento contínuo ao longo do tempo.'
+    },
+    pie: {
+      html: '<div class="chart-title">Distribuição da Carga Horária do Módulo</div><div class="chart-sub">Proporção do total (100%)</div><div class="pie-wrap"><div class="pie-circle"></div><div class="pie-legend"><div><span class="dot" style="background:#4f46e5"></span>Fórmulas e Funções (45%)</div><div><span class="dot" style="background:#0ea5e9"></span>Edição e Formatação (30%)</div><div><span class="dot" style="background:#22c55e"></span>Gráficos (15%)</div><div><span class="dot" style="background:#f59e0b"></span>Avaliação (10%)</div></div></div>',
+      desc: '<strong>Gráfico de setores:</strong> mostra a participação proporcional de poucas categorias dentro de um todo (100%).'
+    }
+  };
+
+  function render(key){
+    stage.innerHTML = views[key].html;
+    caption.innerHTML = views[key].desc;
+  }
+  render('col');
+
+  controls.querySelectorAll('[data-chart]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      controls.querySelectorAll('[data-chart]').forEach(function(b){ b.classList.remove('active'); });
+      btn.classList.add('active');
+      render(btn.dataset.chart);
+    });
+  });
+})();
+
+// Questionário
+(function(){
+  var items = document.querySelectorAll('.quiz-item'), total = items.length, answered = 0, correct = 0;
+  var score = document.getElementById('quiz-score'), totalEl = document.getElementById('quiz-total'), bar = document.getElementById('quiz-progress');
+  totalEl.textContent = total;
+  function update(){ score.textContent = correct; bar.style.width = (answered / total * 100) + '%'; }
+  items.forEach(function(item){
+    var right = +item.dataset.correct, opts = item.querySelectorAll('.opt');
+    opts.forEach(function(btn){
+      btn.addEventListener('click', function(){
+        if (item.dataset.solved) return;
+        item.dataset.solved = '1';
+        var i = +btn.dataset.i;
+        opts.forEach(function(b){ b.classList.add('disabled'); });
+        if (i === right) { btn.classList.add('correct'); correct++; }
+        else { btn.classList.add('wrong'); opts[right].classList.add('correct'); }
+        answered++;
+        item.querySelector('.explanation').classList.add('show');
+        update();
+      });
+    });
+  });
+  document.getElementById('quiz-reset').addEventListener('click', function(){
+    items.forEach(function(item){
+      delete item.dataset.solved;
+      item.querySelectorAll('.opt').forEach(function(b){ b.classList.remove('correct', 'wrong', 'disabled'); });
+      item.querySelector('.explanation').classList.remove('show');
+    });
+    answered = correct = 0;
+    update();
+  });
+  update();
+})();
+
+// Geração de Slides PDF
+(function(){
+  var btn = document.getElementById('pdf-btn');
+  btn.addEventListener('click', function(){
+    if (!window.jspdf || !window.jspdf.jsPDF) { alert('A biblioteca de PDF não foi carregada. Verifique a conexão.'); return; }
+    var old = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span><span>Gerando...</span>';
+    try {
+      var doc = new window.jspdf.jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+      var W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), page = 0;
+      function start(title){
+        if (page) doc.addPage();
+        page++;
+        doc.setFillColor(21, 128, 61);
+        doc.rect(0, 0, W, 14, 'F');
+        doc.setTextColor(255, 255, 255);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(10);
+        doc.text('IFMS - Professor Junior', 14, 9);
+        doc.setTextColor(20, 35, 55);
+        doc.setFontSize(21);
+        doc.text(title, 14, 31);
+        doc.setDrawColor(34, 197, 94);
+        doc.line(14, 37, W - 14, 37);
+        doc.setFontSize(8);
+        doc.setTextColor(120, 130, 145);
+        doc.text(String(page), W - 14, H - 8, { align: 'right' });
+      }
+      function bullets(title, lines){
+        start(title);
+        var y = 50;
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(15);
+        doc.setTextColor(45, 58, 75);
+        lines.forEach(function(t){
+          doc.splitTextToSize('• ' + t, W - 34).forEach(function(line){
+            if (y > H - 20) { start(title + ' (continuação)'); y = 50; }
+            doc.text(line, 17, y);
+            y += 8;
+          });
+          y += 3;
+        });
+      }
+
+      // Capa
+      doc.setFillColor(9, 35, 28); doc.rect(0, 0, W, H, 'F');
+      doc.setFillColor(21, 128, 61); doc.circle(W - 25, 25, 48, 'F');
+      doc.setFillColor(34, 197, 94); doc.circle(W - 48, H - 12, 34, 'F');
+      doc.setFillColor(16, 75, 53); doc.circle(12, H - 8, 44, 'F');
+      doc.setTextColor(187, 247, 208); doc.setFont('helvetica', 'bold'); doc.setFontSize(11);
+      doc.text('IFMS  |  INFORMÁTICA BÁSICA', 18, 28);
+      doc.setTextColor(255, 255, 255); doc.setFontSize(30);
+      doc.text('Planilhas: edição,', 18, 65);
+      doc.text('fórmulas e gráficos', 18, 79);
+      doc.setTextColor(220, 252, 231); doc.setFont('helvetica', 'normal'); doc.setFontSize(15);
+      doc.text('Células, formatação, referências,', 18, 96);
+      doc.text('funções essenciais e análise visual', 18, 105);
+      doc.setDrawColor(134, 239, 172); doc.setLineWidth(1); doc.line(18, 118, 105, 118);
+      doc.setFontSize(11); doc.setTextColor(255, 255, 255);
+      doc.text('Material didático  •  Professor Junior', 18, 132);
+      doc.setFontSize(9); doc.setTextColor(187, 247, 208);
+      doc.text('Apresentação de apoio à aula', 18, H - 15);
+      page = 1;
+
+      bullets('1. Estrutura da planilha, edição e referências', [
+        'Pasta de trabalho reúne planilhas (abas) compostas por colunas (letras) e linhas (números).',
+        'Célula é o cruzamento de coluna e linha (ex.: B3); intervalos usam dois-pontos (ex.: B2:B10).',
+        'Use F2 para editar uma célula e a alça de preenchimento para copiar fórmulas ou sequências.',
+        'Atalhos Ctrl+C, Ctrl+X e Ctrl+V copiam e movem dados rapidamente.'
+      ]);
+      bullets('2. Formatação, classificação e filtros', [
+        'Formate números, moedas, porcentagens e datas conforme o tipo de dado.',
+        'Aplique bordas e preenchimento nos cabeçalhos e ajuste a largura das colunas (evitando ###).',
+        'Classificação reordena linhas; AutoFiltro exibe apenas registros que atendem a critérios.',
+        'Selecione toda a tabela antes de classificar para não desalinhar registros.'
+      ]);
+      bullets('3. Operadores aritméticos e referências', [
+        'Fórmulas começam com = e usam +, -, *, / e ^ respeitando a precedência matemática.',
+        'Referência relativa (A1) muda ao arrastar; absoluta ($A$1) trava coluna e linha (tecla F4).',
+        'Referência mista ($A1 ou A$1) trava apenas a coluna ou apenas a linha.'
+      ]);
+      bullets('4. Funções essenciais e tratamento de dados', [
+        'SOMA, MÉDIA, MÍNIMO e MÁXIMO resumem intervalos numéricos.',
+        'CONT.NÚM conta células com números; CONT.VALORES conta células não vazias.',
+        'CONT.SE conta células que atendem a um critério (ex.: =CONT.SE(D2:D10;"Aprovado")).',
+        'SE realiza testes lógicos: =SE(C2>=6;"Aprovado";"Reprovado").'
+      ]);
+      bullets('5. Criação e interpretação de gráficos', [
+        'Prepare tabelas limpas com rótulos e valores antes de inserir o gráfico.',
+        'Colunas e barras comparam categorias; linhas mostram evolução no tempo; setores mostram partes de 100%.',
+        'Inclua título claro, legendas, rótulos de dados e eixos identificados para facilitar a leitura.'
+      ]);
+
+      doc.save('planilhas-edicao-formulas-graficos-ifms.pdf');
+    } catch(e) {
+      console.error(e);
+      alert('Erro ao gerar PDF: ' + e.message);
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = old;
+    }
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Apresentações: Estrutura, Design e Exibição — IFMS · Professor Junior</title>
+<meta name="description" content="Material didático sobre estruturação de apresentações, design visual de slides, elementos multimídia, transições, revisão e comunicação oral.">
+<style>
+  /* ===================== TOKENS ===================== */
+  :root{
+    --bg:            #f4f6fb;
+    --surface:       #ffffff;
+    --text:          #111a2b;
+    --muted:         #5b6b82;
+    --border:        #e2e8f2;
+    --brand:         #4f46e5;
+    --brand-2:       #0ea5e9;
+    --brand-soft:    rgba(79,70,229,.10);
+    --shadow:        0 1px 2px rgba(16,24,40,.04), 0 8px 24px rgba(16,24,40,.06);
+    --shadow-hover:  0 2px 4px rgba(16,24,40,.06), 0 18px 40px rgba(79,70,229,.18);
+    --radius:        18px;
+    --code-bg:       #0f172a;
+    --code-text:     #e2e8f0;
+  }
+  html[data-theme="dark"]{
+    --bg:            #0b1020;
+    --surface:       #141c33;
+    --text:          #e8edf9;
+    --muted:         #9aa9c4;
+    --border:        #26314f;
+    --brand:         #8b8cf7;
+    --brand-2:       #38bdf8;
+    --brand-soft:    rgba(139,140,247,.16);
+    --shadow:        0 1px 2px rgba(0,0,0,.45), 0 8px 24px rgba(0,0,0,.35);
+    --shadow-hover:  0 2px 6px rgba(0,0,0,.5), 0 18px 40px rgba(56,189,248,.20);
+    --code-bg:       #0a1124;
+    --code-text:     #dbe4f5;
+  }
+
+  /* ===================== BASE ===================== */
+  *,*::before,*::after{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  body{
+    margin:0;
+    font-family:"Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    color:var(--text);
+    background:
+      radial-gradient(900px 520px at 88% -10%, var(--brand-soft), transparent 60%),
+      radial-gradient(700px 420px at -10% 8%, rgba(14,165,233,.12), transparent 60%),
+      var(--bg);
+    background-attachment:fixed;
+    line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+    transition:background-color .3s ease, color .3s ease;
+  }
+  .container{ width:min(1120px, 100% - 2.5rem); margin-inline:auto; }
+  a{ color:inherit; text-decoration:none; }
+  section[id]{ scroll-margin-top:100px; }
+  h2,h3{ letter-spacing:-.02em; }
+
+  /* ===================== TOPBAR ===================== */
+  .topbar{
+    position:sticky; top:0; z-index:60;
+    background:color-mix(in srgb, var(--bg) 82%, transparent);
+    backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--border);
+  }
+  .topbar-inner{ display:flex; align-items:center; justify-content:space-between; gap:.75rem; padding:.65rem 0; }
+  .brand{ display:inline-flex; align-items:center; gap:.6rem; font-weight:700; font-size:.96rem; white-space:nowrap; }
+  .brand-mark{
+    display:grid; place-items:center; width:38px; height:38px; border-radius:12px;
+    background:linear-gradient(135deg, var(--brand), var(--brand-2));
+    color:#fff; font-size:.9rem; font-weight:800;
+    box-shadow:0 8px 20px rgba(79,70,229,.35);
+    flex:0 0 auto;
+  }
+  .topbar-actions{ display:flex; align-items:center; gap:.5rem; }
+  .nav{ display:flex; gap:.05rem; margin-right:.35rem; }
+  .nav a{
+    padding:.42rem .55rem; border-radius:10px; font-size:.8rem; font-weight:600;
+    color:var(--muted); transition:background-color .2s, color .2s; white-space:nowrap;
+  }
+  .nav a:hover{ background:var(--brand-soft); color:var(--brand); }
+
+  .theme-toggle{
+    display:grid; place-items:center;
+    width:40px; height:40px; border-radius:12px; flex:0 0 auto;
+    border:1px solid var(--border); background:var(--surface); color:var(--muted);
+    cursor:pointer; transition:border-color .2s, color .2s, transform .2s;
+  }
+  .theme-toggle:hover{ color:var(--brand); border-color:var(--brand); transform:translateY(-1px); }
+  .theme-toggle svg{ width:19px; height:19px; }
+  .icon-moon{ display:none; }
+  html[data-theme="dark"] .icon-moon{ display:block; }
+  html[data-theme="dark"] .icon-sun{ display:none; }
+  #fs-btn .icon-collapse{ display:none; }
+  #fs-btn.is-fs .icon-collapse{ display:block; }
+  #fs-btn.is-fs .icon-expand{ display:none; }
+
+  .action-btn{
+    display:inline-flex; align-items:center; gap:.45rem;
+    padding:.55rem .95rem; border-radius:12px; border:0;
+    background:linear-gradient(135deg, #15803d, #22c55e);
+    color:#fff; font-weight:700; font-size:.85rem; font-family:inherit;
+    cursor:pointer; box-shadow:0 8px 18px rgba(21,128,61,.30);
+    transition:transform .2s, box-shadow .2s;
+    white-space:nowrap;
+  }
+  .action-btn:hover{ transform:translateY(-1px); box-shadow:0 12px 24px rgba(21,128,61,.40); }
+  .action-btn:disabled{ opacity:.8; cursor:progress; transform:none; }
+  .spinner{
+    width:14px; height:14px; border-radius:50%; display:inline-block;
+    border:2px solid rgba(255,255,255,.35); border-top-color:#fff;
+    animation:spin .7s linear infinite; vertical-align:-2px;
+  }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+
+  /* ===================== HERO ===================== */
+  .hero{ padding:clamp(2.6rem, 6.5vw, 4.8rem) 0 clamp(1.6rem, 3.5vw, 2.6rem); }
+  .eyebrow{
+    display:inline-block; padding:.4rem .85rem; border-radius:999px;
+    background:var(--brand-soft); color:var(--brand);
+    font-size:.76rem; font-weight:700; letter-spacing:.09em; text-transform:uppercase;
+  }
+  .hero h1{
+    margin:1rem 0 .9rem; font-size:clamp(2rem, 5.2vw, 3.3rem);
+    line-height:1.12; letter-spacing:-.035em; font-weight:800;
+  }
+  .grad{ background:linear-gradient(115deg, var(--brand), var(--brand-2)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .lead{ max-width:66ch; margin:0 0 1.7rem; font-size:clamp(1rem, 1.5vw, 1.1rem); color:var(--muted); }
+  .hero-actions{ display:flex; flex-wrap:wrap; gap:.7rem; }
+
+  .btn{
+    display:inline-flex; align-items:center; gap:.5rem;
+    padding:.75rem 1.25rem; border-radius:12px; font-weight:700; font-size:.92rem;
+    transition:transform .2s, box-shadow .2s, border-color .2s, color .2s;
+  }
+  .btn-primary{ background:linear-gradient(135deg, var(--brand), var(--brand-2)); color:#fff; box-shadow:0 10px 24px rgba(79,70,229,.32); }
+  .btn-primary:hover{ transform:translateY(-2px); box-shadow:0 14px 30px rgba(79,70,229,.42); }
+  .btn-ghost{ background:var(--surface); color:var(--text); border:1px solid var(--border); }
+  .btn-ghost:hover{ transform:translateY(-2px); border-color:var(--brand); color:var(--brand); }
+
+  .chips{ display:flex; flex-wrap:wrap; gap:.5rem; margin-top:1.6rem; }
+  .chip{
+    padding:.34rem .75rem; border-radius:999px;
+    background:var(--surface); border:1px solid var(--border);
+    font-size:.79rem; font-weight:600; color:var(--muted);
+  }
+
+  /* ===================== SEÇÕES ===================== */
+  .section{ padding:clamp(1.8rem, 4vw, 2.8rem) 0; }
+  .section-head{ margin-bottom:1.5rem; }
+  .section-head h2{ margin:0 0 .4rem; font-size:clamp(1.45rem, 2.8vw, 1.95rem); font-weight:800; }
+  .section-head h2::after{
+    content:""; display:block; width:52px; height:4px; margin-top:.7rem; border-radius:999px;
+    background:linear-gradient(90deg, var(--brand), var(--brand-2));
+  }
+  .section-head p{ margin:.85rem 0 0; color:var(--muted); max-width:72ch; }
+
+  .panel{
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--radius); box-shadow:var(--shadow);
+    padding:1.45rem 1.5rem 1.3rem;
+  }
+  .panel + .panel{ margin-top:1.1rem; }
+  .panel h3{ margin:0 0 .8rem; font-size:1.05rem; font-weight:750; }
+
+  .doc-grid{ display:grid; gap:1.1rem; grid-template-columns:1.05fr .95fr; align-items:start; }
+  @media (max-width:900px){ .doc-grid{ grid-template-columns:1fr; } }
+
+  /* listas */
+  .clean{ margin:0; padding:0; list-style:none; display:grid; gap:.7rem; }
+  .clean li{ position:relative; padding-left:1.15rem; color:var(--muted); font-size:.94rem; }
+  .clean li::before{
+    content:""; position:absolute; left:0; top:.6em;
+    width:6px; height:6px; border-radius:50%;
+    background:var(--brand); opacity:.6;
+  }
+  .clean strong{ color:var(--text); }
+
+  /* tabela */
+  .table-wrap{ overflow-x:auto; border-radius:12px; border:1px solid var(--border); }
+  table{ width:100%; border-collapse:collapse; font-size:.88rem; min-width:500px; }
+  th,td{ padding:.65rem .85rem; text-align:left; border-bottom:1px solid var(--border); vertical-align:top; }
+  th{ background:var(--brand-soft); color:var(--brand); font-size:.78rem; text-transform:uppercase; letter-spacing:.06em; }
+  tbody tr:last-child td{ border-bottom:0; }
+  td code, p code, li code{ font-family:"Consolas",monospace; font-size:.86em; color:var(--brand); background:var(--brand-soft); padding:.1rem .35rem; border-radius:5px; font-weight:600; }
+
+  .note{
+    margin-top:1rem;
+    border-left:4px solid var(--brand);
+    background:var(--brand-soft);
+    padding:.85rem 1rem; border-radius:0 12px 12px 0;
+    font-size:.9rem; color:var(--text);
+  }
+  .note strong{ color:var(--brand); }
+  .note.warn{
+    border-left-color:#ef4444;
+    background:rgba(239,68,68,.10);
+  }
+  .note.warn strong{ color:#ef4444; }
+  .note.good{
+    border-left-color:#22c55e;
+    background:rgba(34,197,94,.10);
+  }
+  .note.good strong{ color:#16a34a; }
+
+  kbd{display:inline-block;padding:.12rem .42rem;border:1px solid var(--border);border-bottom-width:2px;border-radius:6px;background:var(--bg);color:var(--text);font:600 .78rem/1.5 "Consolas",monospace;white-space:nowrap}
+
+  /* CARDS & GRIDS */
+  .topic-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+  .topic-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:1.15rem;box-shadow:var(--shadow)}
+  .topic-card h3{margin:.2rem 0 .5rem;font-size:1rem}.topic-card p{margin:0 0 .5rem;color:var(--muted);font-size:.9rem}
+  .topic-card p:last-child{margin-bottom:0}
+  @media(max-width:850px){.topic-grid{grid-template-columns:1fr 1fr}}@media(max-width:560px){.topic-grid{grid-template-columns:1fr}}
+
+  .flow-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.8rem;margin-top:1rem}
+  .flow-step{padding:1rem;border:1px solid var(--border);border-radius:12px;background:var(--bg)}
+  .flow-step span{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--brand);color:white;font-weight:800;margin-bottom:.6rem;font-size:.85rem}
+  .flow-step p{font-size:.88rem;color:var(--muted);margin:.35rem 0 0}
+  @media(max-width:720px){.flow-grid{grid-template-columns:1fr 1fr}}@media(max-width:480px){.flow-grid{grid-template-columns:1fr}}
+
+  /* ===================== SIMULADOR DE DESIGN DE SLIDE ===================== */
+  .sim-controls{display:flex;flex-wrap:wrap;gap:.45rem;margin-bottom:.9rem}
+  .sim-btn{
+    border:1px solid var(--border);background:var(--bg);color:var(--text);
+    border-radius:9px;padding:.42rem .75rem;font-size:.8rem;font-weight:600;
+    cursor:pointer;font-family:inherit;transition:all .15s;
+  }
+  .sim-btn:hover{border-color:var(--brand);color:var(--brand)}
+  .sim-btn.active{background:var(--brand);color:#fff;border-color:var(--brand)}
+
+  .slide-stage{
+    border:1px solid var(--border);border-radius:14px;padding:1.1rem;
+    background:var(--bg);display:grid;place-items:center;
+  }
+  .slide-canvas{
+    width:100%;max-width:460px;aspect-ratio:16/9;
+    border-radius:10px;padding:1.25rem 1.4rem;
+    display:flex;flex-direction:column;justify-content:space-between;
+    box-shadow:0 10px 25px rgba(15,23,42,.14);
+    transition:all .28s ease;
+    position:relative;overflow:hidden;
+  }
+  .slide-canvas.good-design{
+    background:#ffffff;color:#0f172a;border:1px solid #cbd5e1;
+  }
+  .slide-canvas.good-design .sl-badge{
+    display:inline-block;font-size:.66rem;font-weight:800;letter-spacing:.08em;
+    text-transform:uppercase;color:#4f46e5;margin-bottom:.3rem;
+  }
+  .slide-canvas.good-design .sl-title{
+    font-size:1.18rem;font-weight:800;line-height:1.2;margin:0 0 .65rem;color:#0f172a;
+  }
+  .slide-canvas.good-design ul{
+    margin:0;padding-left:1.1rem;font-size:.84rem;line-height:1.55;color:#334155;
+    display:grid;gap:.3rem;
+  }
+  .slide-canvas.good-design .sl-foot{
+    display:flex;justify-content:space-between;font-size:.66rem;color:#64748b;
+    border-top:1px solid #e2e8f0;padding-top:.4rem;
+  }
+
+  .slide-canvas.bad-design{
+    background:#fef08a;color:#fde047;border:2px solid #ef4444;
+    padding:.65rem;
+  }
+  .slide-canvas.bad-design .sl-badge{display:none}
+  .slide-canvas.bad-design .sl-title{
+    font-size:.82rem;font-weight:700;color:#ef4444;margin:0 0 .3rem;text-transform:uppercase;
+  }
+  .slide-canvas.bad-design .sl-wall{
+    font-size:.63rem;line-height:1.28;color:#ca8a04;text-align:justify;margin:0;
+  }
+  .slide-canvas.bad-design .sl-foot{
+    font-size:.58rem;color:#dc2626;text-align:right;
+  }
+
+  /* ===================== QUIZ ===================== */
+  .quiz-bar{
+    position:sticky; top:70px; z-index:30;
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:14px; padding:.85rem 1rem; margin-bottom:1.2rem;
+    box-shadow:var(--shadow);
+  }
+  .quiz-bar-info{ display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-bottom:.6rem; font-size:.9rem; color:var(--muted); }
+  .quiz-bar-info strong{ color:var(--brand); font-size:1.05rem; }
+  .quiz-reset{
+    padding:.4rem .85rem; border-radius:9px; border:1px solid var(--border);
+    background:var(--surface); color:var(--muted); font-weight:600;
+    font-size:.8rem; cursor:pointer; font-family:inherit;
+    transition:color .2s, border-color .2s;
+  }
+  .quiz-reset:hover{ color:var(--brand); border-color:var(--brand); }
+  .progress{ height:8px; background:var(--border); border-radius:999px; overflow:hidden; }
+  .progress-fill{
+    height:100%; width:0;
+    background:linear-gradient(90deg, var(--brand), var(--brand-2));
+    border-radius:999px; transition:width .35s ease;
+  }
+
+  .quiz-item{
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:16px; padding:1.15rem 1.25rem; box-shadow:var(--shadow);
+  }
+  .quiz-item + .quiz-item{ margin-top:.9rem; }
+  .quiz-q{ margin:0 0 .9rem; font-weight:600; font-size:.98rem; line-height:1.55; }
+  .quiz-num{
+    display:inline-grid; place-items:center;
+    min-width:28px; height:24px; padding:0 .35rem; border-radius:6px;
+    background:var(--brand-soft); color:var(--brand);
+    font-size:.76rem; font-weight:800; margin-right:.45rem; vertical-align:1px;
+  }
+  .quiz-opts{ display:grid; gap:.55rem; grid-template-columns:1fr 1fr; }
+  .opt{
+    display:flex; align-items:center; gap:.6rem;
+    padding:.65rem .8rem; border-radius:11px;
+    border:1px solid var(--border); background:var(--surface); color:var(--text);
+    font-size:.87rem; text-align:left; cursor:pointer;
+    font-family:inherit; line-height:1.4;
+    transition:border-color .2s, background-color .2s, transform .15s;
+  }
+  .opt:hover:not(.disabled){ border-color:var(--brand); background:var(--brand-soft); transform:translateY(-1px); }
+  .opt-letter{
+    display:inline-grid; place-items:center;
+    width:24px; height:24px; border-radius:7px;
+    background:var(--brand-soft); color:var(--brand);
+    font-weight:800; font-size:.75rem; flex:0 0 auto;
+  }
+  .opt.disabled{ cursor:default; }
+  .opt.correct{ border-color:#22c55e; background:rgba(34,197,94,.12); }
+  .opt.correct .opt-letter{ background:#22c55e; color:#fff; }
+  .opt.wrong{ border-color:#ef4444; background:rgba(239,68,68,.10); }
+  .opt.wrong .opt-letter{ background:#ef4444; color:#fff; }
+  .explanation{
+    display:none; margin:.9rem 0 0;
+    padding:.7rem .9rem; border-radius:10px;
+    background:var(--brand-soft); border-left:3px solid var(--brand);
+    font-size:.85rem; color:var(--text);
+  }
+  .explanation.show{ display:block; }
+  @media (max-width:720px){ .quiz-opts{ grid-template-columns:1fr; } }
+
+  /* footer */
+  .footer{ margin-top:2rem; border-top:1px solid var(--border); padding:1.8rem 0 2.4rem; color:var(--muted); font-size:.86rem; }
+  .footer-inner{ display:flex; flex-wrap:wrap; gap:.6rem 1.5rem; align-items:center; justify-content:space-between; }
+
+  /* animação */
+  .js .reveal{ opacity:0; transform:translateY(16px); }
+  .js .reveal.in{ opacity:1; transform:none; transition:opacity .55s ease, transform .55s cubic-bezier(.22,.75,.35,1); }
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior:auto; }
+    .js .reveal{ opacity:1 !important; transform:none !important; transition:none !important; }
+    *{ animation:none !important; }
+  }
+
+  /* responsivo */
+  @media (max-width:1140px){ .nav{ display:none; } }
+  @media (max-width:900px){ .action-btn span{ display:none; } .action-btn{ padding:.55rem .7rem; } }
+  @media (max-width:560px){
+    .brand-text{ display:none; }
+    .hero-actions .btn{ flex:1 1 100%; justify-content:center; }
+    .quiz-bar{ top:64px; }
+  }
+</style>
+</head>
+<body id="top">
+<nav class="topbar">
+  <div class="container topbar-inner">
+    <a class="brand" href="#top"><span class="brand-mark">J</span><span class="brand-text">Informática · Apresentações</span></a>
+    <div class="topbar-actions">
+      <div class="nav">
+        <a href="#planejamento">Estrutura</a>
+        <a href="#slides">Organização</a>
+        <a href="#design">Design Visual</a>
+        <a href="#multimidia">Multimídia</a>
+        <a href="#exibicao">Exibição e Oratória</a>
+        <a href="#questionario">Questionário</a>
+      </div>
+      <button id="fs-btn" class="theme-toggle" type="button" aria-label="Tela cheia" title="Tela cheia">
+        <svg class="icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+        <svg class="icon-collapse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3v3a2 2 0 0 1-2 2H3M16 3v3a2 2 0 0 0 2 2h3M8 21v-3a2 2 0 0 0-2-2H3M16 21v-3a2 2 0 0 0 2 2h3"/></svg>
+      </button>
+      <button id="pdf-btn" class="action-btn" type="button"><span>Slides PDF</span></button>
+      <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Alternar tema claro/escuro">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="container">
+    <span class="eyebrow">Aula · Informática básica</span>
+    <h1><span class="grad">Estruturação e design de apresentações</span></h1>
+    <p class="lead">Aprenda a planejar o roteiro, estruturar slides limpos e legíveis, integrar recursos multimídia com equilíbrio e conduzir apresentações com segurança.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#planejamento">Começar a estudar →</a>
+      <a class="btn btn-ghost" href="#questionario">Ir ao questionário</a>
+    </div>
+    <div class="chips">
+      <span class="chip">Roteiro e público-alvo</span>
+      <span class="chip">Identidade visual e layouts</span>
+      <span class="chip">Contraste e hierarquia</span>
+      <span class="chip">Multimídia e animações</span>
+      <span class="chip">Comunicação oral</span>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- SEÇÃO 1: PLANEJAMENTO E ESTRUTURAÇÃO -->
+  <section class="section" id="planejamento">
+    <div class="container">
+      <div class="section-head">
+        <h2>1. Planejamento e estruturação da apresentação</h2>
+        <p>Antes de abrir o software de apresentação (LibreOffice Impress, PowerPoint ou Google Apresentações), é essencial planejar a mensagem e a jornada do público.</p>
+      </div>
+
+      <div class="doc-grid">
+        <div class="panel reveal">
+          <h3>Objetivo e público-alvo</h3>
+          <ul class="clean">
+            <li><strong>Definição do objetivo:</strong> esclareça o propósito central — informar resultados, defender um projeto, ensinar um conceito ou convencer sobre uma proposta.</li>
+            <li><strong>Análise do público-alvo:</strong> adapte a linguagem, a profundidade técnica e os exemplos ao perfil de quem assiste (colegas de turma, banca avaliadora, gestores ou comunidade).</li>
+            <li><strong>Sequenciamento lógico:</strong> encadeie as ideias em ordem progressiva (do problema para a solução, ou do conceito geral para os exemplos práticos), mantendo <strong>uma ideia principal por slide</strong>.</li>
+          </ul>
+          <div class="note"><strong>Regra de ouro:</strong> planeje primeiro o roteiro em tópicos; só depois passe para a montagem visual dos slides.</div>
+        </div>
+
+        <div class="panel reveal">
+          <h3>Organização em três atos</h3>
+          <div class="flow-grid" style="grid-template-columns:1fr;margin-top:0">
+            <div class="flow-step">
+              <span>1</span>
+              <strong>Introdução (Abertura)</strong>
+              <p>Apresenta o tema, o título, os autores, a contextualização do problema e os objetivos da fala.</p>
+            </div>
+            <div class="flow-step">
+              <span>2</span>
+              <strong>Desenvolvimento (Corpo)</strong>
+              <p>Expõe argumentos, metodologia, dados, comparações, imagens e evidências organizados em sequência lógica.</p>
+            </div>
+            <div class="flow-step">
+              <span>3</span>
+              <strong>Conclusão (Fechamento)</strong>
+              <p>Sintetiza os principais aprendizados, responde ao objetivo inicial e encerra com referências ou espaço para dúvidas.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SEÇÃO 2: GESTÃO DE SLIDES E TEXTOS -->
+  <section class="section" id="slides">
+    <div class="container">
+      <div class="section-head">
+        <h2>2. Tema, layouts, gestão de slides e formatação textual</h2>
+        <p>Uma estrutura consistente economiza tempo de edição e cria unidade visual do primeiro ao último slide.</p>
+      </div>
+
+      <div class="doc-grid">
+        <div class="panel reveal">
+          <h3>Tema, identidade visual e layouts</h3>
+          <ul class="clean">
+            <li><strong>Tema e identidade visual:</strong> conjunto padronizado de paleta de cores, tipografia e elementos gráficos alinhados ao assunto (ex.: cores institucionais em trabalhos acadêmicos).</li>
+            <li><strong>Layouts de slide:</strong> modelos estruturais predefinidos (<em>Slide de Título</em>, <em>Título e Conteúdo</em>, <em>Duas Colunas</em>, <em>Apenas Título</em>) que mantêm alinhamento automático.</li>
+            <li><strong>Gestão de slides:</strong> no painel de miniaturas lateral, é possível <strong>inserir</strong> novos slides (<kbd>Ctrl</kbd> + <kbd>M</kbd>), <strong>duplicar</strong> slides para reaproveitar estruturas, <strong>reorganizar</strong> arrastando e soltando, ou <strong>excluir</strong> com <kbd>Delete</kbd>.</li>
+          </ul>
+        </div>
+
+        <div class="panel reveal">
+          <h3>Formatação de textos, títulos e listas</h3>
+          <ul class="clean">
+            <li><strong>Títulos objetivos:</strong> use títulos curtos que resumam a conclusão daquele slide (ex.: <em>“Vendas cresceram 30% no 2º semestre”</em> em vez de apenas <em>“Vendas”</em>).</li>
+            <li><strong>Listas em tópicos curtos:</strong> substitua parágrafos longos por frases-chave e marcadores breves.</li>
+            <li><strong>Hierarquia tipográfica:</strong> diferencie claramente o tamanho dos títulos (ex.: 28 pt a 36 pt) do corpo do texto (ex.: 18 pt a 24 pt), evitando fontes menores que 16 pt.</li>
+          </ul>
+          <div class="note warn"><strong>Evite o “muro de texto”:</strong> slides cheios de parágrafos copiados fazem a plateia ler em silêncio em vez de prestar atenção na sua explicação.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SEÇÃO 3: ELEMENTOS VISUAIS, CORES, CONTRASTE E MULTIMÍDIA -->
+  <section class="section" id="design">
+    <div class="container">
+      <div class="section-head">
+        <h2>3. Design visual: cores, contraste, espaços e multimídia</h2>
+        <p>O equilíbrio entre elementos visuais e áreas livres direciona o olhar do espectador para o que realmente importa.</p>
+      </div>
+
+      <div class="topic-grid">
+        <article class="topic-card reveal">
+          <h3>◐ Cores, fontes e contraste</h3>
+          <p>Limite a paleta a <strong>2 ou 3 cores principais</strong> (fundo, texto e cor de destaque) e no máximo 2 famílias de fontes sem serifa (ex.: Arial, Calibri, Roboto).</p>
+          <p><strong>Contraste:</strong> texto escuro sobre fundo claro (ou texto claro sobre fundo escuro) garante leitura à distância.</p>
+        </article>
+
+        <article class="topic-card reveal">
+          <h3>⬚ Espaço em branco (respiro)</h3>
+          <p>Áreas vazias ao redor de textos e imagens não são espaço desperdiçado: reduzem a poluição visual e destacam as informações principais.</p>
+          <p><strong>Alinhamento:</strong> alinhe caixas de texto e figuras usando as linhas-guia do editor.</p>
+        </article>
+
+        <article class="topic-card reveal">
+          <h3>▶ Imagens, tabelas, gráficos e mídia</h3>
+          <p><strong>Imagens e formas:</strong> use fotos nítidas (sem esticar desproporcionalmente) e ícones ou formas para criar diagramas.</p>
+          <p><strong>Tabelas, gráficos e vídeos:</strong> prefira gráficos simples a tabelas extensas; incorpore áudios ou vídeos curtos apenas quando agregarem valor real.</p>
+        </article>
+      </div>
+
+      <!-- Comparador interativo de Design de Slide -->
+      <div class="panel reveal" style="margin-top:1.1rem">
+        <h3>Comparador didático: contraste, espaço e hierarquia</h3>
+        <p style="color:var(--muted);font-size:.9rem;margin-top:0">Alterne entre os dois exemplos abaixo para observar como contraste, tamanho de fonte e síntese afetam a legibilidade:</p>
+        <div class="sim-controls" id="design-controls">
+          <button type="button" class="sim-btn active" data-mode="good">Slide Bem Estruturado</button>
+          <button type="button" class="sim-btn" data-mode="bad">Slide Sobrecarregado (Evitar)</button>
+        </div>
+        <div class="slide-stage">
+          <div class="slide-canvas good-design" id="slide-demo">
+            <div>
+              <span class="sl-badge">Desenvolvimento · Resultados</span>
+              <h4 class="sl-title">Energia solar reduziu 42% dos custos no campus</h4>
+              <ul>
+                <li><strong>Economia anual:</strong> R$ 84 mil poupados na fatura elétrica.</li>
+                <li><strong>Sustentabilidade:</strong> 18 toneladas de CO₂ evitadas em 2026.</li>
+                <li><strong>Retorno:</strong> investimento amortizado em 3 anos e 4 meses.</li>
+              </ul>
+            </div>
+            <div class="sl-foot">
+              <span>IFMS · Projeto Sustentável</span>
+              <span>Slide 04</span>
+            </div>
+          </div>
+        </div>
+        <p id="design-feedback" style="color:var(--muted);font-size:.86rem;margin:.75rem 0 0"><strong>Por que funciona:</strong> alto contraste, título conclusivo, apenas 3 tópicos objetivos e ampla área de respiro.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SEÇÃO 4: TRANSIÇÕES, ANIMAÇÕES E REVISÃO -->
+  <section class="section" id="multimidia">
+    <div class="container">
+      <div class="section-head">
+        <h2>4. Transições, animações e revisão de qualidade</h2>
+        <p>Efeitos dinâmicos devem servir para guiar a atenção gradualmente, nunca para distrair o público.</p>
+      </div>
+
+      <div class="doc-grid">
+        <div class="panel reveal">
+          <h3>Transições e animações com moderação</h3>
+          <ul class="clean">
+            <li><strong>Transição de slide:</strong> efeito visual aplicado na passagem de um slide para o outro. Escolha uma transição sutil (como <em>Esmaecer</em> ou <em>Empurrar</em>) e aplique a mesma em toda a apresentação.</li>
+            <li><strong>Animação de objetos:</strong> controla como textos, imagens ou gráficos entram ou saem dentro de um mesmo slide. Útil para revelar tópicos um a um conforme você fala.</li>
+            <li><strong>Moderação:</strong> evite efeitos lentos, giros exagerados ou efeitos sonoros a cada clique, que quebram o ritmo da apresentação.</li>
+          </ul>
+        </div>
+
+        <div class="panel reveal">
+          <h3>Checklist de revisão final</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Aspecto</th>
+                  <th>O que verificar antes de apresentar</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Sequência e consistência</strong></td>
+                  <td>Os slides seguem ordem lógica? Fontes, margens e cores estão uniformes em todos os slides?</td>
+                </tr>
+                <tr>
+                  <td><strong>Ortografia e gramática</strong></td>
+                  <td>Execute o corretor ortográfico (<kbd>F7</kbd>) e releia títulos e rótulos de gráficos com atenção.</td>
+                </tr>
+                <tr>
+                  <td><strong>Legibilidade à distância</strong></td>
+                  <td>Teste o slide em tela cheia e afaste-se alguns passos para confirmar se o texto é legível.</td>
+                </tr>
+                <tr>
+                  <td><strong>Links e mídias</strong></td>
+                  <td>Verifique se vídeos, áudios e hiperlinks funcionam no computador onde será feita a exibição.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SEÇÃO 5: EXIBIÇÃO, EXPORTAÇÃO E COMUNICAÇÃO ORAL -->
+  <section class="section" id="exibicao">
+    <div class="container">
+      <div class="section-head">
+        <h2>5. Modo de apresentação, exportação e comunicação oral</h2>
+        <p>O slide é um recurso de apoio visual: o protagonista da apresentação é o apresentador e a clareza da sua fala.</p>
+      </div>
+
+      <div class="doc-grid">
+        <div class="panel reveal">
+          <h3>Modo de apresentação, exportação e compartilhamento</h3>
+          <ul class="clean">
+            <li><strong>Modo de apresentação:</strong> inicie a exibição em tela cheia pelo início com <kbd>F5</kbd> (ou a partir do slide atual com <kbd>Shift</kbd> + <kbd>F5</kbd>). Use as setas ou <kbd>Espaço</kbd> para avançar e <kbd>Esc</kbd> para encerrar.</li>
+            <li><strong>Modo do apresentador:</strong> quando conectado a um projetor, permite visualizar em sua tela o slide atual, o próximo slide, o cronômetro e suas anotações pessoais.</li>
+            <li><strong>Exportação e compartilhamento:</strong> salve o arquivo editável (<code>.pptx</code> / <code>.odp</code>) e exporte uma cópia em <strong>PDF</strong> como segurança caso o computador da sala não tenha as mesmas fontes instaladas. Em ferramentas online, configure permissões de <em>Visualizador</em> ao compartilhar o link.</li>
+          </ul>
+        </div>
+
+        <div class="panel reveal">
+          <h3>Boas práticas de comunicação oral</h3>
+          <ul class="clean">
+            <li><strong>Slides como apoio, não roteiro:</strong> não leia os slides palavra por palavra; use os tópicos como gatilhos de memória para explicar com suas próprias palavras.</li>
+            <li><strong>Contato visual e postura:</strong> olhe para a plateia (e não para a parede ou tela do projetor) enquanto fala.</li>
+            <li><strong>Ritmo e entonação:</strong> fale em tom audível, faça pausas estratégicas após pontos importantes e controle o tempo total previsto.</li>
+            <li><strong>Ensaio prévio:</strong> treine a apresentação em voz alta cronometrando cada bloco (introdução, desenvolvimento e conclusão).</li>
+          </ul>
+          <div class="note good"><strong>Dica prática:</strong> leve sempre uma cópia em PDF na nuvem e em pendrive para evitar imprevistos técnicos antes da apresentação.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SEÇÃO 6: QUESTIONÁRIO -->
+  <section class="section" id="questionario">
+    <div class="container">
+      <div class="section-head">
+        <h2>6. Questionário de fixação</h2>
+        <p>Responda às questões para testar seus conhecimentos sobre estruturação, design visual e boas práticas em apresentações.</p>
+      </div>
+
+      <div class="quiz-bar">
+        <div class="quiz-bar-info">
+          <span>Acertos: <strong id="quiz-score">0</strong> / <span id="quiz-total">0</span></span>
+          <button class="quiz-reset" id="quiz-reset" type="button">Reiniciar</button>
+        </div>
+        <div class="progress"><div class="progress-fill" id="quiz-progress"></div></div>
+      </div>
+
+      <article class="quiz-item reveal" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">01</span>Qual é a primeira etapa recomendada antes de começar a montar os slides no computador?</p>
+        <div class="quiz-opts">
+          <button class="opt" type="button" data-i="0"><span class="opt-letter">A</span>Escolher animações diferentes para cada palavra</button>
+          <button class="opt" type="button" data-i="1"><span class="opt-letter">B</span>Definir o objetivo, o público-alvo e o roteiro lógico das ideias</button>
+          <button class="opt" type="button" data-i="2"><span class="opt-letter">C</span>Exportar o arquivo em PDF vazio</button>
+          <button class="opt" type="button" data-i="3"><span class="opt-letter">D</span>Copiar textos inteiros de artigos para os slides</button>
+        </div>
+        <p class="explanation">Definir objetivo, público-alvo e estrutura lógica garante que os slides tenham foco e clareza.</p>
+      </article>
+
+      <article class="quiz-item reveal" data-correct="0">
+        <p class="quiz-q"><span class="quiz-num">02</span>Como deve ser organizado o roteiro lógico de uma apresentação?</p>
+        <div class="quiz-opts">
+          <button class="opt" type="button" data-i="0"><span class="opt-letter">A</span>Introdução, desenvolvimento e conclusão</button>
+          <button class="opt" type="button" data-i="1"><span class="opt-letter">B</span>Conclusão, referências e depois introdução</button>
+          <button class="opt" type="button" data-i="2"><span class="opt-letter">C</span>Apenas gráficos sem título ou contexto</button>
+          <button class="opt" type="button" data-i="3"><span class="opt-letter">D</span>Slides aleatórios sem sequência definida</button>
+        </div>
+        <p class="explanation">A divisão em introdução, desenvolvimento e conclusão conduz o público de forma clara do problema aos resultados.</p>
+      </article>
+
+      <article class="quiz-item reveal" data-correct="2">
+        <p class="quiz-q"><span class="quiz-num">03</span>Qual é a principal função dos layouts predefinidos de slide?</p>
+        <div class="quiz-opts">
+          <button class="opt" type="button" data-i="0"><span class="opt-letter">A</span>Traduzir o texto para outro idioma</button>
+          <button class="opt" type="button" data-i="1"><span class="opt-letter">B</span>Comprimir vídeos automaticamente</button>
+          <button class="opt" type="button" data-i="2"><span class="opt-letter">C</span>Estruturar espaços reservados para títulos, textos e mídias com alinhamento consistente</button>
+          <button class="opt" type="button" data-i="3"><span class="opt-letter">D</span>Bloquear a duplicação de slides</button>
+        </div>
+        <p class="explanation">Layouts organizam os elementos na página de forma padronizada, mantendo unidade visual entre os slides.</p>
+      </article>
+
+      <article class="quiz-item reveal" data-correct="3">
+        <p class="quiz-q"><span class="quiz-num">04</span>Qual prática melhora a legibilidade textual dos slides durante uma apresentação?</p>
+        <div class="quiz-opts">
+          <button class="opt" type="button" data-i="0"><span class="opt-letter">A</span>Usar fonte tamanho 10 pt para caber mais texto</button>
+          <button class="opt" type="button" data-i="1"><span class="opt-letter">B</span>Escrever parágrafos longos de 15 linhas por slide</button>
+          <button class="opt" type="button" data-i="2"><span class="opt-letter">C</span>Usar letras amarelas sobre fundo branco</button>
+          <button class="opt" type="button" data-i="3"><span class="opt-letter">D</span>Usar tópicos curtos, fontes legíveis e alto contraste entre texto e fundo</button>
+        </div>
+        <p class="explanation">Tópicos sintéticos e bom contraste permitem leitura rápida mesmo para quem está longe da tela.</p>
+      </article>
+
+      <article class="quiz-item reveal" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">05</span>Qual é o papel do “espaço em branco” (áreas livres) no design de um slide?</p>
+        <div class="quiz-opts">
+          <button class="opt" type="button" data-i="0"><span class="opt-letter">A</span>Indica que o apresentador esqueceu de preencher o slide</button>
+          <button class="opt" type="button" data-i="1"><span class="opt-letter">B</span>Reduz a poluição visual e destaca as informações principais</button>
+          <button class="opt" type="button" data-i="2"><span class="opt-letter">C</span>Serve apenas para economizar tinta na impressão</button>
+          <button class="opt" type="button" data-i="3"><span class="opt-letter">D</span>Impede o uso de imagens e gráficos</button>
+        </div>
+        <p class="explanation">O espaço de respiro organiza visualmente o slide e facilita o foco da plateia nos elementos centrais.</p>
+      </article>
+
+      <article class="quiz-item reveal" data-correct="0">
+        <p class="quiz-q"><span class="quiz-num">06</span>Qual é a diferença entre transição e animação em softwares de apresentação?</p>
+        <div class="quiz-opts">
+          <button class="opt" type="button" data-i="0"><span class="opt-letter">A</span>Transição ocorre na passagem entre slides; animação aplica-se a elementos dentro de um slide</button>
+          <button class="opt" type="button" data-i="1"><span class="opt-letter">B</span>Transição é usada apenas em textos e animação apenas em vídeos</button>
+          <button class="opt" type="button" data-i="2"><span class="opt-letter">C</span>Animação muda a cor do fundo e transição corrige a ortografia</button>
+          <button class="opt" type="button" data-i="3"><span class="opt-letter">D</span>São palavras sinônimas para a mesma ferramenta</button>
+        </div>
+        <p class="explanation">Transições controlam a troca de slides; animações controlam a entrada, ênfase ou saída de objetos individuais.</p>
+      </article>
+
+      <article class="quiz-item reveal" data-correct="2">
+        <p class="quiz-q"><span class="quiz-num">07</span>Qual tecla de atalho geralmente inicia o modo de apresentação em tela cheia desde o primeiro slide?</p>
+        <div class="quiz-opts">
+          <button class="opt" type="button" data-i="0"><span class="opt-letter">A</span>F1</button>
+          <button class="opt" type="button" data-i="1"><span class="opt-letter">B</span>Ctrl + Z</button>
+          <button class="opt" type="button" data-i="2"><span class="opt-letter">C</span>F5</button>
+          <button class="opt" type="button" data-i="3"><span class="opt-letter">D</span>Esc</button>
+        </div>
+        <p class="explanation">A tecla F5 inicia a apresentação de slides em tela cheia; Esc encerra o modo de exibição.</p>
+      </article>
+
+      <article class="quiz-item reveal" data-correct="3">
+        <p class="quiz-q"><span class="quiz-num">08</span>Por que é recomendável exportar uma cópia da apresentação em PDF antes de apresentar em outro computador?</p>
+        <div class="quiz-opts">
+          <button class="opt" type="button" data-i="0"><span class="opt-letter">A</span>Para aumentar a velocidade das animações 3D</button>
+          <button class="opt" type="button" data-i="1"><span class="opt-letter">B</span>Para editar o texto durante a fala</button>
+          <button class="opt" type="button" data-i="2"><span class="opt-letter">C</span>Porque o formato PDF reproduz áudios automaticamente</button>
+          <button class="opt" type="button" data-i="3"><span class="opt-letter">D</span>Para garantir que fontes e alinhamentos não desconfigurem caso o computador não tenha os mesmos recursos</button>
+        </div>
+        <p class="explanation">O PDF funciona como garantia visual fiel caso haja incompatibilidade de versões ou fontes instaladas no computador da sala.</p>
+      </article>
+
+      <article class="quiz-item reveal" data-correct="1">
+        <p class="quiz-q"><span class="quiz-num">09</span>Qual recurso permite ao apresentador ver suas anotações e o próximo slide enquanto o público vê apenas o slide atual?</p>
+        <div class="quiz-opts">
+          <button class="opt" type="button" data-i="0"><span class="opt-letter">A</span>Classificador de slides</button>
+          <button class="opt" type="button" data-i="1"><span class="opt-letter">B</span>Modo do apresentador (Exibição do apresentador)</button>
+          <button class="opt" type="button" data-i="2"><span class="opt-letter">C</span>Corretor ortográfico</button>
+          <button class="opt" type="button" data-i="3"><span class="opt-letter">D</span>Zoom de página</button>
+        </div>
+        <p class="explanation">O Modo do apresentador exibe cronômetro, anotações e prévia do próximo slide apenas na tela do computador do orador.</p>
+      </article>
+
+      <article class="quiz-item reveal" data-correct="0">
+        <p class="quiz-q"><span class="quiz-num">10</span>Qual postura representa uma boa prática de comunicação oral durante o uso de slides?</p>
+        <div class="quiz-opts">
+          <button class="opt" type="button" data-i="0"><span class="opt-letter">A</span>Usar os slides como apoio visual e explicar as ideias olhando para a plateia</button>
+          <button class="opt" type="button" data-i="1"><span class="opt-letter">B</span>Ficar de costas para o público lendo todo o texto projetado</button>
+          <button class="opt" type="button" data-i="2"><span class="opt-letter">C</span>Falar o mais rápido possível para terminar na metade do tempo</button>
+          <button class="opt" type="button" data-i="3"><span class="opt-letter">D</span>Colocar todo o discurso escrito nos slides para não precisar estudar o tema</button>
+        </div>
+        <p class="explanation">Os slides complementam a fala; manter contato visual e explicar com domínio transmite segurança e engaja o público.</p>
+      </article>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="container footer-inner">
+    <span><strong>IFMS · Professor Junior</strong></span>
+    <span>Material didático · Apresentações: estrutura, design e exibição</span>
+    <a href="#top">Voltar ao início ↑</a>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+document.documentElement.classList.add('js');
+
+// Tema claro/escuro
+(function(){
+  var root = document.documentElement, btn = document.getElementById('theme-toggle'), saved = null;
+  try { saved = localStorage.getItem('oo-theme'); } catch(e) {}
+  if (saved) root.setAttribute('data-theme', saved);
+  else if (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) root.setAttribute('data-theme', 'dark');
+  btn.addEventListener('click', function(){
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('oo-theme', next); } catch(e) {}
+  });
+})();
+
+// Tela cheia
+(function(){
+  var btn = document.getElementById('fs-btn');
+  function active(){ return document.fullscreenElement || document.webkitFullscreenElement; }
+  btn.addEventListener('click', function(){
+    var on = !!active(), fn = on ? (document.exitFullscreen || document.webkitExitFullscreen) : (document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
+    if (fn) { var p = fn.call(on ? document : document.documentElement); if (p && p.catch) p.catch(function(){}); }
+  });
+  function sync(){
+    var on = !!active();
+    btn.classList.toggle('is-fs', on);
+    btn.title = on ? 'Sair da tela cheia' : 'Tela cheia';
+  }
+  document.addEventListener('fullscreenchange', sync);
+  document.addEventListener('webkitfullscreenchange', sync);
+})();
+
+// Animação ao rolar
+(function(){
+  var els = document.querySelectorAll('.reveal');
+  if (!('IntersectionObserver' in window)) { els.forEach(function(e){ e.classList.add('in'); }); return; }
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){ if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { threshold: .08 });
+  els.forEach(function(e){ io.observe(e); });
+})();
+
+// Comparador didático de Design de Slide
+(function(){
+  var controls = document.getElementById('design-controls');
+  var canvas = document.getElementById('slide-demo');
+  var feedback = document.getElementById('design-feedback');
+  if (!controls || !canvas) return;
+
+  var goodHTML = '<div><span class="sl-badge">Desenvolvimento · Resultados</span><h4 class="sl-title">Energia solar reduziu 42% dos custos no campus</h4><ul><li><strong>Economia anual:</strong> R$ 84 mil poupados na fatura elétrica.</li><li><strong>Sustentabilidade:</strong> 18 toneladas de CO₂ evitadas em 2026.</li><li><strong>Retorno:</strong> investimento amortizado em 3 anos e 4 meses.</li></ul></div><div class="sl-foot"><span>IFMS · Projeto Sustentável</span><span>Slide 04</span></div>';
+  var badHTML = '<div><h4 class="sl-title">RELATÓRIO DETALHADO SOBRE A IMPLEMENTAÇÃO DE PAINÉIS FOTOVOLTAICOS</h4><p class="sl-wall">Durante o ano letivo de 2026 a instituição realizou a instalação de módulos fotovoltaicos na cobertura dos blocos acadêmicos com o objetivo principal de diminuir os gastos mensais com energia elétrica e promover a sustentabilidade ambiental. Após doze meses de monitoramento contínuo observou-se uma redução expressiva de aproximadamente quarenta e dois por cento no valor total das faturas pagas à concessionária local, totalizando uma economia de oitenta e quatro mil reais ao ano, além de evitar a emissão de dezoito toneladas de gás carbônico na atmosfera, comprovando a viabilidade técnica e econômica do projeto.</p></div><div class="sl-foot">SLIDE 4 DE 28</div>';
+
+  controls.querySelectorAll('[data-mode]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      controls.querySelectorAll('[data-mode]').forEach(function(b){ b.classList.remove('active'); });
+      btn.classList.add('active');
+      if (btn.dataset.mode === 'good') {
+        canvas.className = 'slide-canvas good-design';
+        canvas.innerHTML = goodHTML;
+        feedback.innerHTML = '<strong>Por que funciona:</strong> alto contraste, título conclusivo, apenas 3 tópicos objetivos e ampla área de respiro.';
+      } else {
+        canvas.className = 'slide-canvas bad-design';
+        canvas.innerHTML = badHTML;
+        feedback.innerHTML = '<strong>Problemas identificados:</strong> baixo contraste (amarelo sobre amarelo), excesso de texto corrido, fonte minúscula e ausência de espaços livres.';
+      }
+    });
+  });
+})();
+
+// Questionário
+(function(){
+  var items = document.querySelectorAll('.quiz-item'), total = items.length, answered = 0, correct = 0;
+  var score = document.getElementById('quiz-score'), totalEl = document.getElementById('quiz-total'), bar = document.getElementById('quiz-progress');
+  totalEl.textContent = total;
+  function update(){ score.textContent = correct; bar.style.width = (answered / total * 100) + '%'; }
+  items.forEach(function(item){
+    var right = +item.dataset.correct, opts = item.querySelectorAll('.opt');
+    opts.forEach(function(btn){
+      btn.addEventListener('click', function(){
+        if (item.dataset.solved) return;
+        item.dataset.solved = '1';
+        var i = +btn.dataset.i;
+        opts.forEach(function(b){ b.classList.add('disabled'); });
+        if (i === right) { btn.classList.add('correct'); correct++; }
+        else { btn.classList.add('wrong'); opts[right].classList.add('correct'); }
+        answered++;
+        item.querySelector('.explanation').classList.add('show');
+        update();
+      });
+    });
+  });
+  document.getElementById('quiz-reset').addEventListener('click', function(){
+    items.forEach(function(item){
+      delete item.dataset.solved;
+      item.querySelectorAll('.opt').forEach(function(b){ b.classList.remove('correct', 'wrong', 'disabled'); });
+      item.querySelector('.explanation').classList.remove('show');
+    });
+    answered = correct = 0;
+    update();
+  });
+  update();
+})();
+
+// Geração de Slides PDF
+(function(){
+  var btn = document.getElementById('pdf-btn');
+  btn.addEventListener('click', function(){
+    if (!window.jspdf || !window.jspdf.jsPDF) { alert('A biblioteca de PDF não foi carregada. Verifique a conexão.'); return; }
+    var old = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span><span>Gerando...</span>';
+    try {
+      var doc = new window.jspdf.jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+      var W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), page = 0;
+      function start(title){
+        if (page) doc.addPage();
+        page++;
+        doc.setFillColor(21, 128, 61);
+        doc.rect(0, 0, W, 14, 'F');
+        doc.setTextColor(255, 255, 255);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(10);
+        doc.text('IFMS - Professor Junior', 14, 9);
+        doc.setTextColor(20, 35, 55);
+        doc.setFontSize(21);
+        doc.text(title, 14, 31);
+        doc.setDrawColor(34, 197, 94);
+        doc.line(14, 37, W - 14, 37);
+        doc.setFontSize(8);
+        doc.setTextColor(120, 130, 145);
+        doc.text(String(page), W - 14, H - 8, { align: 'right' });
+      }
+      function bullets(title, lines){
+        start(title);
+        var y = 50;
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(15);
+        doc.setTextColor(45, 58, 75);
+        lines.forEach(function(t){
+          doc.splitTextToSize('• ' + t, W - 34).forEach(function(line){
+            if (y > H - 20) { start(title + ' (continuação)'); y = 50; }
+            doc.text(line, 17, y);
+            y += 8;
+          });
+          y += 3;
+        });
+      }
+
+      // Capa
+      doc.setFillColor(9, 35, 28); doc.rect(0, 0, W, H, 'F');
+      doc.setFillColor(21, 128, 61); doc.circle(W - 25, 25, 48, 'F');
+      doc.setFillColor(34, 197, 94); doc.circle(W - 48, H - 12, 34, 'F');
+      doc.setFillColor(16, 75, 53); doc.circle(12, H - 8, 44, 'F');
+      doc.setTextColor(187, 247, 208); doc.setFont('helvetica', 'bold'); doc.setFontSize(11);
+      doc.text('IFMS  |  INFORMÁTICA BÁSICA', 18, 28);
+      doc.setTextColor(255, 255, 255); doc.setFontSize(30);
+      doc.text('Estruturação e design', 18, 65);
+      doc.text('de apresentações', 18, 79);
+      doc.setTextColor(220, 252, 231); doc.setFont('helvetica', 'normal'); doc.setFontSize(15);
+      doc.text('Roteiro, identidade visual, multimídia,', 18, 96);
+      doc.text('revisão e comunicação oral', 18, 105);
+      doc.setDrawColor(134, 239, 172); doc.setLineWidth(1); doc.line(18, 118, 105, 118);
+      doc.setFontSize(11); doc.setTextColor(255, 255, 255);
+      doc.text('Material didático  •  Professor Junior', 18, 132);
+      doc.setFontSize(9); doc.setTextColor(187, 247, 208);
+      doc.text('Apresentação de apoio à aula', 18, H - 15);
+      page = 1;
+
+      bullets('1. Planejamento e estruturação', [
+        'Defina claramente o objetivo (informar, ensinar ou convencer) e o perfil do público-alvo.',
+        'Organize o roteiro em Introdução, Desenvolvimento e Conclusão.',
+        'Mantenha sequenciamento lógico e apenas uma ideia central por slide.'
+      ]);
+      bullets('2. Tema, layouts e gestão de slides', [
+        'Escolha um tema e identidade visual coerentes com o contexto da apresentação.',
+        'Utilize layouts predefinidos para manter alinhamento entre títulos, textos e mídias.',
+        'Insira, duplique, reorganize ou exclua slides pelo painel de miniaturas.',
+        'Prefira títulos conclusivos e listas curtas em vez de parágrafos extensos.'
+      ]);
+      bullets('3. Design visual e elementos multimídia', [
+        'Use paleta restrita de cores, fontes legíveis (sem serifa) e alto contraste.',
+        'Valorize o espaço em branco (respiro) para evitar poluição visual.',
+        'Incorpore imagens nítidas, tabelas resumidas, gráficos claros e vídeos curtos com propósito.'
+      ]);
+      bullets('4. Transições, animações e revisão', [
+        'Aplique transições e animações com moderação para guiar a atenção sem distrair.',
+        'Revise a sequência lógica, a consistência visual e a ortografia (tecla F7).',
+        'Teste a legibilidade em tela cheia antes do dia da apresentação.'
+      ]);
+      bullets('5. Modo de apresentação e comunicação oral', [
+        'Inicie a apresentação em tela cheia com F5; utilize o Modo do apresentador para notas e tempo.',
+        'Salve o arquivo editável e exporte uma cópia em PDF como garantia de compatibilidade.',
+        'Use os slides como apoio visual: mantenha contato visual com a plateia e não leia a tela.'
+      ]);
+
+      doc.save('estrutura-design-apresentacoes-ifms.pdf');
+    } catch(e) {
+      console.error(e);
+      alert('Erro ao gerar PDF: ' + e.message);
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = old;
+    }
+  });
+})();
+</script>
+</body>
+</html>
